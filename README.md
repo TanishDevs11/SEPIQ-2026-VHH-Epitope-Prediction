@@ -1,0 +1,828 @@
+# SEPIQ 2026: VHH Epitope Prediction
+
+Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ VHH-Epitope-Prediction Challenge 2026](https://sepiq.uk/).
+
+**Author:** Tanish N
+**Tracks:** A (residue-level epitope probabilities, primary) and B (atomic-level complex structures, secondary)
+**Status:** Phase 0, planning
+**Plan version:** 3.0
+
+---
+
+## Table of contents
+
+- [What this is](#what-this-is)
+- [The core idea](#the-core-idea)
+- [Quickstart](#quickstart)
+- [Repository layout](#repository-layout)
+- [Status board](#status-board)
+- [Hard gates](#1-hard-gates)
+- [Biological grounding](#2-biological-grounding)
+- [Standing principles](#3-standing-principles)
+- [Phase plan](#4-phase-plan)
+- [Ablation ladder](#5-ablation-ladder)
+- [Model registry](#6-model-registry)
+- [Research log](#7-research-log)
+- [Timeline](#8-timeline)
+- [Risk register](#9-risk-register)
+- [Publication realism](#10-publication-realism)
+- [Minimum viable path](#11-minimum-viable-path)
+- [What good looks like](#12-what-good-looks-like)
+- [Data and licensing](#data-and-licensing)
+
+---
+
+## What this is
+
+The challenge asks: given a VHH sequence, which residues of the HER2 extracellular domain does it contact?
+
+The available data is roughly **1.84 million VHH sequences**, a labelled binder / non-binder subset against HER2, and competition assay data against known antibodies such as trastuzumab and pertuzumab. Seven blind VHHs are scored.
+
+Note that ratio. 1.84 million training sequences, 7 scored targets. Representation learning has abundant data; final scoring has almost none. Every design decision in this repository follows from that asymmetry, including the emphasis on uncertainty estimation and the deliberate preference for robustness over marginal validation gains.
+
+This repository is structured as a research project rather than a competition entry. The intent is that it produces defensible findings whether or not it places well, since with n=7 the final rank is substantially luck.
+
+---
+
+## The core idea
+
+A binder / non-binder classifier answers "does it bind," not "where." The submission requires "where." One mechanism closes that gap:
+
+> **Competition assays are the strongest epitope supervision in the dataset.**
+
+A VHH that competes with trastuzumab occupies or occludes the trastuzumab footprint on HER2 domain IV. A VHH competing with pertuzumab implicates the pertuzumab footprint on domain II. Both footprints are known at atomic resolution from published co-crystal structures. Competition data therefore converts a subset of clones from "binder" into "binder at approximately this location."
+
+**This thesis is conditional on gate [G3](#1-hard-gates).** Until the released data is inspected, every phase depending on competition labels is provisional. If G3 fails, the project pivots to the documented structure-first fallback rather than forcing the hypothesis.
+
+### Three tiers of supervision
+
+| Tier | Data | Volume | What it teaches |
+|---|---|---|---|
+| **1. Epitope supervision** | Competition-labelled binders | Smallest | Sequence-to-location mapping. The only tier directly supervising the scored task. |
+| **2. Binding supervision** | All binder / non-binder labels | Large | What makes a HER2 binder: CDR usage, paratope physicochemistry, framework tolerance. |
+| **3. Unlabelled sequence** | Full 1.84M corpus | Enormous | VHH sequence statistics, CDR3 grammar, framework covariation. Self-supervised. |
+
+Tier 3 shapes the representation, Tier 2 shapes the encoder through an auxiliary head, Tier 1 supervises the output head.
+
+### Pipeline
+
+```
+1.84M VHH corpus
+    -> [Tier 3] domain-adapted protein LM
+    -> [Tier 2] binder-aware encoder (auxiliary head)
+    -> [Tier 1] epitope bin classifier
+    -> HER2 composite structural prior
+    -> restraint-guided structural refinement
+    -> fusion + calibration + uncertainty routing
+    -> per-residue probabilities   (Track A)
+    -> ranked complex structures   (Track B)
+```
+
+One pipeline, two submissions.
+
+### Design constraints
+
+1. Seven scored VHHs. Variance dominates. Optimise for robustness.
+2. Correct subdomain on 5 of 7 beats perfect calibration in the wrong region.
+3. Nothing expensive is computed twice, and nothing expensive is computed on data that does not need it.
+4. A format-valid submission exists from week 1 onward and never lapses.
+5. Every claim in the final report is reproducible from a frozen artifact.
+
+---
+
+## Quickstart
+
+### Requirements
+
+- Python 3.11
+- MMseqs2 (clustering)
+- A CUDA GPU for embedding and adaptation phases (CPU is sufficient for Phases 0 to 4)
+- Optional: local HADDOCK or ClusPro access for Phase 8A
+
+### Install
+
+```bash
+git clone <repo-url> SEPIQ2026
+cd SEPIQ2026
+
+# environment
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+
+# external binaries
+conda install -c conda-forge -c bioconda mmseqs2
+# ANARCI requires HMMER
+conda install -c bioconda hmmer
+```
+
+### Verify the install
+
+The first thing this repository should be able to do, before any model exists, is produce a submission file that is wrong in every respect except its format:
+
+```bash
+python -m src.submit --null --out submissions/latest.csv
+python -m src.submit --validate submissions/latest.csv
+```
+
+If this passes, the residue numbering, the output schema, and the assertion suite are all wired correctly. This is the week-1 milestone and it is the single highest-value hour in the project, because [G2](#1-hard-gates) numbering errors are the most likely catastrophic failure and they are silent.
+
+### Typical workflow
+
+```bash
+# Phase 1: clustering and frozen splits (run once, never again)
+python -m src.clustering --identity 0.9 0.7 0.5 --out data/processed/clusters/
+python -m src.preprocessing --make-splits --freeze
+
+# Phase 3: composite HER2 prior
+python -m src.priors --build --out data/reference/her2_residue_prior.parquet
+
+# Phase 3 exit: a real submission with zero machine learning
+python -m src.submit --from-prior --out submissions/latest.csv
+
+# Phase 4: classical baseline
+python -m src.bin_classifier --config configs/models/lgbm_baseline.yaml
+
+# Phase 5: domain adaptation
+python -m src.adaptation --config configs/adaptation.yaml
+
+# Any phase: regenerate the report block for an experiment
+python -m src.report --exp EXP-047
+```
+
+Every command writes a registry entry and an experiment row. Nothing is recorded by hand.
+
+---
+
+## Repository layout
+
+```
+SEPIQ2026/
+├── README.md                     # this file
+├── requirements.txt              # pinned
+├── Dockerfile
+├── dvc.yaml
+├── docs/
+│   ├── gates.md                  # G1-G10 answers
+│   ├── biology_notes.md
+│   ├── literature.md
+│   └── research_log.md           # weekly narrative
+├── configs/                      # snapshotted per experiment
+├── data/
+│   ├── raw/                      # immutable, gitignored
+│   ├── reference/
+│   │   ├── her2_epitope_bins.json
+│   │   ├── her2_residue_prior.parquet
+│   │   └── pdb/                  # 1N8Z, 1S78, etc.
+│   ├── external/                 # AVIDa, SAbDab
+│   ├── interim/
+│   └── processed/
+│       ├── splits.parquet        # FROZEN
+│       ├── bin_labels.parquet
+│       ├── clusters/
+│       └── embeddings/           # hash-keyed + manifest
+├── notebooks/
+├── src/
+│   ├── her2_numbering.py         # single source of truth for HER2 indexing
+│   ├── numbering.py              # ANARCI / IMGT for VHHs
+│   ├── preprocessing.py
+│   ├── clustering.py
+│   ├── priors.py                 # composite prior terms
+│   ├── features.py
+│   ├── embeddings.py             # cache manager + provenance
+│   ├── adaptation.py             # MLM domain adaptation
+│   ├── bin_classifier.py
+│   ├── structure/
+│   │   ├── fold.py               # NanoBodyBuilder2 / IgFold / ESMFold
+│   │   ├── dock.py               # HADDOCK / ClusPro drivers
+│   │   └── contacts.py
+│   ├── uncertainty.py
+│   ├── fusion.py
+│   ├── calibrate.py
+│   ├── external_validation.py
+│   ├── ablation.py
+│   ├── evaluate.py
+│   ├── report.py                 # automated report generation
+│   └── submit.py                 # writer + assertion suite
+├── models/
+│   ├── registry.yaml
+│   └── checkpoints/
+├── reports/
+│   ├── eda_report.md
+│   ├── adaptation_study.md
+│   ├── external_validation.md
+│   ├── uncertainty.md
+│   ├── ablation_results.md
+│   ├── experiments.csv
+│   └── figures/
+└── submissions/
+    └── latest.csv                # always format-valid
+```
+
+Two structural notes. `src/her2_numbering.py` exists as a separate module specifically so the numbering convention is defined exactly once; every other component imports from it. `src/submit.py` carries its own assertion suite so a malformed submission is impossible to produce silently.
+
+---
+
+## Status board
+
+Update as phases complete.
+
+| Phase | Description | Status | Exit criterion met |
+|---|---|---|---|
+| 0A | Biology grounding | not started | |
+| 0B | Engineering setup | not started | |
+| 0C | Literature reconnaissance | not started | |
+| 1 | EDA and validation design | not started | |
+| 2 | Competition labels, **G3 gate** | not started | |
+| 3 | Composite HER2 prior | not started | |
+| 4 | Classical ML baseline | not started | |
+| 5 | Domain-adaptive pretraining | not started | |
+| 6 | Embedding comparison | not started | |
+| 7 | External validation | not started | |
+| 8A | Structural modelling | not started | |
+| 8B | Uncertainty estimation | not started | |
+| 9 | Fusion and calibration | not started | |
+| 10 | Submission and packaging | not started | |
+
+---
+
+## 1. Hard gates
+
+Verify all of these before writing modelling code. Answers go in `docs/gates.md`.
+
+| # | Question | Why it matters |
+|---|---|---|
+| G1 | Is the HER2 antigen structure provided or must it be predicted? | If provided, skip antigen modelling. |
+| G2 | Exact residue numbering for submission: full-length with signal peptide, mature protein, or construct-specific? | **Highest-probability catastrophic bug.** A signal-peptide offset scores like noise and looks like a modelling failure. |
+| G3 | What fraction of binders carry competition results? | **Primary go/no-go.** Determines whether Tier 1 exists at all. |
+| G4 | Which competitor antibodies, and what does "competition" mean numerically? | Binary, multi-class, or multi-label label space. |
+| G5 | Track A metric: AUC-ROC, AUC-PR, MCC, F1 at threshold? | AUC means rank order only. Threshold-based means calibration is worth days of work. |
+| G6 | Are the 7 blind VHHs guaranteed binders? | If not, a binder head matters at inference. |
+| G7 | Is paratope scored too, or epitope only? | Doubles the output head. |
+| G8 | Single final submission or leaderboard with limited attempts? | Governs reserved calibration data. |
+| G9 | COGNANO data licensing and redistribution terms. | Determines what can be published. Check week 1. |
+| G10 | **Immunisation host species and immunogen construct** (llama, alpaca, dromedary; full ECD or domain construct). | Enables the camelid-divergence prior. Likely answerable from the AVIDa-hIL6 paper or COGNANO methods. |
+
+**No modelling code until G2, G3, and G5 are answered.**
+
+---
+
+## 2. Biological grounding
+
+### 2.1 HER2 / ERBB2 extracellular architecture
+
+- **Domain I** (L1, leucine-rich): ligand-binding in other ErbB members; HER2 has no known ligand.
+- **Domain II** (CR1, cysteine-rich): contains the **dimerisation arm**, constitutively extended in HER2.
+- **Domain III** (L2): second leucine-rich domain.
+- **Domain IV** (CR2, cysteine-rich): juxtamembrane, closest to the cell surface.
+
+### 2.2 Known epitope anchors
+
+| Antibody | Subdomain | Structural reference |
+|---|---|---|
+| Trastuzumab | Domain IV, juxtamembrane loop region | PDB 1N8Z (Fab + HER2 ECD) |
+| Pertuzumab | Domain II, dimerisation arm | PDB 1S78 (Fab + HER2) |
+| Additional competitors | From challenge docs or literature | Unlocalised bin if no co-structure exists |
+
+Extract contacts yourself from the PDB files using an explicit criterion (heavy-atom distance <= 4.5 Å plus a FreeSASA burial check), rather than trusting a published table. Record the criterion in `docs/biology_notes.md`.
+
+### 2.3 VHH structural specifics
+
+- Single domain, ~120 aa, no light chain. The former VL interface is solvent-exposed and made hydrophilic by **hallmark residues** at Kabat framework-2 positions 37, 44, 45, 47 (typically F/Y37, E44, R45, G47 versus V37, G44, L45, W47 in conventional VH).
+- **CDR3 is long**, frequently 16 to 24 residues, and often folds back over framework 2 to shield that exposed face. CDR3 dominates the paratope far more than in conventional antibodies.
+- Long CDR3s form convex, protruding paratopes that reach into clefts and cryptic epitopes. **Nanobody epitopes are systematically different from mAb epitopes.** A prior built purely from Fab footprints is biased; correcting this is a specific task in Phase 9.
+- Some VHHs carry an extra disulfide linking CDR1 or framework 2 to CDR3, rigidifying the long loop.
+
+**Implication:** every pooling, attention, and feature-aggregation scheme is CDR3-weighted. Uniform mean-pooling dilutes the signal across roughly 100 near-invariant framework positions.
+
+### 2.4 Numbering
+
+Use ANARCI (or the `abnumber` wrapper) with the **IMGT** scheme for all VHH numbering and CDR extraction. No regex, no length heuristics. Record the scheme; mixing IMGT and Kabat halfway through a project is a classic silent failure.
+
+---
+
+## 3. Standing principles
+
+### P1. Compute discipline
+
+- **Cluster before embedding.** MMseqs2 over the full corpus at 90% identity; embed representatives, propagate to members.
+- **Cache format:** float16, memory-mapped or HDF5, keyed by **sequence hash**, never by row index. Row-index keys break the moment a dataframe is re-sorted.
+- **Model tiering:** ESM-2 150M for sweeps and ablations, 650M only for final configurations. Never run a hyperparameter search at 650M.
+- **Provenance per cache entry:** model name, checkpoint hash, pooling scheme, date. An uncatalogued embedding cache becomes unusable within weeks.
+
+### P2. Prioritised computation
+
+Not every sequence deserves equal compute, and the selection criterion **differs by purpose**. Using one criterion everywhere introduces bias.
+
+| Purpose | Criterion | Rationale |
+|---|---|---|
+| Tier 3 MLM adaptation | **Cluster-balanced**, inverse to cluster size | Prevents memorising dominant clone families. Do not select only novel sequences; that skews the learned distribution away from the real repertoire. |
+| Tier 1 classifier training | All competition-labelled clones, no subsampling | Tier 1 is label-starved. Use everything. |
+| Embedding cache | Cluster representatives at 90%, plus all Tier 1 clones at full resolution | Tier 1 clones are scarce and valuable; do not compress them. |
+| Structural modelling | The 7 targets, their nearest sequence neighbours, and any clone with a known structure | Folding and docking are the most expensive operations. Spend them only where they inform the scored targets or provide ground truth. |
+
+This is not active learning. There is no oracle to query and no new labels to acquire; it is allocation of finite compute over a fixed dataset.
+
+### P3. Frozen splits
+
+`data/processed/splits.parquet` is generated once in Phase 1 and never regenerated. Every experiment thereafter uses it. Changing it invalidates all prior results, and doing so accidentally is the most common way a research log becomes worthless.
+
+### P4. A valid submission always exists
+
+`submissions/latest.csv` is format-valid from week 1 to the deadline. Every improvement replaces it. There is never a moment where the answer to "could we submit today" is no.
+
+### P5. Reproducibility as an exit criterion
+
+Every phase's exit criterion includes: **can a clean clone reproduce this?** Each recorded experiment carries a deterministic seed (Python, NumPy, PyTorch, CUDA where achievable, with non-determinism noted where it is not), a committed config snapshot rather than a reference, a data version hash, a model checkpoint hash, and an environment lock hash.
+
+An experiment missing any of these is marked `NON-REPRODUCIBLE` in the registry and **cannot be cited in the final report**.
+
+### P6. Automated reporting
+
+No number is ever copied by hand into a document. `src/report.py` takes an experiment ID and emits a markdown block with metrics tables and figures generated from stored artifacts. Manual transcription is how a research log becomes quietly wrong.
+
+---
+
+## 4. Phase plan
+
+Each phase has an explicit exit criterion. Do not advance without it.
+
+### Phase 0A: Biology grounding (5 days, parallel with 0B)
+
+**Reading, in priority order:**
+
+1. **The AVIDa-hIL6 paper.** COGNANO's prior public dataset, and the highest-value single document in the project. Likely shares schema, assay methodology, and data quirks with SEPIQ. Also the most likely source for gate G10.
+2. Challenge guidelines. Answer G1 through G10.
+3. HER2 ECD structural biology review.
+4. Nanobody structure and function, with attention to epitope bias versus conventional antibodies.
+5. Recent CAPRI assessment papers, for how interface prediction is actually evaluated.
+
+**Structural work:** pull 1N8Z and 1S78, compute trastuzumab and pertuzumab contact sets, write `data/reference/her2_epitope_bins.json`, visualise both footprints on HER2 in PyMOL and confirm they sit where the literature says.
+
+**Exit:** `docs/gates.md` complete, with explicit "unknown, mitigation is X" entries for anything unresolved. Epitope bins file derived from real coordinates.
+
+---
+
+### Phase 0B: Engineering setup (5 days, parallel with 0A)
+
+- Environment pinned; external binaries installed.
+- Repo scaffold with modules stubbed (signatures and docstrings only).
+- `src/her2_numbering.py`, the single source of truth for HER2 indexing.
+- `src/submit.py` with its assertion suite, **written before any model exists**.
+- `src/report.py` for automated experiment reports.
+- `models/registry.yaml` initialised.
+- Experiment tracking live and confirmed logging.
+- Pre-commit hook running the submission assertions.
+
+**Exit:** `python -m src.submit --null` produces a format-valid submission. Nothing about it is correct except the format, which is precisely the point.
+
+---
+
+### Phase 0C: Literature reconnaissance (5 days, hard stop)
+
+Orientation, not reproduction. Reproducing AVIDa, CAPRI, AntiBERTy, NanoBodyBuilder2, and co-folding benchmarks before the data arrives would consume months, and it is the exact failure mode this plan exists to avoid.
+
+**Do:**
+
+- Write `docs/literature.md`. For AVIDa-hIL6, recent CAPRI antibody rounds, HER2 epitope mapping papers, AntiBERTy/AbLang, NanoBodyBuilder2/IgFold, and current co-folding models: what was done, what metric was reported, what failed, and what it implies here.
+- **Reproduce exactly one thing: the evaluation harness.** Take a known VHH-antigen complex from the PDB, run it through NanoBodyBuilder2, dock or co-fold it, extract contacts, score with DockQ and residue-level AUC. This validates the entire structural toolchain against ground truth and is the only reproduction with a direct payoff.
+- Record where the literature has gaps. Those are the contribution opportunities.
+
+**Do not:** retrain or benchmark published models from scratch.
+
+**Exit:** notes written; harness produces a sane DockQ on a known complex. **Hard stop at day 5 regardless of completeness.**
+
+---
+
+### Phase 1: EDA and validation design (weeks 2 to 3)
+
+**EDA tasks:**
+
+- Corpus composition: how much of the 1.84M is labelled, and whether the labelled subset is a biased sample of the bulk. If only high-affinity clones were assayed, that biases everything downstream and must be documented now.
+- Class balance: binder / non-binder / non-significant.
+- Sequence and CDR1/2/3 length distributions after ANARCI numbering.
+- Amino acid composition, overall and per-CDR.
+- Hallmark residue conformity: do all clones look like real VHHs, or is there contamination?
+- Cluster structure at 90%, 70%, 50% identity: counts, size distribution, label purity within clusters.
+- IE score distribution and its relationship to the binder call.
+- Missing data map, especially competition coverage (G3).
+- Near-duplicate detection across any provided train/test boundary.
+
+**Validation design.** Random k-fold produces a beautiful, meaningless number here. VHH libraries contain vast families of near-identical clones, and random splitting leaks effectively the same sequence into both sides.
+
+Use **cluster-aware grouped CV**:
+
+1. MMseqs2 clustering at 90%, 70%, and 50% identity.
+2. `GroupKFold` on cluster ID, 5 folds, at each threshold.
+3. Report every metric at all three. **The gap between 90% and 50% is the leakage diagnostic**, and the 50% number is the honest estimate of generalisation to novel VHHs, which is what the 7 blind targets are.
+
+Plus **leave-one-bin-out**: hold out an entire epitope bin. If the model collapses, it learned bin frequency rather than sequence-to-epitope mapping.
+
+**Exit:** splits frozen and committed (P3).
+
+---
+
+### Phase 2: Competition-assay label construction (week 4)
+
+This phase decides the shape of the project.
+
+1. Parse the competition columns. Establish exactly what "competes" means. If continuous, choose the threshold from the distribution's modality, not by defaulting to 0.5.
+2. Define the label space: `TRAS` (domain IV), `PERT` (domain II), `BOTH` (spanning or allosteric, likely the II/III junction), `NEITHER` (domain I, III, or cryptic). Treat as **multi-label** if competition is independent across antibodies.
+3. Count clones per bin. Record.
+4. Biological sanity check: does bin membership correlate with CDR3 length and composition in a defensible way? Long-CDR3 clones should be enriched in cryptic and `NEITHER` bins if the structural biology holds. If bins correlate with nothing biological, suspect an assay artefact.
+5. Test whether competition-assayed clones are a representative sample of binders.
+
+**Go / no-go gate (G3):**
+
+| Usable Tier 1 clones | Decision |
+|---|---|
+| > 5,000, reasonably balanced | Proceed with the full three-tier pipeline. |
+| 1,000 to 5,000 | Simplified Tier 1: binary trastuzumab-competition head only, heavy regularisation, lean harder on Tiers 2 and 3. Drop the deep sequence models of Phase 6. |
+| < 1,000 | **Tier 1 fails. Pivot immediately.** Structure-first: model all 7 targets, dock unrestrained against HER2, use confidence-weighted ensemble contact frequency as the prediction. Tier 2 becomes a docking rescoring signal; Tier 3 still supports representation learning and the adaptation study; the composite prior carries proportionally more weight. **This remains a viable and publishable project.** |
+
+**Deliverable:** `data/processed/bin_labels.parquet` plus a written go/no-go decision citing the counts that justified it.
+
+---
+
+### Phase 3: Composite HER2 residue prior (weeks 4 to 5, parallel with Phase 2)
+
+Deterministic, not learned, and independent of the G3 gate, so run it concurrently.
+
+**Component terms, per HER2 residue:**
+
+1. **Solvent accessibility** (FreeSASA). Buried residues cannot be epitope. A hard mask here removes a large fraction of the output space and is free accuracy.
+2. **Structural flexibility.** Normalised crystallographic B-factors plus predicted flexibility. Epitopes are enriched in flexible, protruding regions.
+3. **Protrusion / convexity.** A standard protrusion index, or distance from centre of mass along the surface normal. Nanobody paratopes are convex and favour concave or protruding partner surfaces.
+4. **Known interface density.** Frequency across all HER2 co-structures obtainable from the PDB. Encodes empirical immunodominance.
+5. **Camelid divergence** (contingent on G10). If these VHHs were raised by immunising camelids with human HER2, then HER2 regions identical to camelid ERBB2 are seen as self and are immunologically silent, while divergent regions are immunodominant. Align human HER2 ECD against llama, alpaca, and dromedary ERBB2, map per-residue divergence onto the structure, and include it as a term.
+
+   This is a **hypothesis, not an assumption.** Test it directly: do the trastuzumab and pertuzumab footprints, and the observed Tier 1 bin distribution, sit preferentially in divergent regions? If yes, this is a strong prior that almost no competing team will compute. If no, drop the term and record the negative result. Cost to test is low; potential value is high.
+
+   Caveat: if the immunogen was a HER2 domain construct rather than the full ECD, immunodominance is dominated by which domains were present, which is a stronger and simpler signal. Establish the construct from G10.
+6. **Sequence conservation across ErbB paralogs.** Weak and ambiguous for antibody epitopes. Include for completeness but expect a low weight, and do not over-interpret it.
+
+**Combination:** weighted sum with the exposure mask, weights fitted against known HER2 co-structure interfaces. Many more of these exist than nanobody complexes, so this fit is better-powered than the Phase 9 fusion.
+
+**Exit (the week-5 milestone):** a complete submission generated from the composite prior alone, with no machine learning anywhere in it. Floor, integration test, and insurance policy.
+
+---
+
+### Phase 4: Classical ML baseline (weeks 6 to 8)
+
+Strong, interpretable, fast. Establishes the number every later model must beat.
+
+**Features:** CDR1/2/3 lengths; per-CDR amino acid composition and physicochemical aggregates (net charge at pH 7.4, GRAVY, aromaticity, fraction aromatic, fraction charged); whole-sequence molecular weight, pI, instability index, hydrophobic moment; hallmark residues at IMGT-mapped positions 37/44/45/47; extra-disulfide presence; **CDR3-restricted** 3-mers, top-N by frequency (framework k-mers are near-constant and would swamp the matrix with zero signal); cluster size as an artefact-detection covariate.
+
+**Models:** logistic regression (L1 and L2), Random Forest, XGBoost, LightGBM, CatBoost. One-vs-rest for multi-label.
+
+**Protocol:** grouped CV on frozen splits at all three thresholds. AUC-ROC, AUC-PR, MCC per bin. SHAP on the best tree model.
+
+**Diagnostic:** CDR3 features must dominate the SHAP attribution. If framework or cluster-size features dominate, you have leakage or batch structure rather than biology. Stop and fix before proceeding.
+
+**Exit:** beats the bin-frequency prior at 50% identity clustering, with biologically defensible attributions.
+
+---
+
+### Phase 5: Domain-adaptive pretraining (weeks 8 to 11)
+
+**Hypothesis:** ESM-2 was trained on UniRef, where VHHs are a small minority and long-CDR3 nanobodies are underrepresented. Continued masked-language-model pretraining on the SEPIQ corpus should yield representations better matched to VHH sequence statistics, improving downstream epitope-bin prediction.
+
+**Protocol.** The details matter; naive fine-tuning will fail.
+
+1. **Deduplicate first.** Train on cluster representatives with cluster-size-inverse sampling. MLM on a thousand-fold-redundant corpus memorises dominant families.
+2. **Cluster-drawn held-out perplexity split**, so perplexity measures generalisation rather than memorisation.
+3. **Low learning rate**, roughly 1e-5 to 5e-5, with warmup. Catastrophic forgetting of general protein knowledge is the main risk.
+4. **Three adaptation strategies compared:** full fine-tune (highest capacity, highest forgetting risk), LoRA or adapters (cheap, stable, easy to ablate), and a frozen control.
+5. **Masking ablation:** uniform 15% versus CDR-biased masking. CDR-biased masking forces prediction of the variable regions from framework context, which is closer to the downstream task. This is a genuinely open question.
+6. **Two evaluation axes:** held-out MLM perplexity and downstream bin AUC-PR. **Perplexity improvement without downstream improvement is a negative result and must be reported as such.** It is a common and instructive outcome.
+
+**Compute:** at 150M scale on deduplicated representatives this is tractable on a single GPU over a few days. Do not attempt full fine-tuning of 650M on the full corpus; it is not affordable and the marginal return is unlikely to justify it.
+
+**Deliverable:** `reports/adaptation_study.md`, with the three-way comparison and the masking ablation. Publishable-quality content independent of the leaderboard.
+
+---
+
+### Phase 6: Embedding comparison and sequence models (weeks 10 to 13)
+
+**Caveat.** AntiBERTy and AbLang were trained predominantly on conventional paired VH/VL repertoires. VHH framework 2 differs systematically and VHH CDR3 length sits outside the conventional distribution. Test transfer; do not assume it.
+
+| Model | Role |
+|---|---|
+| ESM-2 650M, frozen | General baseline |
+| ESM-2, domain-adapted (Phase 5) | The hypothesis under test |
+| ProtT5-XL | Different inductive bias, ensemble diversity |
+| AbLang2 / AntiBERTy | Test and report honestly; a negative result here is information the field lacks |
+| Nanobody-specific LM, if one exists | Search current literature at project start; if validated, likely the strongest single model |
+
+**Pooling:** CDR3 mean-pool concatenated with whole-sequence mean-pool, optionally with learned attention pooling. Never uniform pooling alone.
+
+**Multi-task head (Tier 2 exploitation):** train the encoder with an auxiliary binder / non-binder head alongside the bin head. The binder task has orders of magnitude more labels and regularises the shared representation. Ablate the auxiliary loss weight; if it does not help, drop it and record that.
+
+**Deep sequence models** (CNN, BiLSTM, transformer over embeddings) only after the classical baseline and the embedding comparison are settled. With Tier 1 label counts likely in the thousands, deep models risk overfitting and may simply lose to gradient boosting on embeddings. That is a legitimate finding.
+
+**Exit:** a head-to-head table across all encoders on identical folds, committed. If the Phase 4 hand features win, keep them and say so.
+
+---
+
+### Phase 7: External validation (weeks 12 to 14)
+
+The strongest available scientific evidence. **Each dataset validates a different claim, and conflating them would produce a false result.**
+
+| Dataset | What it validates | What it does NOT validate |
+|---|---|---|
+| **AVIDa-hIL6** | Whether domain-adapted VHH representations transfer to binding prediction on a **different antigen** (IL-6). Tests representation generality. | Anything about HER2 epitope location. Different antigen entirely. |
+| **SAbDab / SAbDab-nano** | **The actual scored task.** Real nanobody-antigen complexes with solved structures. The only external test of epitope prediction as such. | HER2-specific tuning; these are diverse antigens. |
+| **Held-out HER2 nanobody structures (PDB)** | Most direct: right task, right antigen. | Sample size will be very small. Report n explicitly and do not over-interpret. |
+
+**Leakage trap.** SAbDab structures may appear in the training data of ESM-2, AlphaFold-Multimer, or any co-folding model used. **Check deposition dates against every model's training cutoff and report a date-filtered subset separately.** Validating on structures a model memorised is worse than not validating, because it produces a confident wrong conclusion. This check is mandatory.
+
+**Deliverable:** `reports/external_validation.md`, with per-dataset claims stated separately and the date-filtered SAbDab-nano result as the headline number.
+
+---
+
+### Phase 8A: Structural modelling
+
+**Infrastructure (from week 5, background priority).** Cheap and wall-clock bound, so building it early costs little and removes it from the critical path later.
+
+- **NanoBodyBuilder2** (ImmuneBuilder) as primary: nanobody-specific and fast. **IgFold** as cross-check. **ESMFold** as a third opinion, though weaker on long CDR3 loops.
+- Generate **ensembles, not single structures.** CDR3 conformational uncertainty is the dominant error source, and pretending otherwise produces overconfidence.
+- Contact extraction at 4.5 Å heavy-atom cutoff.
+- DockQ harness, validated in Phase 0C.
+
+**Runs (from week 12, after the Phase 2 gate).** Two routes, both run.
+
+*Route A: co-folding.* AlphaFold-Multimer or a current-generation co-folding model (Boltz-2, Chai-1, OpenFold3, whichever is state of the art at project start; the challenge is co-organised by OpenFold, so track their releases). Confidence from ipTM and PAE. Co-folding models are known to be weak on antibody-antigen complexes specifically, so low confidence is informative rather than a failure.
+
+*Route B: restraint-guided docking.* HADDOCK or ClusPro with the Phase 2 bin as an **ambiguous interaction restraint**. This is the payoff of the whole competition-assay thesis: it converts a global docking search into a local one, a far easier problem. Predicted CDR3 residues active on the VHH side, bin footprint active on the HER2 side.
+
+**Output:** confidence-weighted per-residue contact frequency (Track A) and ranked complexes (Track B).
+
+**Exit:** on a held-out VHH with known structure, the pipeline recovers the true epitope at acceptable DockQ or with residue-level AUC clearly above the composite prior.
+
+---
+
+### Phase 8B: Uncertainty estimation (weeks 14 to 16)
+
+With 7 scored targets, knowing *when* the pipeline is wrong is nearly as valuable as being right, because it determines which of two disagreeing routes to trust per target.
+
+| Method | Scope | Use |
+|---|---|---|
+| **Deep ensembles** | Bin classifier | N models across seeds and folds; predictive variance over bin probabilities. Most reliable option here. |
+| **Structural ensemble spread** | Docking / co-folding | Variance in contact frequency across ensemble members. Already produced by Phase 8A at no extra cost. |
+| **Route disagreement** | Cross-pipeline | **The most actionable signal.** Where the bin-prior route and the docking route agree, confidence is high. Where they diverge, flag the target and hedge. |
+| **MC dropout** | Neural heads | Cheap, but typically underestimates uncertainty. Secondary check only. |
+| **Temperature scaling** | Final output | Only if the metric is threshold-based (G5). |
+| **Conformal prediction** | **Residue-level only** | Each target has hundreds of residues, so residue-level conformal sets are feasible on held-out complexes. **Do not attempt conformal over targets:** 7 calibration points yields intervals so wide they are vacuous. |
+
+**How uncertainty changes the submission:**
+
+1. **Per-target route selection.** Bin classifier confident and docking confident: trust the fused sharp prediction. Bin confident but docking scattered: fall back toward the bin footprint. Both uncertain: fall back to the composite prior, which is the safest floor.
+2. **Spread control.** Uncertain targets get flatter distributions. Under an AUC metric this changes nothing, so implement only if G5 is threshold-based.
+3. **Reporting.** Per-target confidence goes in the technical report regardless. Being right about which of your 7 predictions to distrust is itself a result.
+
+**Deliverable:** `reports/uncertainty.md`, with per-target confidence and the route-selection decision for each of the 7.
+
+---
+
+### Phase 9: Fusion and calibration (weeks 15 to 17)
+
+For HER2 residue *r* and target VHH *v*:
+
+```
+score(r, v) =
+      w1 * SUM_over_bins[ P(bin | v) * footprint_prob(r | bin) ]
+    + w2 * contact_frequency(r, v)
+    + w3 * composite_prior(r)
+    * exposure_mask(r)
+```
+
+Fit `w1, w2, w3` and a temperature by logistic regression on held-out VHHs with known structures, **only if roughly 15 or more such targets are available** (Phase 7 should supply them from SAbDab-nano). Below that, set the weights by reasoning, document the choice, and move on. Fitting three parameters on four data points is not modelling.
+
+**Nanobody offset correction.** Footprints are Fab-derived. Nanobody paratopes are smaller and more protruding, so their footprints are more compact and can occupy clefts a Fab cannot reach. Sharpen the distribution around the footprint centroid rather than using the full dilated Fab set. Validate against SAbDab-nano complexes.
+
+**Spread discipline.** With 7 targets, overconfident and wrong is punished far harder than hedged. Clip to roughly [0.01, 0.95] unless the metric explicitly rewards extremes.
+
+**Exit:** leave-one-bin-out shows the fused model beats both the pure structural pipeline and the composite prior.
+
+---
+
+### Phase 10: Submission and packaging (weeks 17 to 20)
+
+1. Re-validate the submission writer against the final spec.
+2. Assert on every write: residue indices in range, complete coverage, probabilities in [0, 1], all 7 VHHs present, no NaNs.
+3. Track A: per-residue probabilities. Track B: ranked complexes from Phase 8A.
+4. Freeze the environment; confirm the pipeline runs from a clean clone.
+5. Write the technical report.
+
+**The limitations section is not optional.** State plainly: the competition-assay bridge assumes competition implies spatial overlap rather than allosteric or long-range steric interference; the prior is partly Fab-derived and therefore nanobody-biased; n=7 makes the score high-variance; the competition-assayed subset may not represent binders generally; the camelid-divergence term, if used, assumes a specific immunisation protocol.
+
+---
+
+## 5. Ablation ladder
+
+Run at the end of Phase 9 on identical frozen folds. Without this, you will not know what actually helped, and neither will anyone reading the report.
+
+| # | Configuration | Question answered |
+|---|---|---|
+| A0 | Uniform over exposed residues | Absolute floor; format sanity |
+| A1 | SASA mask only | Surface geometry alone |
+| A2 | **Composite prior** (SASA + flexibility + protrusion + interface density) | Value of structural priors beyond exposure |
+| A2b | A2 + camelid divergence term | **Value of the immunogenicity hypothesis** |
+| A3 | Bin-frequency prior | The naive-guess baseline |
+| A4 | A3 + classical-feature bin classifier | Value of hand-crafted biological features |
+| A5 | A4 with frozen ESM-2 embeddings | Value of general protein LM representations |
+| A6 | A5 with domain-adapted embeddings | **Value of Phase 5 adaptation** |
+| A7 | A6 + Tier 2 auxiliary binder head | Value of the large binder label set |
+| A8 | A7 + unrestrained docking | Value of structure without epitope restraints |
+| A9 | A7 + **restraint-guided** docking | **Value of the central thesis** |
+| A10 | Full fusion + calibration + uncertainty routing | Value of fusion and uncertainty-aware selection |
+
+Three rows carry the scientific content:
+
+- **A6 vs A5:** does domain adaptation on 1.84M VHH sequences improve epitope prediction? Not cleanly published for nanobodies.
+- **A9 vs A8:** do competition assays carry usable epitope information? The thesis everything rests on.
+- **A2b vs A2:** does camelid immunogenicity predict epitope location? Novel, cheap, untested.
+
+If A9 does not beat A8, the thesis is wrong. Report it. That is a real finding, and a more interesting one than a mid-table placement.
+
+---
+
+## 6. Model registry
+
+`models/registry.yaml`, one entry per trained artifact:
+
+```yaml
+- model_id: MDL-023
+  exp_id: EXP-047
+  type: esm2_150m_lora_adapted
+  checkpoint: models/checkpoints/esm2_150m_lora_v3.pt
+  checkpoint_sha256: a3f9...
+  training_data: clusters/rep90_v2 (sha256: 7b2e...)
+  config_snapshot: configs/snapshots/EXP-047.yaml
+  seed: 42
+  val_metric: {name: aucpr_TRAS, value: 0.71, split: group50_fold_mean}
+  reproducible: true
+  notes: CDR-biased masking. Beat uniform masking by 0.03 AUC-PR.
+  supersedes: MDL-019
+```
+
+**Anything not in the registry cannot appear in the final report.**
+
+---
+
+## 7. Research log
+
+`reports/experiments.csv` holds one row per experiment; `docs/research_log.md` holds one narrative entry per week.
+
+| Field | Example |
+|---|---|
+| exp_id | EXP-047 |
+| date | 2026-09-14 |
+| hypothesis | CDR-biased masking beats uniform for downstream bin prediction |
+| tier | Tier 3 -> Tier 1 |
+| data_version | clusters/rep90_v2 |
+| split | GroupKFold, 50% identity, frozen |
+| model_id | MDL-023 |
+| metric | AUC-PR (TRAS) |
+| result | 0.71 vs 0.68 |
+| conclusion | Confirmed, modest effect |
+| reproducible | yes |
+| next | Test on PERT bin |
+
+Log negative results with identical discipline. By December this file is a large part of what makes the work read as research.
+
+---
+
+## 8. Timeline
+
+Two tracks, so an engineering delay does not block scientific progress and vice versa.
+
+| Week | Engineering track | Science track |
+|---|---|---|
+| 1 | 0B: scaffold, `submit.py`, registry, **null submission** | 0A: biology; 0C: literature |
+| 2-3 | Clustering pipeline, cache infrastructure | Phase 1: EDA, split design |
+| 4 | Split generation, frozen | **Phase 2: G3 go/no-go** |
+| 4-5 | Prior computation code | Phase 3: composite prior; **prior-only submission** |
+| 5+ | Phase 8A infrastructure (background) | — |
+| 6-8 | Feature pipeline | Phase 4: classical baseline |
+| 8-11 | MLM training harness | Phase 5: adaptation study |
+| 10-13 | Embedding cache scale-up | Phase 6: encoder comparison |
+| 12-14 | External data ingestion | **Phase 7: external validation** |
+| 12-16 | Docking orchestration | Phase 8A: structural runs |
+| 14-16 | Ensemble infrastructure | **Phase 8B: uncertainty** |
+| 15-17 | Fusion code | Phase 9: fusion, calibration |
+| 17 | Ablation runner | **Full ablation ladder** |
+| 17-20 | Packaging, Docker, clean-clone test | Phase 10: report writing |
+| Reserve | 3 weeks | You will use them |
+
+**Two non-negotiable dates:** the week-1 format-valid null submission, and the week-5 prior-only submission. After week 5, every remaining week is improvement on a working system rather than a race to have anything at all.
+
+---
+
+## 9. Risk register
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Residue numbering mismatch | Medium | Fatal | Single numbering module; format-valid submission week 1 |
+| Competition data too sparse (G3) | Medium | Severe | Documented structure-first pivot; Tiers 2 and 3 survive |
+| Random-split leakage | High if unaddressed | Severe | Cluster-aware CV from Phase 1, three thresholds |
+| **SAbDab structures in model training data** | **High** | **Severe** | **Mandatory deposition-date filtering in Phase 7** |
+| Competition-assayed clones a biased subset | Medium | Moderate | Test in Phase 2; document in limitations |
+| Catastrophic forgetting during adaptation | Medium | Moderate | LoRA path, low LR, frozen control in every comparison |
+| Perplexity improves, downstream does not | High | Low | Expected outcome; report as a negative result |
+| Co-folding fails on antibody-antigen | High | Moderate | Restraint-guided docking as a parallel route, not a backup |
+| Compute overrun at 1.84M | Medium | Severe | P1 and P2: clustered embedding, 150M sweeps, hash-keyed cache |
+| Camelid-divergence hypothesis wrong | Medium | Low | Cheap to test, ablated as A2b, dropped if negative |
+| Bins heavily imbalanced | Medium | Moderate | Leave-one-bin-out exposes it; report honestly |
+| Stalling in Phase 0 | Medium | High | Hard 5-day stops with written exit criteria |
+| Overfitting to a 7-target evaluation | High | Moderate | Flooring, hedged spread, uncertainty routing |
+| Licensing blocks release (G9) | Low | Moderate | Check week 1; keep code and data separable in the repo |
+| **Plan too large to execute solo alongside coursework** | **High** | **Severe** | **Section 11 triage path** |
+
+---
+
+## 10. Publication realism
+
+Calibrated expectations, most to least likely:
+
+1. **A GitHub repository plus a technical report.** Certain, if the plan is followed. Portfolio value is high and immediate.
+2. **A bioRxiv preprint.** Very achievable. The adaptation study (A6 vs A5) and the competition-assay result (A9 vs A8) are each preprint-worthy on their own, positive or negative.
+3. **NeurIPS competition track proceedings.** Contingent on placement and on the competition having associated proceedings, which is announced separately. Not something to plan around.
+4. **A workshop paper** at an ML-for-structural-biology or computational-immunology venue. Plausible if the adaptation study is clean, especially with Phase 7 external validation, which is what elevates it from a competition writeup to a result.
+5. **A full venue paper.** Would need substantially more than the competition provides: multiple antigens, broader external validation, probably a collaborator with wet-lab confirmation. Not a goal for this timeline.
+
+Aim at outcome 2, treat 4 as upside, and do not compromise the competition work chasing 5.
+
+**Practical consequence:** write the report incrementally. `reports/adaptation_study.md` and `reports/external_validation.md` are written when the experiments finish, while the reasoning is fresh, in prose close to final.
+
+---
+
+## 11. Minimum viable path
+
+This plan is ten phases over twenty weeks, executed solo, alongside final-year coursework. **The most likely failure is not a wrong hypothesis; it is an over-engineered plan that never ships.** This section exists so that falling behind is a triage decision rather than a crisis.
+
+### The irreducible core
+
+Four things. If only these get done, the project succeeded.
+
+1. **Week 1: format-valid null submission.** Non-negotiable.
+2. **Week 4: G3 answered**, with a written go/no-go decision.
+3. **Week 5: composite-prior submission.** A real, defensible entry with zero machine learning.
+4. **Week 8: classical bin classifier fused with the prior.** A complete, honest end-to-end pipeline.
+
+Everything from Phase 5 onward is upside.
+
+### Cut order
+
+Cut from the top of this list first:
+
+| Cut | What is lost |
+|---|---|
+| 1. Deep sequence models (Phase 6, second half) | Little. Likely to lose to gradient boosting anyway. |
+| 2. ProtT5 and AbLang comparison arms | One table. Keep the ESM-2 frozen-versus-adapted comparison. |
+| 3. Co-folding Route A (Phase 8A) | Some ensemble diversity. Restraint-guided docking is the higher-value route. |
+| 4. MC dropout and conformal prediction (Phase 8B) | Little. Keep deep ensembles and route disagreement. |
+| 5. AVIDa external validation (Phase 7) | The representation-transfer claim. **Keep SAbDab-nano**; it validates the actual task. |
+| 6. Camelid divergence term (A2b) | An interesting hypothesis. Cheap enough that it should survive most cuts. |
+| 7. Full ablation ladder | **Do not cut entirely.** Reduce to A2, A4, A6, A9. Those four carry the argument. |
+
+### What never gets cut
+
+- Frozen splits and cluster-aware CV. Without them every number is meaningless and the report is unpublishable.
+- The submission assertion suite.
+- The research log.
+- The limitations section.
+
+Cutting scope is a legitimate research decision and is recorded in the log as one, with reasoning. Cutting rigour is not, and it turns twenty weeks of work into an anecdote.
+
+---
+
+## 12. What good looks like
+
+Independent of leaderboard position, this project should produce:
+
+1. A reproducible pipeline running from clean clone to valid submission.
+2. **Does domain-adaptive pretraining on 1.84M VHH sequences improve epitope prediction?** (A6 vs A5). Not cleanly published for nanobodies.
+3. **How much epitope information do competition assays actually carry?** (A9 vs A8). A real finding either way.
+4. **Does camelid immunogenicity predict epitope location?** (A2b vs A2). Novel and cheap.
+5. External validation on date-filtered SAbDab-nano, which is what separates a competition writeup from a result.
+6. An honest protein-language-model comparison on VHH data, negative results included.
+7. A research log dense enough to sustain an hour of technical conversation.
+
+The 7-target evaluation makes final rank substantially luck. Items 2 through 7 are not.
+
+---
+
+## Data and licensing
+
+Challenge data is provided by COGNANO, Inc. through the SEPIQ consortium and is **not redistributed in this repository**. `data/raw/` is gitignored. Obtain access through the official challenge process.
+
+Redistribution terms are tracked as gate G9 and must be confirmed before any data-derived artifact (including trained checkpoints and embedding caches) is made public. The repository is structured so that code and data remain separable.
+
+Code license: to be determined pending G9.
+
+---
+
+## Acknowledgements
+
+Challenge organised by the Epitope Prediction Challenge Committee (SEPIQ, London), co-organised with CAPRI, OpenFold, AMED-BINDS, and COGNANO, Inc.
