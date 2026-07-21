@@ -3,8 +3,11 @@
 Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ VHH-Epitope-Prediction Challenge 2026](https://sepiq.uk/).
 
 **Author:** Tanish N
+
 **Tracks:** A (residue-level epitope probabilities, primary) and B (atomic-level complex structures, secondary)
+
 **Status:** Phase 0, planning
+
 **Plan version:** 3.0
 
 ---
