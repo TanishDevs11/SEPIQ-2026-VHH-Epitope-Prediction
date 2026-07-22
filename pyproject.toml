@@ -1,0 +1,35 @@
+[project]
+name = "sepiq2026"
+version = "0.1.0"
+description = "SEPIQ 2026 VHH epitope prediction research repository (Phase 0B scaffolding)."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "biopython",
+    "matplotlib",
+    "plotly",
+    "jupyter",
+    "pyyaml",
+    "tqdm",
+    "rich",
+    "loguru",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pre-commit",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src"]

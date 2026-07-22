@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: regenerate-null-submission
+        name: Regenerate null submission
+        entry: python -m src.submit --null
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: validate-null-submission
+        name: Validate null submission (principle P4)
+        entry: python -m src.submit --validate submissions/latest.csv
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: pytest
+        name: Run pytest
+        entry: pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
