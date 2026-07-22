@@ -1,0 +1,204 @@
+"""
+Builds and validates SEPIQ 2026 submission CSVs.
+
+The CSV schema below is PROVISIONAL: the real submission format is gated on
+challenge questions G2 (HER2 residue numbering) and G4 (submission format
+itself), both still unanswered. Do not treat this schema as final; it exists
+so the rest of the pipeline has something concrete to target and validate
+against. Swap it in one place once G2/G4 resolve.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+from loguru import logger
+from rich.console import Console
+from rich.table import Table
+
+from src.her2_numbering import get_residue_ids
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TARGETS_PATH = REPO_ROOT / "configs" / "targets.yaml"
+DEFAULT_OUT = REPO_ROOT / "submissions" / "latest.csv"
+
+# TODO(G2/G4): PROVISIONAL submission schema. Replace once the real format is known.
+SUBMISSION_COLUMNS = ["vhh_id", "residue_index", "epitope_prob"]
+
+# Deliberately uninformative uniform placeholder probability, not a prediction.
+NULL_PROB = 0.5
+
+
+def load_targets() -> list[str]:
+    with open(TARGETS_PATH, "r") as f:
+        config = yaml.safe_load(f)
+    return list(config["targets"])
+
+
+def build_null_submission() -> pd.DataFrame:
+    """Build a format-valid dummy submission: uniform epitope_prob for every
+    (target, residue) pair. Deliberately carries zero predictive signal."""
+    targets = load_targets()
+    residue_ids = get_residue_ids()
+    rows = [
+        {"vhh_id": vhh_id, "residue_index": residue_id, "epitope_prob": NULL_PROB}
+        for vhh_id in targets
+        for residue_id in residue_ids
+    ]
+    return pd.DataFrame(rows, columns=SUBMISSION_COLUMNS)
+
+
+def build_from_prior_submission() -> pd.DataFrame:
+    raise NotImplementedError("Phase 3: composite-prior submission not built yet")
+
+
+def validate_submission(df: pd.DataFrame) -> list[tuple[str, bool, str]]:
+    """Pure assertion suite for the provisional submission schema.
+
+    Returns a list of (check_name, ok, detail) tuples. Does not raise; callers
+    (CLI or tests) decide how to act on failures.
+    """
+    results: list[tuple[str, bool, str]] = []
+
+    # 1. Required columns present and no extras.
+    actual_columns = list(df.columns)
+    columns_ok = actual_columns == SUBMISSION_COLUMNS
+    results.append((
+        "required_columns",
+        columns_ok,
+        "OK" if columns_ok else f"expected {SUBMISSION_COLUMNS}, got {actual_columns}",
+    ))
+
+    # Remaining checks assume the columns needed below are present.
+    has_core_columns = set(SUBMISSION_COLUMNS).issubset(df.columns)
+    if not has_core_columns:
+        results.append(("targets_present", False, "skipped: missing required columns"))
+        results.append(("residue_coverage", False, "skipped: missing required columns"))
+        results.append(("no_duplicate_rows", False, "skipped: missing required columns"))
+        results.append(("epitope_prob_range", False, "skipped: missing required columns"))
+        return results
+
+    expected_targets = set(load_targets())
+    expected_residues = set(get_residue_ids())
+
+    # 2. Every target ID appears; no unexpected VHH IDs.
+    actual_targets = set(df["vhh_id"])
+    missing_targets = expected_targets - actual_targets
+    unexpected_targets = actual_targets - expected_targets
+    targets_ok = not missing_targets and not unexpected_targets
+    detail_parts = []
+    if missing_targets:
+        detail_parts.append(f"missing targets: {sorted(missing_targets)}")
+    if unexpected_targets:
+        detail_parts.append(f"unexpected targets: {sorted(unexpected_targets)}")
+    results.append(("targets_present", targets_ok, "OK" if targets_ok else "; ".join(detail_parts)))
+
+    # 3. For each target: residue_index set == get_residue_ids() exactly.
+    coverage_ok = True
+    coverage_detail = []
+    for target in sorted(expected_targets):
+        target_residues = set(df.loc[df["vhh_id"] == target, "residue_index"])
+        missing = expected_residues - target_residues
+        extra = target_residues - expected_residues
+        if missing or extra:
+            coverage_ok = False
+            if missing:
+                coverage_detail.append(f"{target} missing {len(missing)} residues")
+            if extra:
+                coverage_detail.append(f"{target} has {len(extra)} out-of-range/extra residues")
+    results.append((
+        "residue_coverage",
+        coverage_ok,
+        "OK" if coverage_ok else "; ".join(coverage_detail),
+    ))
+
+    # 4. No duplicate (vhh_id, residue_index) rows.
+    dup_mask = df.duplicated(subset=["vhh_id", "residue_index"], keep=False)
+    no_duplicates = not dup_mask.any()
+    results.append((
+        "no_duplicate_rows",
+        no_duplicates,
+        "OK" if no_duplicates else f"{int(dup_mask.sum())} duplicate rows found",
+    ))
+
+    # 5. epitope_prob is numeric, finite, within [0.0, 1.0].
+    probs = pd.to_numeric(df["epitope_prob"], errors="coerce")
+    finite_mask = np.isfinite(probs)
+    in_range_mask = finite_mask & probs.between(0.0, 1.0)
+    prob_ok = bool(in_range_mask.all()) if len(df) else True
+    n_bad = int((~in_range_mask).sum())
+    results.append((
+        "epitope_prob_range",
+        prob_ok,
+        "OK" if prob_ok else f"{n_bad} rows with non-numeric/non-finite/out-of-[0,1] epitope_prob",
+    ))
+
+    return results
+
+
+def _print_validation_table(console: Console, results: list[tuple[str, bool, str]]) -> bool:
+    table = Table(title="Submission validation")
+    table.add_column("Check")
+    table.add_column("Result")
+    table.add_column("Detail")
+
+    all_ok = True
+    for name, ok, detail in results:
+        all_ok = all_ok and ok
+        status = "[bold green]PASS[/bold green]" if ok else "[bold red]FAIL[/bold red]"
+        table.add_row(name, status, detail)
+
+    console.print(table)
+    return all_ok
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m src.submit",
+        description="Build and validate SEPIQ 2026 submission CSVs (provisional schema).",
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--null", action="store_true", help="Write a format-valid dummy submission.")
+    group.add_argument("--from-prior", action="store_true", help="[Phase 3, not implemented]")
+    group.add_argument("--validate", metavar="PATH", help="Validate an existing submission CSV.")
+    parser.add_argument("--out", metavar="PATH", default=str(DEFAULT_OUT), help="Output path for --null/--from-prior.")
+
+    args = parser.parse_args()
+    console = Console()
+
+    if args.null:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        df = build_null_submission()
+        df.to_csv(out_path, index=False)
+        logger.info(f"Wrote null submission with {len(df)} rows to {out_path}")
+        console.print(f"[bold green]Wrote null submission[/bold green] ({len(df)} rows) to {out_path}")
+        return 0
+
+    if args.from_prior:
+        build_from_prior_submission()
+        return 0  # unreachable; build_from_prior_submission always raises
+
+    if args.validate:
+        path = Path(args.validate)
+        logger.info(f"Validating submission at {path}")
+        df = pd.read_csv(path)
+        results = validate_submission(df)
+        all_ok = _print_validation_table(console, results)
+        if all_ok:
+            console.print("[bold green]All checks passed.[/bold green]")
+            return 0
+        console.print("[bold red]One or more checks failed.[/bold red]")
+        return 1
+
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
