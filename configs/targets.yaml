@@ -1,0 +1,2 @@
+# TODO(dataset/G6): replace with real target VHH IDs once the dataset is approved.
+targets: [TARGET_01, TARGET_02, TARGET_03, TARGET_04, TARGET_05, TARGET_06, TARGET_07]

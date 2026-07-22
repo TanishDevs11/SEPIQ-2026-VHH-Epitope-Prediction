@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+data/interim/
+data/processed/
+models/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.parquet
+.DS_Store
+.pytest_cache/
+*.egg-info/
+
+# data/reference/ artifacts are regenerable from committed inputs, so the
+# global *.parquet ignore above is intentional; splits.parquet will be
+# tracked via DVC later, not git.
