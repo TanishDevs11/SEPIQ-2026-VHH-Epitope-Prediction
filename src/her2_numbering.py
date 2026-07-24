@@ -1,21 +1,30 @@
 """
 Single source of truth for HER2 residue identity used across this repository.
 
-PROVISIONAL MODULE. Nothing in here is a real, resolved residue numbering yet.
-The real HER2 sequence/construct and the real scored residue set depend on
-challenge gate G2 (numbering scheme: signal-peptide vs. mature vs. construct
-coordinates) and are NOT yet known. Everything below is a placeholder that
-lets the rest of the pipeline (and the submission format) be exercised
-end-to-end before G2 is answered. Every other module MUST go through
-get_residue_ids() / n_residues() instead of importing constants directly, so
-that resolving G2 only requires editing this one file.
+PROVISIONAL MODULE, STILL BLOCKED as of 2026-07-25 (checked against the
+SEPIQ 2026 training data release and the SEPIQ 2026 Challenge HF Space).
+See docs/gates.md, gate G2/G2b, for the full evidence trail. Short version:
+no submission format, template, or example file has been published yet —
+the Space states verbatim that "exact submission formats, file templates,
+and platform-specific instructions are still being finalized" and
+"submission templates: to be added." There is nothing to resolve G2
+against yet, so the numbering below is deliberately left provisional
+rather than guessed. Re-check the challenge Space before writing any
+modelling code that depends on residue indices.
+
+Every other module MUST go through get_residue_ids() / n_residues() instead
+of importing constants directly, so that resolving G2 only requires editing
+this one file.
 """
 
 HER2_UNIPROT = "P04626"  # reference accession; sequence to be filled in Phase 0A
 
-NUMBERING_SCHEME = "PROVISIONAL"  # TODO(G2): resolve to signal-peptide/mature/construct numbering
+NUMBERING_SCHEME = "PROVISIONAL"  # BLOCKED(G2b): no submission spec published yet; see docs/gates.md
 
-# TODO(G2): PLACEHOLDER residue set. Replace with real ECD numbering once G2 is answered.
+# BLOCKED(G2b): PLACEHOLDER residue set. The dataset's own antigen reagent has
+# no stated construct/domain boundary either (docs/gates.md, G10) - both the
+# submission numbering AND the biological construct are open. Do not replace
+# this until a real submission spec or example file exists to check it against.
 PROVISIONAL_RESIDUE_IDS = list(range(1, 631))
 
 

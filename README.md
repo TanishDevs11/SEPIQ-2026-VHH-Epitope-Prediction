@@ -232,11 +232,11 @@ Update as phases complete.
 
 | Phase | Description | Status | Exit criterion met |
 |---|---|---|---|
-| 0A | Biology grounding | not started | |
-| 0B | Engineering setup | not started | |
+| 0A | Biology grounding | partial | Gates G1-G10 answered against real data (`docs/gates.md`); PDB contact-set extraction (1N8Z/1S78) not yet done |
+| 0B | Engineering setup | done | `python -m src.submit --null`/`--validate` and `pytest -q` (8/8) pass |
 | 0C | Literature reconnaissance | not started | |
-| 1 | EDA and validation design | not started | |
-| 2 | Competition labels, **G3 gate** | not started | |
+| 1 | EDA and validation design | not started | Blocked on nothing now; informed by G3 verdict below |
+| 2 | Competition labels, **G3 gate** | **done — verdict: PROCEED SIMPLIFIED** | 3,746/7,316 (51.2%) labeled binders carry usable competition data; see `docs/g3_verdict.md` |
 | 3 | Composite HER2 prior | not started | |
 | 4 | Classical ML baseline | not started | |
 | 5 | Domain-adaptive pretraining | not started | |
@@ -818,11 +818,11 @@ The 7-target evaluation makes final rank substantially luck. Items 2 through 7 a
 
 ## Data and licensing
 
-Challenge data is provided by COGNANO, Inc. through the SEPIQ consortium and is **not redistributed in this repository**. `data/raw/` is gitignored. Obtain access through the official challenge process.
+Challenge data is provided by COGNANO, Inc. through the SEPIQ consortium and is **not redistributed in this repository**. `data/raw/` is gitignored. Obtain access through the official challenge process (gated HuggingFace dataset, manual approval).
 
-Redistribution terms are tracked as gate G9 and must be confirmed before any data-derived artifact (including trained checkpoints and embedding caches) is made public. The repository is structured so that code and data remain separable.
+**G9 is now answered** (`docs/gates.md`): non-commercial, SEPIQ-participation-or-approved-research only, no redistribution of the dataset or substantial subsets, no attempting to reconstruct hidden evaluation labels/Cryo-EM ground truth, must cite SEPIQ/COGNANO. This repo's own code and aggregate statistics (row counts, class balances, distribution summaries) are publishable under those terms; trained checkpoints and embedding caches are a judgment call pending explicit organizer confirmation, not a clean yes. See `docs/gates.md` G9 for the full artifact-by-artifact breakdown.
 
-Code license: to be determined pending G9.
+Code license: not constrained by G9 (the data terms restrict the data, not code written against it) — free choice by the author.
 
 ---
 

@@ -1,0 +1,47 @@
+# SHA-256 manifest of data/raw/ (immutable, gitignored, read-only after this point).
+#
+# Purpose: verify raw-data integrity without ever committing the raw files
+# themselves. Regenerate by re-hashing data/raw/* and diffing against this
+# file; a mismatch means the raw directory was modified after download,
+# which must not happen (data/raw/ is read-only per project convention).
+
+source:
+  provider: HuggingFace Hub
+  dataset_repo: sepiq-2026/SEPIQ-2026-training-data
+  repo_type: dataset
+  repo_commit_sha: 9ab83abe5117affc345b659d5204acc65aedff14
+  gated: true
+  downloaded_utc: "2026-07-24"
+  downloaded_by: SEPIQ2026 project (this session, via authenticated HF token, read scope)
+
+files:
+  - path: data/raw/AVIDa-hHER2.csv
+    size_bytes: 499335870
+    sha256: 1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792
+    description: >
+      Main and only substantive data file. 1,843,875 rows (one per unique VHH
+      clone) x 36 columns. See docs/data_inventory.md for full schema.
+
+  - path: data/raw/README.md
+    size_bytes: 16434
+    sha256: b51cd1f6b28ca9f3e81753055e6aa211fb346848b7180d17125bf0a7f5dbba99
+    description: >
+      HuggingFace dataset card as shipped by the organizers (COGNANO / SEPIQ).
+      Contains the only data dictionary provided with the release: IE-score
+      definition, label-assignment algorithm, sublibrary naming convention,
+      antibody/material sources, and the gated data-use terms. Summarized in
+      docs/data_inventory.md and docs/gates.md (G9).
+
+  - path: data/raw/LICENSE
+    size_bytes: 0
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    description: >
+      Empty file (0 bytes) as shipped by the organizers. No separate legal
+      license text exists for this dataset; the operative terms are the
+      "Other" custom terms embedded in README.md's YAML frontmatter and
+      "Data use terms" section. See docs/gates.md G9.
+
+  - path: data/raw/.gitkeep
+    size_bytes: 0
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    description: Placeholder predating the data download; kept for directory presence in git.

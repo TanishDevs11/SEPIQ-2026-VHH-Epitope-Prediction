@@ -1,4 +1,272 @@
 # Gates
 
-TODO: track the hard gates (G1-G9) referenced throughout this repo, their
-current status, and what each one unblocks once answered.
+Answered 2026-07-25 against: the SEPIQ 2026 training data release
+(`sepiq-2026/SEPIQ-2026-training-data`, commit `9ab83abe...`), its
+`README.md` dataset card, and the public SEPIQ 2026 Challenge HuggingFace
+Space (`sepiq-2026/SEPIQ-2026-Challenge`, `app.py` as of the same date). See
+`docs/data_inventory.md` for the underlying column-level evidence and
+`docs/g3_verdict.md` for the G3 headline count.
+
+The challenge platform itself states repeatedly that submission formats,
+rules, and timeline are still being finalized ("Platform status: The SEPIQ
+2026 challenge page is being prepared for launch... Submissions are not
+open yet."). Several gates are genuinely BLOCKED for that reason, not
+because I failed to find the answer — there is no answer published yet.
+
+---
+
+## G1 — Is the HER2 antigen structure provided or predicted?
+
+**CLOSED (not provided as training data).**
+
+The training release is tabular sequence data only (`AVIDa-hHER2.csv`) —
+no PDB, mmCIF, or Cryo-EM file ships with it. The Space's "Data" tab lists
+planned resources explicitly: HER2 VHH sequences (uploaded), binder/non-binder
+labels (uploaded), read-level NGS data (under discussion), **Cryo-EM ground
+truth (private during challenge)**, submission templates (to be added).
+There is no line for "HER2 antigen structure" at all.
+
+**Consequence:** the roadmap's Phase 0A plan to pull public HER2 ECD
+structures (1N8Z, 1S78) and compute contact sets ourselves stands as
+originally planned — nothing is provided, nothing changes. The blind
+evaluation Cryo-EM structures are confirmed private/held-out, as expected.
+
+---
+
+## G2 — Exact residue numbering for the submission (signal peptide / mature / construct)
+
+## G2b — Submission spec / example file, and its numbering convention
+
+**BLOCKED.** No submission format, template, or example file exists yet.
+The Space states verbatim: *"Exact submission formats, file templates, and
+platform-specific instructions are still being finalized"* (Tracks tab) and
+*"Submission templates: Templates for final prediction submission — To be
+added"* (Data tab), and the FAQ: *"Are submissions open? Not yet."*
+
+This is the single most consequential open item in the whole gate list,
+because G2 is flagged by the roadmap itself as the highest-probability
+catastrophic bug. **I did not fabricate a numbering convention or an offset
+to close this gate** — doing so risks locking in a wrong convention that
+"scores like noise and looks like a modelling failure," which is exactly
+the failure mode G2 exists to prevent.
+
+**What IS known:** HER2 UniProt accession P04626 (unchanged from the
+existing stub). The dataset's antigen reagent (used to coat panning beads)
+has no stated vendor, construct, or domain boundary in the README — so even
+the *biological* construct question (full ECD vs. domain fragment) is
+unresolved, separate from the *submission numbering* question.
+
+**Mitigation:** `src/her2_numbering.py` keeps `NUMBERING_SCHEME =
+"PROVISIONAL"` and the placeholder residue range, but the module now
+documents precisely why (this finding) instead of a generic TODO, so a
+future session can tell at a glance whether it's "not yet investigated" or
+"investigated, still blocked." Re-check the Space's Data/Tracks tabs (and
+any announcement channel) before writing modelling code that depends on
+residue indices, per the roadmap's own rule ("no modelling code until G2,
+G3, G5 are answered").
+
+---
+
+## G3 — Fraction of binders carrying competition results
+
+**CLOSED.** This is the headline gate; full counts, bias analysis, and the
+go/no-go verdict are in **`docs/g3_verdict.md`**. Short version: 7,316
+labeled binders total; 3,746 (51.2%) carry at least one competition-assay
+value → **PROCEED SIMPLIFIED**, not the full three-tier pipeline and not a
+pivot.
+
+---
+
+## G4 — Competitor antibodies; what "competition" means numerically
+
+**PARTIAL — competitors and data type are fully resolved; the numeric
+compete/doesn't-compete threshold is not, and is explicitly out of scope
+for this session (Phase 2 work).**
+
+**Competitors (three, not two):**
+1. **Trastuzumab** (Absolute Antibody, clone 4D5-8) — domain IV, per the
+   roadmap's existing literature (PDB 1N8Z).
+2. **Pertuzumab** (Selleck Chemicals, #A2008) — domain II (PDB 1S78).
+3. **Anti-HER2 rabbit monoclonal antibody, "RabMAb"** (Cell Signaling,
+   clone D8F12) — **not anticipated by the roadmap.** Its epitope is not
+   in the existing literature list and would need a separate structural
+   lookup (D8F12 co-structure or vendor epitope-mapping data) before it can
+   localize a bin the way Trastuzumab/Pertuzumab do.
+
+**Numeric type: continuous, not binary/multi-class.** Each competitor has
+2–6 sublibrary IE-score columns (temperature × cycle replicates). There is
+no precomputed "competes: yes/no" field. The README states competition
+"may" reduce the antibody-blocked signal relative to the unblocked `Her2*`
+baseline — determining an actual bin (`TRAS`/`PERT`/`RAB`/`BOTH`/`NEITHER`)
+requires differencing blocked vs. baseline IE-scores per clone, which is
+Phase 2 label-construction work, not this session's scope.
+
+**Distribution shape (as requested):** plotted in
+`reports/figures/g4_competition_ie_score_distribution.png` — pooled
+non-null IE-scores per antibody, both corpus-wide and restricted to labeled
+binders. **All three are strongly unimodal** (sharp single peak near 0,
+long left tail toward the −500 clamp), not bimodal. There is **no natural
+distribution-derived threshold** the way the roadmap hoped ("threshold from
+the distribution's modality, not a default 0.5") — any binarization
+decision in Phase 2 will have to be justified by domain reasoning (e.g., a
+fixed IE-score cutoff or matched-baseline differencing), not by finding a
+valley between two modes, because there isn't one.
+
+---
+
+## G5 — Track A scoring metric
+
+**CLOSED (with one caveat: the Space says "planned").** *"Track A is
+treated as a residue-level / contact prediction task... the primary metric
+is planned to be area under the precision–recall curve (PR AUC)."*
+Rank-based, not threshold-based. Per the roadmap's own framing: **AUC-family
+metrics reward rank order only, so calibration is not worth investing days
+in for Track A** — spend that effort on discrimination (feature/model
+quality) instead. Track B (secondary) is CAPRI-style: DockQ, L-RMSD,
+i-RMSDbb, fnat.
+
+The word "planned" appears in the source; treat this as very likely but not
+contractually final until the Evaluation tab drops its "still being
+finalized" caveat.
+
+---
+
+## G6 — Are the blind targets guaranteed binders?
+
+**CLOSED — no, empirically.** The Space's Tracks tab lists **five** named
+"challenge clone sequences" (`ONU11`, `ONU13`, `ONU23`, `ONU24`, `ONU429`)
+— **not seven**, contradicting the roadmap's "7 scored targets" assumption
+throughout. All five exist in the training CSV (looked up directly, not
+guessed). Their labels:
+
+| Clone | `label` | `binary_label` |
+|---|---|---|
+| ONU11 | **noise** | null |
+| ONU13 | Yes | 1.0 |
+| ONU23 | Yes | 1.0 |
+| ONU24 | Yes | 1.0 |
+| ONU429 | Yes | 1.0 |
+
+**One of the five published targets is not a confirmed binder by the
+dataset's own labeling algorithm.** That directly answers G6: the blind
+targets are **not** guaranteed binders, so a binder head matters at
+inference exactly as the roadmap flags. (All five also carry full
+competition data across all ten Trastuzumab/Pertuzumab/RabMAb columns —
+useful context, not part of the G6 answer itself.)
+
+**Caveat:** this list is on a page that itself says submission details are
+still being finalized, and it has five entries against a roadmap
+expectation of seven — treat it as provisional and re-verify before final
+submission that this is still the actual scored target set.
+
+---
+
+## G7 — Paratope scored too, or epitope only?
+
+**PARTIAL, leaning yes-both.** The Space's Overview explicitly frames the
+scientific goal as predicting *"HER2 epitopes, paratopes, and
+antibody–antigen interfaces"* — paratope is named as an explicit object of
+the challenge, not just epitope. But the Track A "Expected output" line
+("per-residue probabilities or binary interface/contact maps... from VHH
+and antigen sequence inputs") does not confirm whether scored output covers
+both chains or just HER2.
+
+**Mitigation:** design the output path so it can emit both an epitope
+(HER2-side) and paratope (VHH-side) probability vector without a schema
+rewrite — cheap now, expensive to retrofit later. Do not commit to
+epitope-only until the (still unpublished) submission template says so.
+
+---
+
+## G8 — Submission cadence and attempt limits
+
+**BLOCKED.** FAQ: *"Are submissions open? Not yet. Submission formats,
+file templates, and upload instructions are still being finalized."*
+Timeline gives only coarse windows (submission phase "June–September
+2026 / TBD"). No attempt-limit language anywhere in the Space.
+
+**Mitigation:** assume the conservative case (few or single-attempt) when
+Phase 1 reserves calibration/held-out data later, per the roadmap's own
+G8 rationale ("governs reserved calibration data"). Re-check before
+finalizing the split design.
+
+---
+
+## G9 — COGNANO data licensing and redistribution terms
+
+**CLOSED.** Full terms are in `data/raw/README.md`'s YAML frontmatter +
+"Data use terms" section (the dataset's own `LICENSE` file ships **empty** —
+there is no separate legal text). Verbatim terms, by requesting access
+users agree to:
+
+- use the dataset **only** for SEPIQ Challenge participation and approved,
+  non-commercial related research;
+- **not** redistribute, rehost, sell, publish, or share the dataset **or
+  substantial subsets of it**;
+- **not** attempt to access, infer, reconstruct, or redistribute hidden
+  evaluation labels or Cryo-EM ground truth;
+- **not** use the dataset for commercial purposes without written
+  organizer permission;
+- cite/acknowledge SEPIQ/COGNANO in reports, publications, or challenge
+  submissions.
+
+**What this means for this repository, explicitly:**
+
+| Artifact | Publishable? |
+|---|---|
+| This repo's own code | **Yes** — the data terms restrict the *data*, not code written against it. License is the author's free choice (previously "to be determined pending G9"; G9 does not actually constrain it). |
+| Aggregate statistics (row counts, class balances, distribution summaries — everything in `docs/data_inventory.md` and `docs/g3_verdict.md`) | **Yes** — not the dataset or a substantial subset of it. |
+| Figures derived from aggregate stats (e.g. `reports/figures/g4_*.png`) | **Yes**, same reasoning. |
+| Trained checkpoints / embedding caches | **Judgment call, not a clean yes.** These are derived from the dataset but are not the dataset in redistributable form. Treat as **do not publish without organizer confirmation** until this is explicitly asked and answered — a checkpoint trained on gated data is a foreseeable gray area under a "no substantial subsets" clause, and the cost of asking is far lower than the cost of a licensing dispute. |
+| Raw sequences, labels, the CSV itself, or any near-complete row-level export | **No, never.** Explicitly prohibited. |
+| Hidden evaluation labels / Cryo-EM ground truth, or any attempt to reconstruct them | **No, never, even if inferred rather than downloaded.** |
+
+**Separate note:** the HuggingFace **Space** (`sepiq-2026/SEPIQ-2026-Challenge`,
+the platform code / app.py) itself carries an **Apache License 2.0**
+(Copyright 2025, Open Molecular Software Foundation). That license covers
+the challenge platform's own code, not the dataset — don't conflate the
+two when citing "the license" in a report.
+
+---
+
+## G10 — Immunisation host species and immunogen construct
+
+**PARTIAL.** Host species: **CLOSED.** Every VHH in this release comes from
+a **single named alpaca, "Marin"** (the `Marin-*` column prefix is stated
+in the README to be the source animal's name) — not a multi-animal cohort.
+This is more specific than the roadmap assumed and worth remembering: any
+camelid-divergence prior (Section 3.3 of the plan) only needs to model one
+animal's immune background, which simplifies that analysis if it's ever
+built.
+
+Immunogen construct: **BLOCKED.** The README's "Materials" section names
+vendors/clones for the three antibody reagents but **not** for the HER2
+antigen itself — no construct, no domain boundaries, no vendor/catalog
+number for the protein used to coat panning beads. AVIDa-hIL6 (the sister
+dataset the roadmap already flagged as the highest-value reading) likely
+documents the general panning protocol and may state a comparable HER2
+reagent choice by analogy, but that is inference from a different paper
+about a different antigen, not a stated fact about this dataset — flagging
+it as BLOCKED rather than asserting it.
+
+**Mitigation:** if the camelid-divergence prior (Phase 3) is ever built,
+default to assuming full HER2 ECD as the immunogen (the panning description
+says "HER2 proteins," not a named domain construct) but label that
+assumption explicitly in `reports/` rather than treating it as confirmed.
+
+---
+
+## Summary table
+
+| Gate | Status | One-line answer |
+|---|---|---|
+| G1 | CLOSED | Not provided; use public PDB structures as planned, Cryo-EM ground truth is hidden |
+| G2 / G2b | **BLOCKED** | No submission spec/example exists yet; numbering kept provisional, not fabricated |
+| G3 | CLOSED | 3,746 / 7,316 labeled binders (51.2%) usable → PROCEED SIMPLIFIED (see `g3_verdict.md`) |
+| G4 | PARTIAL | 3 competitors (Trastuzumab, Pertuzumab, **RabMAb**); continuous IE-scores, unimodal, no natural threshold |
+| G5 | CLOSED | Track A = PR AUC (rank-based); Track B = DockQ/CAPRI-style |
+| G6 | CLOSED | No — 1 of 5 published target clones (ONU11) is labeled `noise`, not a binder |
+| G7 | PARTIAL | Paratope explicitly named as a goal; scored-output scope unconfirmed |
+| G8 | BLOCKED | Not finalized; assume conservative single/few-attempt case |
+| G9 | CLOSED | Non-commercial, no redistribution of data/substantial subsets; code and aggregate stats are publishable, checkpoints are a judgment call |
+| G10 | PARTIAL | Species = alpaca, single animal ("Marin"); immunogen construct not stated |

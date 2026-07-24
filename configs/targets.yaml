@@ -1,2 +1,10 @@
-# TODO(dataset/G6): replace with real target VHH IDs once the dataset is approved.
-targets: [TARGET_01, TARGET_02, TARGET_03, TARGET_04, TARGET_05, TARGET_06, TARGET_07]
+# Real target VHH IDs, as published on the SEPIQ 2026 Challenge HF Space
+# (sepiq-2026/SEPIQ-2026-Challenge, "Tracks" tab) as of 2026-07-25.
+#
+# CAVEAT (see docs/gates.md, G6): the Space lists only 5 clones here, not the
+# 7 the roadmap assumed, and the same page says submission details are still
+# being finalized. Treat this list as provisional and re-verify before final
+# submission. Cross-referenced against the training data: ONU11 is labeled
+# "noise" (not a confirmed binder); ONU13/23/24/429 are labeled "Yes"
+# (binder). So these targets are NOT guaranteed binders (G6 = no).
+targets: [ONU11, ONU13, ONU23, ONU24, ONU429]

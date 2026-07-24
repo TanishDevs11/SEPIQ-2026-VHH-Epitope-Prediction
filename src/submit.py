@@ -1,11 +1,20 @@
 """
 Builds and validates SEPIQ 2026 submission CSVs.
 
-The CSV schema below is PROVISIONAL: the real submission format is gated on
-challenge questions G2 (HER2 residue numbering) and G4 (submission format
-itself), both still unanswered. Do not treat this schema as final; it exists
-so the rest of the pipeline has something concrete to target and validate
-against. Swap it in one place once G2/G4 resolve.
+The CSV schema below is PROVISIONAL. As of 2026-07-25 (see docs/gates.md):
+G5 is resolved (Track A metric is PR AUC, i.e. rank-based scoring of
+per-residue probabilities, which is consistent with the epitope_prob column
+below), but G2/G2b (residue numbering) and the submission file format itself
+are still BLOCKED - no submission template or example has been published by
+the challenge organizers yet ("submission templates: to be added"). Do not
+treat this schema as final; it exists so the rest of the pipeline has
+something concrete to target and validate against. Swap it in one place
+once a real spec exists.
+
+Target IDs in configs/targets.yaml are now the real, publicly listed
+challenge clone IDs (ONU11/13/23/24/429) rather than placeholders, but see
+docs/gates.md G6 for why that list itself is still provisional (5 clones
+published, not the 7 assumed in the roadmap).
 """
 
 from __future__ import annotations
@@ -27,7 +36,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 TARGETS_PATH = REPO_ROOT / "configs" / "targets.yaml"
 DEFAULT_OUT = REPO_ROOT / "submissions" / "latest.csv"
 
-# TODO(G2/G4): PROVISIONAL submission schema. Replace once the real format is known.
+# BLOCKED(G2/G2b): PROVISIONAL submission schema. Replace once a real
+# submission template or example file is published (none exists yet).
 SUBMISSION_COLUMNS = ["vhh_id", "residue_index", "epitope_prob"]
 
 # Deliberately uninformative uniform placeholder probability, not a prediction.
