@@ -83,3 +83,112 @@ work), so it was correctly sequenced after this session, not before.
 **Next:** Phase 1 EDA and cluster-aware split design, informed by the
 PROCEED SIMPLIFIED verdict and the read-depth bias documented in
 `docs/g3_verdict.md`.
+
+---
+
+## 2026-07-26 — Phase 0D: assay decoding, redundancy analysis, supervision strategy
+
+**What happened.** Every one of the 26 `Marin-*` competition-assay columns
+was decoded to a named panning condition, the panning/sequencing workflow
+that produced them was reconstructed, and a Spearman correlation /
+hierarchical clustering / PCA analysis was run on the 26 raw columns
+(numeric analysis only — no feature engineering, no embeddings, no splits,
+no model training). Full writeup: `docs/assay_dictionary.md`. The HF
+dataset card was re-fetched this session (unauthenticated, via the public
+metadata API and rendered page, since no `HF_TOKEN` was available) rather
+than trusted from memory; it confirmed the dataset's commit sha is
+unchanged (`9ab83abe...`) since the 2026-07-24 authenticated download, so
+the cached `data/raw/README.md` is current
+(`data/reference/raw_api/dataset_card_refetch_2026-07-25.md`).
+
+**Column mapping: 26/26 DOCUMENTED, 0 UNVERIFIED.** Every sublibrary column
+maps to a named condition (negative control, unblocked `Her2` baseline, or
+one of three antibody-blocked competition arms) straight from
+`data/raw/README.md`'s own control-group and aggregation-rule tables — no
+column required guessing. The one thing genuinely unresolved is carried
+forward, not invented: the numeric compete/doesn't-compete threshold,
+explicitly deferred to Phase 2 as before.
+
+**Sign convention.** Global rule STATED verbatim in the README (lower
+IE-score = more likely to bind). The competition-arm-specific direction —
+a clone competing with (blocked by) antibody X shows a *higher* IE-score in
+the X-blocked arm relative to its matched same-phase `Her2` baseline — is
+INFERRED, reasoned explicitly by chaining that global rule with the
+README's qualitative "signal may be reduced" statement for blocked
+libraries. Marked INFERRED per this phase's own instruction, not asserted
+as STATED.
+
+**Redundancy finding, the most surprising result this session.** The 26
+columns split into two disjoint experimental phases ("1st" vs "2nd") that
+never co-occur for a given condition — a structural fact readable off the
+column names but not previously called out in `docs/data_inventory.md`.
+This phase/cycle/temperature batch structure drives a large share of the
+observed correlation, in places *more* than antibody identity does:
+`Her2_Trastuzumab_C3` correlates with Pertuzumab at rho=0.87–0.89, higher
+than with its own `Trastuzumab_C1`/`C2` replicates (rho≈0.51–0.54).
+Consequently: **Trastuzumab does not cluster as one clean block** (`C1`/`C2`
+split from `C3`), and **RabMAb does not form its own group** either
+(`RabMAb.37C` sits inside the Pertuzumab/`Tras_C3`/`Her2`-baseline cluster;
+`RabMAb.4C` is the most idiosyncratic single column in the set). PCA on two
+independently-constructed samples (783 complete-case rows; 277,631
+median-imputed rows with ≥6/26 non-null) agree closely: **~8–11 effective
+independent dimensions**, not 26 and not simply 3 — meaningful redundancy,
+but not collapsible to "one score per antibody." Full numbers, heatmap,
+dendrogram, scree plot: `reports/ie_score_spearman_corr.csv`,
+`reports/figures/ie_score_corr_heatmap.png`,
+`reports/figures/ie_score_dendrogram.png`,
+`reports/figures/ie_score_pca_scree.png`,
+`reports/ie_score_analysis_summary.json`.
+
+**Supervision-strategy recommendation (`docs/supervision_strategy.md`),
+ranked, explicitly conditional on Phase 2:**
+
+1. **Hybrid (D):** multi-task regression on baseline-differenced scores
+   over a reduced ~8–11-dimensional effective target set, with binary
+   compete/non-compete calls derived downstream by thresholding the
+   regression output rather than trained as a classification loss directly.
+2. Pure multi-task regression (B), as a fallback if D's extra calibration
+   step isn't worth the engineering time.
+3. Pure binary classification (A), acceptable under time pressure only if
+   built on the baseline-differenced score, never a raw-column threshold.
+4. Latent competition embedding (C) — not recommended this phase; too
+   little densely-observed data (783–277K rows depending on completeness
+   threshold, against only 3,746 labeled binders total) to reliably
+   disentangle antibody axes from batch axes.
+
+The distribution being unimodal (established last session, reconfirmed
+in scope this session) rules out a clean, distribution-derived binary
+target, which is the central reason regression-flavored options (B, D)
+outrank pure classification (A). **What Phase 2 must resolve before this
+ranking is final:** the exact per-column baseline-differencing pairing
+rule, the numeric (reporting-time) threshold itself, whether the ~8–11
+effective dimensions found here on *raw* scores survive baseline-
+differencing, and how many of the 3,746 labeled binders keep a
+non-degenerate score after differencing.
+
+**RabMAb structural gap, restated with teeth:** despite having the
+*highest* per-binder data coverage of the three competitors (41.3%,
+`docs/g3_verdict.md`), RabMAb (Cell Signaling D8F12) has no known
+co-crystal structure with HER2 anywhere in this project's literature set,
+unlike Trastuzumab (1N8Z) and Pertuzumab (1S78). Every supervision option
+in `docs/supervision_strategy.md` produces, for RabMAb, an *unlocalized*
+competition signal until a D8F12 co-structure or vendor epitope-mapping
+reference is separately sourced — flagged for whoever picks up Phase 3
+(composite prior) or Phase 8A (structural modelling), not resolvable from
+the training CSV itself.
+
+**Gates:** G4 narrowed from PARTIAL to PARTIAL-with-only-the-threshold-open
+(`docs/gates.md`) — competitor mapping and sign convention now resolved;
+numeric threshold remains explicitly Phase 2. G7 (paratope scoring) not
+touched this session — no new evidence bears on it.
+
+**Explicitly not done this session** (per scope): no feature engineering,
+no embeddings, no MMseqs2, no splits, no model training, no baseline-
+differenced label construction (that's Phase 2). The correlation/PCA
+analysis was run on raw IE-scores only, deliberately, so its ~8–11-
+dimension finding is a property of the raw assay design, not yet of any
+derived label.
+
+**Next:** Phase 2 (or Phase 1 EDA first, per the roadmap's own ordering) —
+baseline-differencing methodology, then the numeric threshold, informed
+directly by this session's phase/cycle structure and redundancy findings.

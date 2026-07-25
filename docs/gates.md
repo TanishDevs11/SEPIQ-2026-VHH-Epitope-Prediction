@@ -5,7 +5,9 @@ Answered 2026-07-25 against: the SEPIQ 2026 training data release
 `README.md` dataset card, and the public SEPIQ 2026 Challenge HuggingFace
 Space (`sepiq-2026/SEPIQ-2026-Challenge`, `app.py` as of the same date). See
 `docs/data_inventory.md` for the underlying column-level evidence and
-`docs/g3_verdict.md` for the G3 headline count.
+`docs/g3_verdict.md` for the G3 headline count. **G4 updated 2026-07-26**
+(Phase 0D: assay decoding, sign convention, redundancy analysis) — see
+`docs/assay_dictionary.md` and `docs/supervision_strategy.md`.
 
 The challenge platform itself states repeatedly that submission formats,
 rules, and timeline are still being finalized ("Platform status: The SEPIQ
@@ -79,9 +81,47 @@ pivot.
 
 ## G4 — Competitor antibodies; what "competition" means numerically
 
-**PARTIAL — competitors and data type are fully resolved; the numeric
-compete/doesn't-compete threshold is not, and is explicitly out of scope
-for this session (Phase 2 work).**
+**PARTIAL, narrower now — competitors, data type, per-column mapping, AND
+the sign convention are fully resolved (Phase 0D, 2026-07-26); only the
+numeric compete/doesn't-compete threshold remains open, and that is
+explicitly Phase 2 work.**
+
+**Update (Phase 0D):** every one of the 26 `Marin-*` sublibrary columns now
+has a DOCUMENTED competitor/target-background mapping, grounded directly in
+`data/raw/README.md`'s control-group table and aggregation-rule section, and
+cross-checked against a fresh unauthenticated re-fetch of the dataset card
+this session (`data/reference/raw_api/dataset_card_refetch_2026-07-25.md`,
+commit sha confirmed unchanged: `9ab83abe...`). Zero columns fell into an
+UNVERIFIED bucket. Full table: `docs/assay_dictionary.md` §2.
+
+**Sign convention resolved (STATED + INFERRED, `docs/assay_dictionary.md`
+§2a):** the global rule — lower IE-score = more likely to bind — is STATED
+verbatim in the README. The competition-arm-specific direction (a VHH that
+competes with/is blocked by antibody X shows a **higher** IE-score in the
+X-blocked arm relative to its matched same-phase `Her2` baseline) is
+INFERRED by chaining that global rule with the README's qualitative
+statement that blocked-library signals "may be reduced" for competing
+binders — the README does not state this direction for the competition
+arms explicitly, so it is marked INFERRED, not STATED, per this phase's own
+anti-fabrication rule.
+
+**New structural finding this phase, not previously known:** the 26 columns
+split into two disjoint experimental **phases** ("1st" vs "2nd") that never
+co-occur for a given condition, and this phase/cycle/temperature batch
+structure explains a large share of the correlation between columns —
+in some cases more than antibody identity does (e.g., `Her2_Trastuzumab_C3`
+correlates more strongly with Pertuzumab, rho=0.87–0.89, than with its own
+`Trastuzumab_C1`/`C2` replicates, rho≈0.51–0.54). Full correlation/PCA
+analysis: `docs/assay_dictionary.md` §4; redundancy verdict: ~8–11
+effective independent signals across the 26 raw columns, not 26 and not
+simply 3. **Consequence for the still-open threshold decision:** Phase 2
+must difference each competition column against its *matched, same-phase*
+`Her2` baseline before thresholding — a naive raw-value or cross-phase
+comparison would conflate batch effects with antibody-competition signal.
+See `docs/supervision_strategy.md` for how this bears on the learning-target
+choice.
+
+**What was true before this phase (for context, not superseded):**
 
 **Competitors (three, not two):**
 1. **Trastuzumab** (Absolute Antibody, clone 4D5-8) — domain IV, per the
@@ -263,7 +303,7 @@ assumption explicitly in `reports/` rather than treating it as confirmed.
 | G1 | CLOSED | Not provided; use public PDB structures as planned, Cryo-EM ground truth is hidden |
 | G2 / G2b | **BLOCKED** | No submission spec/example exists yet; numbering kept provisional, not fabricated |
 | G3 | CLOSED | 3,746 / 7,316 labeled binders (51.2%) usable → PROCEED SIMPLIFIED (see `g3_verdict.md`) |
-| G4 | PARTIAL | 3 competitors (Trastuzumab, Pertuzumab, **RabMAb**); continuous IE-scores, unimodal, no natural threshold |
+| G4 | PARTIAL (narrower) | 3 competitors, per-column mapping + sign convention resolved (Phase 0D); only the numeric threshold remains open |
 | G5 | CLOSED | Track A = PR AUC (rank-based); Track B = DockQ/CAPRI-style |
 | G6 | CLOSED | No — 1 of 5 published target clones (ONU11) is labeled `noise`, not a binder |
 | G7 | PARTIAL | Paratope explicitly named as a goal; scored-output scope unconfirmed |
