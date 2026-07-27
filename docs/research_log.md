@@ -192,3 +192,18 @@ derived label.
 **Next:** Phase 2 (or Phase 1 EDA first, per the roadmap's own ordering) —
 baseline-differencing methodology, then the numeric threshold, informed
 directly by this session's phase/cycle structure and redundancy findings.
+
+---
+
+## 2026-07-27 — PR #1 merged: Phase 1 sequence-quality-audit EDA (`src/eda/sequence_quality.py`)
+
+Reviewed and merged Hema's (`hemahema2803-sys`) initial EDA script. Zero
+blockers: correctly targets `data/raw/AVIDa-hHER2.csv` (not the IL-6 set),
+read-only, no data written/staged, hash-based dedup (no O(n²)), AA
+validation scoped only to the `sequence` column. Run against the real
+1,843,875-row file, its output matched the committed G3/data-inventory
+numbers exactly (0 duplicates, 0 missing, 0 invalid AA, length 100–199 aa,
+mean 129.10/median 129/std 4.23). Filed six non-blocking follow-ups on the
+PR (stray `.pyc` files committed, no `reports/` output yet, full-column
+CSV read, a cosmetic duplicate-percentage denominator, and a note that
+exact-dedup ≠ clonal-redundancy for a VHH library).
