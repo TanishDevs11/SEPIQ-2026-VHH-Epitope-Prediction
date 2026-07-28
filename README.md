@@ -235,7 +235,7 @@ Update as phases complete.
 | 0A | Biology grounding | partial | Gates G1-G10 answered against real data (`docs/gates.md`); PDB contact-set extraction (1N8Z/1S78) not yet done |
 | 0B | Engineering setup | done | `python -m src.submit --null`/`--validate` and `pytest -q` (8/8) pass |
 | 0C | Literature reconnaissance | not started | |
-| 1 | EDA and validation design | not started | Blocked on nothing now; informed by G3 verdict below |
+| 1 | EDA and validation design | **advancing — distributional EDA done, clustering/split design pending** | Distributional EDA (composition, length, read depth, IE-scores, label balance) complete, `reports/eda/` (2026-07-28); reconciles exactly against the G3 verdict below. Cluster-aware split design (MMseqs2, `GroupKFold`) not started. |
 | 2 | Competition labels, **G3 gate** | **partial — verdict done, label construction pending** | G3 verdict: PROCEED SIMPLIFIED (3,746/7,316 binders, `docs/g3_verdict.md`). Phase 0D (2026-07-26) decoded all 26 IE-score columns, resolved the sign convention, and ran a redundancy analysis (`docs/assay_dictionary.md`); ranked supervision-strategy recommendation in `docs/supervision_strategy.md`. Baseline-differencing methodology and the numeric threshold remain open. |
 | 3 | Composite HER2 prior | not started | |
 | 4 | Classical ML baseline | not started | |

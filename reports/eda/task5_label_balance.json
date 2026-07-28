@@ -1,0 +1,82 @@
+{
+  "total_n": 1843875,
+  "label_counts": {
+    "non-sig.": 1823762,
+    "Yes": 7316,
+    "Not": 12051,
+    "noise": 746
+  },
+  "n_labeled": 19367,
+  "n_binder": 7316,
+  "n_nonbinder": 12051,
+  "n_noise": 746,
+  "n_nonsig": 1823762,
+  "pct_labeled_of_total": 1.0503423496712088,
+  "pct_binder_of_total": 0.39677310012880485,
+  "class_ratio_binder_to_nonbinder": 0.6070865488341216,
+  "class_ratio_nonbinder_to_binder": 1.6472115910333516,
+  "corpus_wide_any_competition_data_n": 371978,
+  "corpus_wide_any_competition_data_pct": 20.173710256931734,
+  "labeled_any_competition_data_n": 5751,
+  "binder_competition_usable": {
+    "n_binder_total": 7316,
+    "n_with_any_competition_data": 3746,
+    "pct_of_binders": 51.20284308365227,
+    "n_with_trastuzumab_data": 2874,
+    "pct_trastuzumab_of_binders": 39.2837616183707,
+    "n_with_pertuzumab_data": 2768,
+    "pct_pertuzumab_of_binders": 37.83488244942592,
+    "n_with_rabmab_data": 3024,
+    "pct_rabmab_of_binders": 41.33406232914161
+  },
+  "binder_overlap_table": [
+    {
+      "has_tras": false,
+      "has_pert": false,
+      "has_rab": false,
+      "n": 3570
+    },
+    {
+      "has_tras": false,
+      "has_pert": true,
+      "has_rab": false,
+      "n": 122
+    },
+    {
+      "has_tras": false,
+      "has_pert": true,
+      "has_rab": true,
+      "n": 246
+    },
+    {
+      "has_tras": false,
+      "has_pert": false,
+      "has_rab": true,
+      "n": 504
+    },
+    {
+      "has_tras": true,
+      "has_pert": true,
+      "has_rab": false,
+      "n": 400
+    },
+    {
+      "has_tras": true,
+      "has_pert": true,
+      "has_rab": true,
+      "n": 2000
+    },
+    {
+      "has_tras": true,
+      "has_pert": false,
+      "has_rab": false,
+      "n": 200
+    },
+    {
+      "has_tras": true,
+      "has_pert": false,
+      "has_rab": true,
+      "n": 274
+    }
+  ]
+}
