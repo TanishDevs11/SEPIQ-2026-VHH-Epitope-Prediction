@@ -6,7 +6,7 @@ Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ 
 
 **Tracks:** A (residue-level epitope probabilities, primary) and B (atomic-level complex structures, secondary)
 
-**Status:** Phase 0, planning
+**Status:** Phase 1, EDA advancing (distributional analysis done; clustering and split design pending — see status board)
 
 **Plan version:** 3.0
 
