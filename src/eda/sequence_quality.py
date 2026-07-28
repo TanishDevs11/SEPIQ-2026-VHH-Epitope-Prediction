@@ -18,7 +18,7 @@ def load_dataset() -> pd.DataFrame:
 
     print(f"Loading dataset from:\n{data_path}\n")
 
-    df = pd.read_csv(data_path)
+    df = pd.read_csv(data_path, usecols=["sequence"])
 
     return df
 
@@ -119,9 +119,14 @@ def check_duplicate_sequences(df: pd.DataFrame) -> dict[str, Any]:
     print("=" * 60)
 
     sequences = _get_sequence_series(df).dropna()
+    non_missing_count = len(sequences)
     duplicate_mask = sequences.duplicated(keep="first")
     duplicate_count = int(duplicate_mask.sum())
-    duplicate_percentage = (duplicate_count / len(df)) * 100 if len(df) else 0.0
+    duplicate_percentage = (
+        (duplicate_count / non_missing_count) * 100
+        if non_missing_count
+        else 0.0
+    )
 
     duplicated_sequences = (
         sequences[sequences.duplicated(keep=False)]
@@ -132,6 +137,12 @@ def check_duplicate_sequences(df: pd.DataFrame) -> dict[str, Any]:
 
     print(f"Total duplicate sequences: {duplicate_count}")
     print(f"Duplicate percentage: {duplicate_percentage:.4f}%")
+    print(
+        "Note: this check detects exact sequence duplicates only; exact "
+        "duplicates differ from clonal or sequence-similarity redundancy. "
+        "Clonal redundancy is evaluated separately using clustering "
+        "information, such as Cluster and Cluster_size."
+    )
     print("\nFirst five duplicated sequences:")
 
     if duplicated_sequences.empty:
