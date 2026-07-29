@@ -5,14 +5,15 @@ logged with the same discipline as positive ones (P5/P6).
 
 ---
 
-## 2026-07-29 — Phase 1.5 Task 0+1: vector-tail stripping and MMseqs2 clustering
+## 2026-07-29 — Phase 1.5 Task 0-3: vector-tail stripping, MMseqs2 clustering, redundancy, leakage
 
-**What happened.** First half of the clustering/split-design session
-(`src/clustering.py`): sequence preprocessing for clustering, then MMseqs2
-clustering of the labeled clones at 90/70/50% identity. Tasks 2-5
-(redundancy diagnostics, leakage quantification, split design, and the
-freeze-gated `splits.parquet`) are deferred to the remainder of this
-session and not covered here.
+**What happened.** Clustering/split-design session, in four parts so far:
+sequence preprocessing (`src/clustering.py`), MMseqs2 clustering of the
+labeled clones at 90/70/50% identity, redundancy diagnostics
+(`src/redundancy.py`), and leakage quantification (`src/leakage.py`). Task
+4 (cluster-aware `StratifiedGroupKFold` split design) and Task 5 (the
+verification gate + freeze of `splits.parquet`) remain and are not covered
+here.
 
 **Task 0 — vector-tail stripping.** Direct inspection of the raw corpus
 confirmed the terminal 6-mer `HHHHHH` is 100.00% conserved across all
@@ -86,9 +87,46 @@ resolves the labeled subset into 12,521 clusters versus MMseqs2's 8,186 at
 90% — both in the same "many small clusters" regime that 50%/70% clearly
 are not.
 
-**Next:** Task 2 (redundancy diagnostics — effective cluster counts per
-label and per competitor, the real sample size after grouping), Task 3
-(leakage quantification — random-split vs. cluster-grouped cross-partition
-identity), Task 4 (cluster-aware `StratifiedGroupKFold` split design,
-informed directly by this session's 50%/70% collapse finding), and Task 5
-(the verification gate that must pass before `splits.parquet` is frozen).
+**Task 2 — redundancy diagnostics: the effective sample size after
+grouping.** A grouped CV split cannot separate two clones sharing a
+cluster, so the clone count is not the real sample size — the number of
+independent clusters carrying at least one such clone is. At 70%/50%
+identity this collapses to 17-30 independent clusters for *every* category
+(binder, non-binder, each of the three competitors) — not viable for
+grouped CV at all, confirming Task 1's structural finding quantitatively.
+At 90%, binders shrink by an order of magnitude (7,316 clones → 721
+clusters, 9.9%) while non-binders barely shrink (12,051 → 7,569, 62.8%) —
+consistent with binders being the clonally-amplified, panning-selected
+population and non-binders being closer to unselected background
+diversity. Each competitor's usable-positive population lands around
+450-490 independent clusters even at 90% (~16% of its raw clone count,
+all three competitors closely matched) — this is the effective n Phase 2
+per-competitor CV work should be reasoned about against, not the
+2,768-3,024 raw clone counts. Full tables: `reports/clustering/redundancy.md`.
+
+**Task 3 — leakage quantification: a random split's bulk identity looks
+almost the same as a grouped split's, and that itself is informative.**
+Sampled 8,000 cross-partition (train, test) pairs under a naive random
+split and under each threshold's cluster-grouped split, scored by real
+global alignment identity (Biopython, BLOSUM62 — not the mmseqs k-mer
+estimate). Mean/median identity is ~70% for *every* split scheme, because
+framework conservation alone gives any two unrelated VHHs ~70% identity —
+the same phenomenon behind Task 1/2's 50%/70% mega-cluster collapse, seen
+here from a different angle. The real leakage signal is in the
+near-duplicate tail, and there grouping clearly matters: random split put
+25/8,000 pairs (0.31%) at ≥90% identity (worst case 97.7% — a near-exact
+clonal duplicate split across train/test), versus 5/8,000 (0.063%, worst
+case 95.2%) for the chosen 90%-grouped split — a 5x reduction. A genuine
+tension worth flagging: coarser thresholds (50%/70%) are, if anything,
+*safer* against this specific tail risk (0.038% and 0% respectively),
+because a coarse cluster boundary can never separate two truly
+near-identical clones — but per Task 2 they are useless for balanced
+grouping. 90% is where both requirements (enough balanced groups, and low
+— not zero — leakage) are simultaneously satisfiable; the small residual
+leakage at 90% is disclosed rather than hidden. Full detail:
+`reports/clustering/leakage.md`.
+
+**Next:** Task 4 (cluster-aware `StratifiedGroupKFold` split design at the
+90% primary threshold, informed directly by the Task 1-3 findings above),
+and Task 5 (the verification gate that must pass before `splits.parquet`
+is frozen).
