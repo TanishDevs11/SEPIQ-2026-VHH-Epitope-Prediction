@@ -1,0 +1,8 @@
+{
+  "threshold": "90",
+  "n_labeled_clones_compared": 19367,
+  "adjusted_rand_index": 0.3241577656412998,
+  "sampled_pair_agreement_rate": 0.9984,
+  "n_dataset_clusters_among_labeled": 12521,
+  "n_mmseqs_clusters_among_labeled": 8186
+}
