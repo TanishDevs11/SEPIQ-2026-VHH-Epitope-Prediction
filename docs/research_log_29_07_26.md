@@ -5,15 +5,18 @@ logged with the same discipline as positive ones (P5/P6).
 
 ---
 
-## 2026-07-29 — Phase 1.5 Task 0-4: vector-tail stripping, MMseqs2 clustering, redundancy, leakage, split design
+## 2026-07-29 — Phase 1.5: vector-tail stripping through the frozen split (Tasks 0-5, complete)
 
-**What happened.** Clustering/split-design session, in five parts so far:
-sequence preprocessing (`src/clustering.py`), MMseqs2 clustering of the
-labeled clones at 90/70/50% identity, redundancy diagnostics
-(`src/redundancy.py`), leakage quantification (`src/leakage.py`), and
-cluster-aware split design (`src/splitting.py::design()`). Task 5 (the
-verification gate + freeze of `splits.parquet`) remains and is not covered
-here — `design()` explicitly does not write the frozen artifact.
+**What happened.** The full clustering/split-design session, all six
+tasks: sequence preprocessing (`src/clustering.py`), MMseqs2 clustering of
+the labeled clones at 90/70/50% identity, redundancy diagnostics
+(`src/redundancy.py`), leakage quantification (`src/leakage.py`),
+cluster-aware split design (`src/splitting.py::design()`), and the
+verification-gated freeze (`src/splitting.py::freeze()`). This is the most
+consequential irreversible decision in the project to date —
+`data/processed/splits.parquet`, once frozen, is used by every experiment
+for the rest of the project — and it is now frozen. Full reports:
+`reports/clustering/` (indexed in `reports/clustering/README.md`).
 
 **Task 0 — vector-tail stripping.** Direct inspection of the raw corpus
 confirmed the terminal 6-mer `HHHHHH` is 100.00% conserved across all
@@ -148,5 +151,38 @@ design step reports `gate_would_pass: true` as a preview only;
 `splits.parquet` is intentionally not written by this step. Full detail:
 `reports/clustering/split_design.md`.
 
-**Next:** Task 5 — re-verify the same gate independently and, only if it
-passes, freeze `data/processed/splits.parquet`.
+**Task 5 — verification gate passed; the split is frozen.**
+`freeze()` deterministically re-ran `design()` (same fixed seed, same
+cached MMseqs2 clustering) and independently re-checked the gate — zero
+group leakage, every fold non-empty for both classes — before writing
+anything. Passed. Independently re-verified again by reading the frozen
+`splits.parquet` back from disk fresh, not trusting the in-memory state
+from the run that wrote it: 19,367 rows, all unique clone IDs, zero
+clusters spanning more than one fold, every fold non-empty for both
+classes, and every number identical to Task 4's preview — no drift between
+preview and freeze. `data/raw/` was not modified at any point in this
+session; `splits.parquet` is gitignored (not committed to git), consistent
+with the project's stated intent to track it via DVC later. Full detail:
+`reports/clustering/verification.md`.
+
+**Session summary.** The frozen split groups the 19,367 labeled clones by
+90%-identity MMseqs2 cluster into 5 `StratifiedGroupKFold` folds (fold 0 =
+held-out test, folds 1-4 = CV pool). The primary threshold decision (90%,
+not the 50% floated at session start) is the load-bearing finding of this
+session and is backed by three independent lines of evidence gathered in
+Tasks 1-3: cluster-size collapse at looser thresholds, effective-sample-
+size collapse at looser thresholds, and a measured leakage/safety tradeoff
+that cuts the other way but is dominated by the first two. Two disclosed,
+non-blocking limitations carry forward into Phase 2: per-competitor CV
+folds are not evenly sized (up to 2.1x spread — report per-fold n
+alongside any per-competitor metric), and per-competitor effective sample
+size is ~450-490 independent clusters, not the 2,768-3,024 raw clone
+counts (`reports/clustering/redundancy.md`). Full 1.84M-corpus clustering
+remains out of scope for this hardware and was not attempted beyond the
+labeled subset.
+
+**Next:** Phase 2 (supervision/label construction) can now build on a
+frozen, verified, cluster-aware split. Anything that needs whole-corpus
+(not just labeled-subset) cluster membership — e.g. semi-supervised
+pretraining splits, or comparing a blind target against labeled clusters —
+will need a separate full-corpus clustering run on different hardware.
