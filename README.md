@@ -6,7 +6,7 @@ Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ 
 
 **Tracks:** A (residue-level epitope probabilities, primary) and B (atomic-level complex structures, secondary)
 
-**Status:** Phase 1, EDA advancing (distributional analysis done; clustering and split design pending — see status board)
+**Status:** Phase 1 complete — EDA, MMseqs2 clustering, and the frozen cluster-aware split are done (`data/processed/splits.parquet`); Phase 2 (competition-label construction, G3 gate) is next — see status board
 
 **Plan version:** 3.0
 
@@ -119,6 +119,17 @@ conda install -c conda-forge -c bioconda mmseqs2
 conda install -c bioconda hmmer
 ```
 
+**Windows without conda:** this is what Phase 1 actually used. Download the
+static build from the [MMseqs2 releases page](https://github.com/soedinglab/MMseqs2/releases)
+(`mmseqs-win64.zip`) and extract to `tools/mmseqs/` (gitignored). Its
+`cluster`/`easy-cluster`/`linclust` workflow commands are broken on at least
+this Windows build (they self-execute an embedded shell script whose
+`$MMSEQS` self-reference hard-codes an unwritable `/usr/bin/mmseqs` path,
+confirmed and documented in `src/clustering.py`'s `KNOWN_ISSUES`) — drive
+the atomic modules (`createdb`/`prefilter`/`align`/`clust`/`createtsv`)
+directly, as `src/clustering.py::run_clustering_pipeline()` does, rather
+than the workflow commands.
+
 ### Verify the install
 
 The first thing this repository should be able to do, before any model exists, is produce a submission file that is wrong in every respect except its format:
@@ -133,9 +144,13 @@ If this passes, the residue numbering, the output schema, and the assertion suit
 ### Typical workflow
 
 ```bash
-# Phase 1: clustering and frozen splits (run once, never again)
-python -m src.clustering --identity 0.9 0.7 0.5 --out data/processed/clusters/
-python -m src.preprocessing --make-splits --freeze
+# Phase 1: clustering and frozen splits (already run once — do not rerun;
+# splits.parquet is FROZEN. Shown here for reference/reproduction only.)
+python -m src.clustering          # Task 0+1: tail-strip, MMseqs2 cluster @ 90/70/50%
+python -m src.redundancy          # Task 2: effective sample size per threshold
+python -m src.leakage             # Task 3: random- vs. cluster-grouped leakage
+python -m src.splitting           # Task 4: design (preview only, does not freeze)
+python -c "from src.splitting import freeze; freeze()"  # Task 5: verify + freeze
 
 # Phase 3: composite HER2 prior
 python -m src.priors --build --out data/reference/her2_residue_prior.parquet
@@ -169,7 +184,7 @@ SEPIQ2026/
 │   ├── gates.md                  # G1-G10 answers
 │   ├── biology_notes.md
 │   ├── literature.md
-│   └── research_log.md           # weekly narrative
+│   └── research_log_DD_MM_YY.md  # one dated file per session, weekly narrative
 ├── configs/                      # snapshotted per experiment
 ├── data/
 │   ├── raw/                      # immutable, gitignored
@@ -235,7 +250,7 @@ Update as phases complete.
 | 0A | Biology grounding | partial | Gates G1-G10 answered against real data (`docs/gates.md`); PDB contact-set extraction (1N8Z/1S78) not yet done |
 | 0B | Engineering setup | done | `python -m src.submit --null`/`--validate` and `pytest -q` (8/8) pass |
 | 0C | Literature reconnaissance | not started | |
-| 1 | EDA and validation design | **advancing — distributional EDA done, clustering/split design pending** | Distributional EDA (composition, length, read depth, IE-scores, label balance) complete, `reports/eda/` (2026-07-28); reconciles exactly against the G3 verdict below. Cluster-aware split design (MMseqs2, `GroupKFold`) not started. |
+| 1 | EDA and validation design | **done** | Distributional EDA (composition, length, read depth, IE-scores, label balance) complete, `reports/eda/` (2026-07-28); reconciles exactly against the G3 verdict below. Cluster-aware split design complete, `reports/clustering/` (2026-07-29): MMseqs2 clustering of the 19,367 labeled clones at 90/70/50% identity (full 1.84M-corpus clustering found intractable on available hardware, documented rather than silently skipped), a 90%-identity `StratifiedGroupKFold` (5 folds, one frozen held-out test fold), and a passed verification gate. **`data/processed/splits.parquet` is FROZEN (P3).** |
 | 2 | Competition labels, **G3 gate** | **partial — verdict done, label construction pending** | G3 verdict: PROCEED SIMPLIFIED (3,746/7,316 binders, `docs/g3_verdict.md`). Phase 0D (2026-07-26) decoded all 26 IE-score columns, resolved the sign convention, and ran a redundancy analysis (`docs/assay_dictionary.md`); ranked supervision-strategy recommendation in `docs/supervision_strategy.md`. Baseline-differencing methodology and the numeric threshold remain open. |
 | 3 | Composite HER2 prior | not started | |
 | 4 | Classical ML baseline | not started | |
@@ -246,6 +261,23 @@ Update as phases complete.
 | 8B | Uncertainty estimation | not started | |
 | 9 | Fusion and calibration | not started | |
 | 10 | Submission and packaging | not started | |
+
+### Phase 1 headline result: the split's identity threshold reverses the original plan
+
+The plan below (§4, Phase 1) proposed 50% identity as "the honest estimate of
+generalisation to novel VHHs." Running the clustering surfaced why that
+doesn't hold for this corpus: every VHH here shares one alpaca's
+framework-dominated scaffold, so below ~90% identity, "clustering" mostly
+measures "is this a VHH domain" rather than true clonal relatedness.
+
+![Labeled-clone clustering collapses below 90% identity](reports/clustering/figures/cluster_collapse.png)
+
+At 70%/50% identity the 19,367 labeled clones collapse into 291/24
+clusters, two of which absorb 61-62% of all labeled data — not splittable
+into balanced folds. **90% identity is used as the primary threshold
+instead**, giving 8,186 clusters and a 5x reduction in near-duplicate
+train/test leakage versus a naive random split. Full reasoning and three
+more figures: [`reports/clustering/`](reports/clustering/README.md).
 
 ---
 
@@ -675,7 +707,7 @@ If A9 does not beat A8, the thesis is wrong. Report it. That is a real finding, 
 
 ## 7. Research log
 
-`reports/experiments.csv` holds one row per experiment; `docs/research_log.md` holds one narrative entry per week.
+`reports/experiments.csv` holds one row per experiment; `docs/research_log_DD_MM_YY.md` (one dated file per session — most recent: `docs/research_log_29_07_26.md`) holds one narrative entry per week.
 
 | Field | Example |
 |---|---|
