@@ -5,15 +5,15 @@ logged with the same discipline as positive ones (P5/P6).
 
 ---
 
-## 2026-07-29 — Phase 1.5 Task 0-3: vector-tail stripping, MMseqs2 clustering, redundancy, leakage
+## 2026-07-29 — Phase 1.5 Task 0-4: vector-tail stripping, MMseqs2 clustering, redundancy, leakage, split design
 
-**What happened.** Clustering/split-design session, in four parts so far:
+**What happened.** Clustering/split-design session, in five parts so far:
 sequence preprocessing (`src/clustering.py`), MMseqs2 clustering of the
 labeled clones at 90/70/50% identity, redundancy diagnostics
-(`src/redundancy.py`), and leakage quantification (`src/leakage.py`). Task
-4 (cluster-aware `StratifiedGroupKFold` split design) and Task 5 (the
-verification gate + freeze of `splits.parquet`) remain and are not covered
-here.
+(`src/redundancy.py`), leakage quantification (`src/leakage.py`), and
+cluster-aware split design (`src/splitting.py::design()`). Task 5 (the
+verification gate + freeze of `splits.parquet`) remains and is not covered
+here — `design()` explicitly does not write the frozen artifact.
 
 **Task 0 — vector-tail stripping.** Direct inspection of the raw corpus
 confirmed the terminal 6-mer `HHHHHH` is 100.00% conserved across all
@@ -126,7 +126,27 @@ grouping. 90% is where both requirements (enough balanced groups, and low
 leakage at 90% is disclosed rather than hidden. Full detail:
 `reports/clustering/leakage.md`.
 
-**Next:** Task 4 (cluster-aware `StratifiedGroupKFold` split design at the
-90% primary threshold, informed directly by the Task 1-3 findings above),
-and Task 5 (the verification gate that must pass before `splits.parquet`
-is frozen).
+**Task 4 — split design: 90% identity confirmed as the primary threshold,
+and it works cleanly.** `StratifiedGroupKFold(n_splits=5)`, groups =
+90%-identity cluster ID, stratified by binder label; fold 0 reserved as a
+frozen held-out test set never used for tuning, folds 1-4 as the CV pool.
+Binder/non-binder balance across folds is close to perfect (1,463-1,464
+binders, 2,409-2,411 non-binders in every fold) and the read-depth confound
+flagged as a risk in this session's brief did not materialize — median
+depth is 28-30 reads in every fold. **Per-competitor positive counts are
+not evenly distributed across folds** (Trastuzumab 416-719, Pertuzumab
+365-765, RabMAb 484-712 — up to a 2.1x spread), because stratification
+targeted the binder label only, not competitor status; no fold has zero for
+any competitor, so this does not fail the gate, but it means per-competitor
+CV metrics in Phase 2 should be reported alongside per-fold n, not treated
+as coming from equal-sized folds. A leave-one-bin-out check (crossing fold
+with a 5-bin sequence-length split) confirmed folds don't structurally
+preclude it later — 4 of 5 length bins appear in every fold; the shortest
+bin has only 4 labeled clones total corpus-wide and missed one fold by
+chance, an expected small-N artifact, not a structural exclusion. The
+design step reports `gate_would_pass: true` as a preview only;
+`splits.parquet` is intentionally not written by this step. Full detail:
+`reports/clustering/split_design.md`.
+
+**Next:** Task 5 — re-verify the same gate independently and, only if it
+passes, freeze `data/processed/splits.parquet`.
