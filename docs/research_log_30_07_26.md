@@ -109,3 +109,65 @@ of this phase's gate (it does not depend on competition labels). Phase 4
 `data/processed/labels.parquet`'s `label_<competitor>` columns directly,
 respecting the gating already applied (binder + non-missing + depth-ok)
 rather than re-deriving it from the raw CSV.
+
+---
+
+## 2026-07-30 — PR #4 review: Phase 3 feature/numbering infra, merged after a structural fix
+
+**What happened.** Reviewed and merged a teammate PR opening Phase 3
+(`src/features.py`, handcrafted sequence descriptors; ANARCI/VHH numbering
+infrastructure). Found a structural blocker before anything else could be
+evaluated: the PR's version of `src/her2_numbering.py` had entirely
+overwritten that file's actual content — the HER2 **antigen** residue-
+indexing single source of truth (the G2a decision, `PROVISIONAL_RESIDUE_IDS`,
+`get_residue_ids()`, `n_residues()`, all imported by `src/submit.py` and
+`tests/test_submit.py`) — with unrelated ANARCI logic for numbering the VHH
+**antibody** variable domain, a different molecule entirely. This broke the
+test suite outright (`ImportError: cannot import name 'get_residue_ids'`)
+on the PR branch. Fixed by reverting `her2_numbering.py` to be byte-
+identical to `main` and relocating all ANARCI/VHH logic into a new
+`src/numbering.py`, matching the separate module the Phase 0B design had
+already planned for exactly this split (antigen vs. antibody numbering).
+
+**Second finding, also blocking:** `src/features.py` assumed a `sequence`
+column existed directly in `data/processed/labels.parquet` — it doesn't
+(Phase 2's label table is deliberately sequence-free, keyed on clone ID
+only) — so the module would have crashed on first real use, and had it not
+crashed, its physicochemical descriptors (MW, pI, GRAVY, aromaticity,
+instability index) would have run on raw sequences still carrying the
+universal C-terminal 6xHis vector tag Phase 1.5 established and stripped
+before clustering — a constant artifact that would have silently
+contaminated every descriptor. Fixed by adding a shared helper,
+`src.clustering.load_labeled_sequences_stripped()` (reuses the existing
+`strip_vector_tail()`, single call site, verified byte-identical output
+for `prep_labeled_fasta()` before/after the refactor), used by both
+`features.py` and `numbering.py` to join real, tail-stripped sequences
+back from `data/raw/` by clone ID.
+
+**ANARCI status: UNVERIFIED-PENDING-ANARCI.** ANARCI and its HMMER
+dependency are not installed in this environment; installing them was
+judged disruptive enough to skip rather than force for a merge. The
+graceful-degradation path (prints a clear "not installed" message rather
+than crashing) was verified directly, and the ANARCI-independent
+IMGT-region-splitting logic was exercised against synthetic numbered-
+residue input and behaves correctly (128 positions split cleanly across
+the 7 IMGT regions, no gaps/overlap) — but the module has never produced
+real numbering and is labeled as such in its own docstring and stdout
+report header.
+
+**Verification before merge:** `pytest -q` 8/8 pass, `python -m src.submit
+--null`/`--validate` pass, `git diff main -- src/her2_numbering.py` empty,
+no new pip dependencies, no writes anywhere in either module (confirmed by
+grep), `data/raw/` untouched. A useful ancillary finding surfaced by
+properly stripping the tag: the *original* Phase 1 EDA amino-acid
+composition report (`reports/eda/sequence_composition.md`) did not strip
+the tag before counting, so its reported histidine frequency is inflated
+by the constant His-tag contribution (~5.06% reported vs. ~0.4% real,
+estimated from the properly-stripped labeled-subset run) — cysteine's
+"rarest residue" ranking is unaffected and still holds. Not fixed here
+(Phase 1 is closed/frozen); flagged for a future EDA erratum, not urgent.
+
+**Merged:** PR #4, squash-merged to `main` (commit `5f609db`), branch
+deleted. PR description updated to describe the relocation and the
+verified/untested split. VHH numbering status: **unverified-pending-
+ANARCI**.
