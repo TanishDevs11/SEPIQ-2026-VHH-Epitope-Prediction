@@ -171,3 +171,45 @@ estimated from the properly-stripped labeled-subset run) — cysteine's
 deleted. PR description updated to describe the relocation and the
 verified/untested split. VHH numbering status: **unverified-pending-
 ANARCI**.
+
+---
+
+## 2026-07-30 — PR #3 review: closed as stale/superseded, nothing merged
+
+**What happened.** Reviewed the long-open EDA PR (`H-branch`, sequence
+quality audit + sequence statistics + label analysis + Phase 3
+features/numbering). Diagnosed before touching anything: the branch
+diverged from `main` 25 commits ago (before Phase 1.5 clustering even
+started) and was never rebased, so its `her2_numbering.py` and
+`src/features.py` are literally the pre-fix, contaminated/tail-unaware
+versions PR #4 fixed last session — merging either would have silently
+reverted that fix (`her2_numbering.py` would overwrite the antigen
+numbering module with VHH/ANARCI logic again; `features.py` would drop the
+`load_labeled_sequences_stripped()` join and run descriptors on raw,
+tagged sequences). Verified this concretely, not just by inspection: ran
+`git diff origin/main origin/H-branch -- <file>` per file and confirmed
+both regressions directly.
+
+The two genuinely-new files (`label_analysis.py`, `sequence_statistics.py`,
+neither exists on `main`) were run for real, not just read: both execute
+cleanly but are stdout-only with no persisted output, and substantially
+duplicate — at lower rigor — the already-merged `reports/eda/` reports
+(label balance, IE-score modality/sentinel-zero handling, sequence
+composition). `sequence_statistics.py` specifically doesn't account for
+the 6xHis vector-tail artifact; running it reproduces the same
+histidine-inflation issue already found and documented in this project.
+`sequence_quality.py`'s "review follow-up" commit bundles one real fix
+(duplicate-percentage denominator) with a regression — switching
+`load_dataset()` to `usecols=["sequence"]` breaks `inspect_dataset()`,
+confirmed by running it directly (`shape (1843875, 1)`, `columns
+['sequence']` instead of the full 36-column overview). `.gitignore`
+likewise bundles one good line (`*.pyc`) with one bad one (un-ignoring
+`tools/`, ~100+ MB of mmseqs binaries). No hunk in the PR was both
+genuinely new and cleanly mergeable on its own.
+
+**Verdict: Case (A), fully stale/superseded.** Closed without merging
+(`gh pr close 3`), with a comment itemizing every file's disposition and
+evidence so the closure is legible, not just asserted. `main` was not
+written to — nothing required it. Re-verified after closing: `git diff
+origin/main -- src/her2_numbering.py` empty, `pytest -q` 8/8, `python -m
+src.submit --validate` passes, `git status` clean.
