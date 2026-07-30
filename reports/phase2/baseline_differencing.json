@@ -1,0 +1,32 @@
+{
+  "n_labeled_clones": 19367,
+  "n_binders": 7316,
+  "baseline_col": "Marin-Her2_37C-1st-B",
+  "baseline_present_among_labeled": 4128,
+  "baseline_present_pct_of_labeled": 21.31,
+  "baseline_present_among_binders": 2123,
+  "baseline_present_pct_of_binders": 29.02,
+  "per_competitor": {
+    "Trastuzumab": {
+      "raw_usable_binders_has_arm_data": 2874,
+      "survives_baseline_differencing_binders": 1709,
+      "attrition_from_differencing_pct": 40.54,
+      "raw_usable_all_labeled_has_arm_data": 4879,
+      "survives_baseline_differencing_all_labeled": 3714
+    },
+    "Pertuzumab": {
+      "raw_usable_binders_has_arm_data": 2768,
+      "survives_baseline_differencing_binders": 1647,
+      "attrition_from_differencing_pct": 40.5,
+      "raw_usable_all_labeled_has_arm_data": 4773,
+      "survives_baseline_differencing_all_labeled": 3652
+    },
+    "RabMAb": {
+      "raw_usable_binders_has_arm_data": 3024,
+      "survives_baseline_differencing_binders": 1819,
+      "attrition_from_differencing_pct": 39.85,
+      "raw_usable_all_labeled_has_arm_data": 5029,
+      "survives_baseline_differencing_all_labeled": 3824
+    }
+  }
+}

@@ -41,6 +41,7 @@ leakage measurement) that forced the 90% choice.
 | Report | Covers |
 |---|---|
 | [`effective_sample_size.md`](effective_sample_size.md) | Task 1: independent clusters carrying a usable positive, per competitor, per fold — the real sample size behind the 2,874/2,768/3,024 raw clone counts |
+| [`baseline_differencing.md`](baseline_differencing.md) | Task 2: the differencing formula, sign convention restated, missingness handling, and the ~40% further attrition baseline availability costs beyond raw competition-data availability |
 | [`supervision_labels.md`](supervision_labels.md) | Effective per-competitor sample size (per fold), the baseline-differencing formula and sign convention, the threshold decision with evidence, final label counts, low-depth-noise assessment |
 
 ## Deliverables
