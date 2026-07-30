@@ -52,3 +52,40 @@ leakage measurement) that forced the 90% choice.
 - `src/labels.py` — the differencing transform, effective-sample-size computation,
   and label-table builder.
 - `src/labels_figures.py` — the figures backing the threshold decision.
+
+## What this means for the pipeline
+
+**Two numbers replace the raw G3 headline counts (2,874/2,768/3,024
+binders with competition data) as what Phase 3 should actually reason
+about.** After cluster-grouping (Task 1), the effective independent
+positive count per competitor is 457–488 clusters, closely matched across
+all three. After baseline-differencing (Task 2) — which turned out to cost
+a further ~40% attrition, because the one same-phase Her2 baseline column
+is itself the scarcest phase-1st column in the dataset — the
+regression-usable labeled-binder count is 1,647–1,819 per competitor. Both
+narrowings land in the same place: **no competitor is meaningfully
+better-powered than the other two**, so Phase 3 gets one shared modeling
+recipe evaluated three times, not three bespoke pipelines.
+
+**The threshold decision (Task 3) confirms, empirically rather than only
+theoretically, the Hybrid-D recommendation already standing from Phase 0D**
+(`docs/supervision_strategy.md`): the differenced competition signal is
+discrete at low read depth (98.5% of values collapse onto 4 exact numbers
+at 1–9 reads) but unimodal at every depth — there is no natural valley to
+cut at, and a hard binary threshold at the dataset's own established
+significance magnitude (±1.3) discards 51–68% of the usable population to
+an ambiguous middle band. **`label_<competitor>` in `data/processed/labels.parquet`
+is therefore the continuous, baseline-differenced score, gated to binder +
+non-missing + depth-ok** — 1,698 / 1,641 / 1,810 usable labels for
+Trastuzumab / Pertuzumab / RabMAb respectively. A downstream binary call is
+carried (`binary_<competitor>`) for reporting only, never as the training
+target. A useful, unplanned finding: because differencing already requires
+the scarce baseline column, it acts as an implicit depth filter — an
+explicit `depth >= 10` filter on top removes under 1% more, so it is kept
+as free insurance rather than debated as a real tradeoff.
+
+**Every number above inherits the 90%-identity CV-optimism caveat stated at
+the top of this document.** These are the label counts and formulations
+Phase 3 should build on; how well a model trained on them generalizes to
+the actual blind targets is a separate, harder question this phase does not
+answer.

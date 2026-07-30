@@ -6,7 +6,7 @@ Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ 
 
 **Tracks:** A (residue-level epitope probabilities, primary) and B (atomic-level complex structures, secondary)
 
-**Status:** Phase 1 complete — EDA, MMseqs2 clustering, and the frozen cluster-aware split are done (`data/processed/splits.parquet`); Phase 2 (competition-label construction, G3 gate) is next — see status board
+**Status:** Phase 1 complete — EDA, MMseqs2 clustering, and the frozen cluster-aware split are done (`data/processed/splits.parquet`). Phase 2 complete — baseline-differenced competition labels are done (`data/processed/labels.parquet`); Phase 3 (composite HER2 prior) is next — see status board
 
 **Plan version:** 3.0
 
@@ -251,7 +251,7 @@ Update as phases complete.
 | 0B | Engineering setup | done | `python -m src.submit --null`/`--validate` and `pytest -q` (8/8) pass |
 | 0C | Literature reconnaissance | not started | |
 | 1 | EDA and validation design | **done** | Distributional EDA (composition, length, read depth, IE-scores, label balance) complete, `reports/eda/` (2026-07-28); reconciles exactly against the G3 verdict below. Cluster-aware split design complete, `reports/clustering/` (2026-07-29): MMseqs2 clustering of the 19,367 labeled clones at 90/70/50% identity (full 1.84M-corpus clustering found intractable on available hardware, documented rather than silently skipped), a 90%-identity `StratifiedGroupKFold` (5 folds, one frozen held-out test fold), and a passed verification gate. **`data/processed/splits.parquet` is FROZEN (P3).** |
-| 2 | Competition labels, **G3 gate** | **partial — verdict done, label construction pending** | G3 verdict: PROCEED SIMPLIFIED (3,746/7,316 binders, `docs/g3_verdict.md`). Phase 0D (2026-07-26) decoded all 26 IE-score columns, resolved the sign convention, and ran a redundancy analysis (`docs/assay_dictionary.md`); ranked supervision-strategy recommendation in `docs/supervision_strategy.md`. Baseline-differencing methodology and the numeric threshold remain open. |
+| 2 | Competition labels, **G3 gate** | **done** | G3 verdict: PROCEED SIMPLIFIED (3,746/7,316 binders, `docs/g3_verdict.md`). Phase 0D (2026-07-26) decoded all 26 IE-score columns, resolved the sign convention, and ran a redundancy analysis (`docs/assay_dictionary.md`); ranked supervision-strategy recommendation in `docs/supervision_strategy.md`. **Phase 2 (2026-07-30)** resolved baseline-differencing and the numeric threshold (`reports/phase2/`): effective per-competitor sample size 457-488 clusters (Task 1), baseline-differencing formula costs ~40% further attrition to 1,647-1,819 usable binders per competitor (Task 2), CONTINUOUS regression on the differenced score chosen as the primary Phase 3 target over BINARY/HURDLE with empirical evidence (Task 3), `data/processed/labels.parquet` built and assertion-gated (Task 4). |
 | 3 | Composite HER2 prior | not started | |
 | 4 | Classical ML baseline | not started | |
 | 5 | Domain-adaptive pretraining | not started | |
@@ -707,7 +707,7 @@ If A9 does not beat A8, the thesis is wrong. Report it. That is a real finding, 
 
 ## 7. Research log
 
-`reports/experiments.csv` holds one row per experiment; `docs/research_log_DD_MM_YY.md` (one dated file per session — most recent: `docs/research_log_29_07_26.md`) holds one narrative entry per week.
+`reports/experiments.csv` holds one row per experiment; `docs/research_log_DD_MM_YY.md` (one dated file per session — most recent: `docs/research_log_30_07_26.md`) holds one narrative entry per week.
 
 | Field | Example |
 |---|---|
