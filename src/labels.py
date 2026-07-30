@@ -462,7 +462,148 @@ def main_task3() -> None:
     write_task3_reports()
 
 
+# ---------------------------------------------------------------------------
+# Task 4: the label table
+# ---------------------------------------------------------------------------
+RAW_MANIFEST_PATH = REPO_ROOT / "data" / "reference" / "raw_manifest.yaml"
+PROVENANCE_PATH = REPORTS_DIR / "labels_provenance.json"
+
+
+def _raw_csv_sha256_from_manifest() -> str:
+    """Reuse the already-recorded raw-CSV hash rather than re-hashing a
+    499 MB file on every build - the manifest is the read-only source of
+    truth for data/raw/'s integrity (data/reference/raw_manifest.yaml)."""
+    text = RAW_MANIFEST_PATH.read_text()
+    # Simple, dependency-free YAML-subset parse: find the block for the CSV path.
+    idx = text.find("path: data/raw/AVIDa-hHER2.csv")
+    block = text[idx : idx + 400]
+    for line in block.splitlines():
+        line = line.strip()
+        if line.startswith("sha256:"):
+            return line.split("sha256:", 1)[1].strip()
+    raise ValueError("Could not find AVIDa-hHER2.csv sha256 in raw_manifest.yaml")
+
+
+def build_label_table() -> pd.DataFrame:
+    """Task 4: one row per labeled clone (aligned exactly to splits.parquet),
+    with cluster/fold metadata and, per competitor, the baseline-differenced
+    continuous signal, its missingness mask, and the chosen primary label
+    (Task 3's ranked recommendation: CONTINUOUS, gated to binder + non-missing
+    + depth-ok). A downstream-derived binary call is also carried, computed
+    from the continuous score at the Task 3 cutoff - never trained on
+    directly, per the ranked recommendation, but useful for reporting.
+    """
+    splits = load_frozen_splits()
+    diffed = build_differenced_frame()
+
+    out = splits.merge(
+        diffed.drop(columns=["binary_label"]) if "binary_label" in diffed.columns else diffed,
+        on=ID_COLUMN,
+        how="inner",
+        suffixes=("", "_dup"),
+    )
+    if len(out) != len(splits):
+        raise ValueError(
+            f"Label table row count ({len(out)}) does not match frozen splits "
+            f"({len(splits)}) after the join - alignment broken."
+        )
+    if set(out[ID_COLUMN]) != set(splits[ID_COLUMN]):
+        raise ValueError("Label table row IDs do not exactly match the frozen split's row IDs.")
+
+    out["depth_ok"] = out[DEPTH_COLUMN] >= DEPTH_FILTER_THRESHOLD
+
+    keep_cols = [ID_COLUMN, "cluster_id", "fold", "split", "is_binder", DEPTH_COLUMN, "depth_ok"]
+    for competitor in COMPETITOR_COLS:
+        diff_col = f"diff_{competitor}"
+        missing_col = f"missing_{competitor}"
+
+        usable = out["is_binder"] & ~out[missing_col] & out["depth_ok"]
+        out[f"label_{competitor}"] = np.where(usable, out[diff_col], np.nan)
+
+        binary = pd.Series(np.nan, index=out.index, dtype="float64")
+        binary = binary.mask(usable & (out[diff_col] >= PRINCIPLED_CUTOFF), 1.0)
+        binary = binary.mask(usable & (out[diff_col] <= -PRINCIPLED_CUTOFF), 0.0)
+        out[f"binary_{competitor}"] = binary
+
+        keep_cols += [diff_col, missing_col, f"label_{competitor}", f"binary_{competitor}"]
+
+    result = out[keep_cols].reset_index(drop=True)
+
+    # ---- assertions -------------------------------------------------------
+    for competitor in COMPETITOR_COLS:
+        labeled = result[f"label_{competitor}"].notna()
+        assert (~result.loc[labeled, f"missing_{competitor}"]).all(), (
+            f"label_{competitor} has a value where missing_{competitor} is True - "
+            "every label must trace to a non-missing measurement."
+        )
+        assert result.loc[labeled, "is_binder"].all(), (
+            f"label_{competitor} has a value for a non-binder row - primary labels "
+            "are defined only for binders."
+        )
+    assert "background_IE_score" not in result.columns and "target_IE_score" not in result.columns, (
+        "Aggregate IE-score columns (with their 0.0-as-missing sentinel) must never "
+        "appear in the label table."
+    )
+    assert set(result[ID_COLUMN]) == set(splits[ID_COLUMN]), "Row IDs must align exactly with the frozen split."
+    assert len(result) == len(splits), "Row count must align exactly with the frozen split."
+
+    return result
+
+
+def write_provenance(n_rows: int) -> Path:
+    from datetime import datetime, timezone
+
+    record = {
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "phase": "Phase 2: competition-assay label construction",
+        "source_module": "src/labels.py",
+        "formula": "diff_c = IE(c) - IE(HER2_BASELINE_COL), per raw competition column c; "
+        "diff_<competitor> = mean of available replicate diff_c (skipna)",
+        "baseline_column": HER2_BASELINE_COL,
+        "sign_convention": (
+            "diff > 0: arm scored higher than baseline -> less enrichment under block -> "
+            "plausibly COMPETES. diff <= 0: unaffected by block -> plausibly DOES NOT compete. "
+            "Global rule (STATED): lower IE-score = more binding-likely. Competition-arm "
+            "direction (INFERRED): docs/assay_dictionary.md S2a."
+        ),
+        "principled_cutoff_magnitude": PRINCIPLED_CUTOFF,
+        "cutoff_source": (
+            "Reused from the dataset's own established label-assignment significance "
+            "thresholds (data/raw/README.md: +1.3/-1.3/-3), NOT a rigorously re-derived "
+            "threshold for this specific difference-of-two-p-values quantity - documented "
+            "heuristic, see reports/phase2/supervision_labels.md S2."
+        ),
+        "depth_filter_threshold_total_reads": DEPTH_FILTER_THRESHOLD,
+        "primary_label_formulation": (
+            "CONTINUOUS (baseline-differenced score), gated to is_binder & non-missing "
+            "diff & depth_ok. BINARY (binary_<competitor>) is downstream-derived from the "
+            "same gated population at the cutoff above, carried for reporting only - never "
+            "the primary training target, per reports/phase2/supervision_labels.md S4."
+        ),
+        "input_raw_csv_sha256": _raw_csv_sha256_from_manifest(),
+        "input_raw_csv_path": "data/raw/AVIDa-hHER2.csv",
+        "input_splits_parquet_path": str(SPLITS_PATH.relative_to(REPO_ROOT)),
+        "input_splits_row_count": len(load_frozen_splits()),
+        "output_labels_parquet_path": str(LABELS_PATH.relative_to(REPO_ROOT)),
+        "output_row_count": n_rows,
+    }
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    PROVENANCE_PATH.write_text(json.dumps(record, indent=2))
+    print(json.dumps(record, indent=2))
+    print(f"Wrote {PROVENANCE_PATH}")
+    return PROVENANCE_PATH
+
+
+def main_task4() -> None:
+    table = build_label_table()
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(LABELS_PATH, index=False)
+    print(f"Wrote {LABELS_PATH} ({len(table)} rows, {len(table.columns)} columns)")
+    write_provenance(len(table))
+
+
 if __name__ == "__main__":
     main_task1()
     main_task2()
     main_task3()
+    main_task4()
