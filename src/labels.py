@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.clustering import ID_COLUMN, RAW_DATA_PATH
@@ -297,6 +298,171 @@ def main_task2() -> None:
     write_baseline_differencing_summary()
 
 
+# ---------------------------------------------------------------------------
+# Task 3: the threshold decision
+# ---------------------------------------------------------------------------
+# Magnitude reused from the dataset's own established label-assignment
+# significance thresholds (data/raw/README.md: positive threshold 1.3,
+# negative threshold -1.3, adjusted negative threshold -3, used to call
+# Yes/Not/noise/non-sig. from background/target IE-score). No
+# distribution-derived cutoff exists for the differenced score - both
+# g3_verdict.md (full-range view) and reports/eda/ie_scores.md (fine-
+# resolution view) already established that the raw and aggregate IE-score
+# distributions have no natural valley to threshold at (unimodal at coarse
+# resolution, near-discrete 2-level-dominant at fine resolution - neither
+# shape offers a data-driven cut point). Reusing the dataset's own
+# calibrated scale is a documented, non-arbitrary choice, not a rigorously
+# re-derived null-hypothesis threshold for THIS specific
+# difference-of-two-p-values quantity - that caveat is stated plainly in
+# the Task 3 report, not glossed over.
+PRINCIPLED_CUTOFF = 1.3
+
+# Rule-of-thumb minimum total NGS reads for chi-square expected-cell-count
+# validity (classical guidance: expected count >=5 per cell, >=2 cells in a
+# before/after panning comparison) - not a data-driven optimum, a
+# textbook-motivated floor, documented as such in the Task 3 report.
+DEPTH_FILTER_THRESHOLD = 10
+
+REPRESENTATIVE_DIFF_COLUMN = "Marin-Her2_Trastuzumab_C3_37C-1st-B"
+
+
+def top_value_concentration(series: pd.Series, k: int = 4) -> dict[str, Any]:
+    """Top-K exact-value mass concentration: the binning-independent
+    discreteness diagnostic already established in reports/eda/ie_scores.md,
+    recomputed here on the labeled/differenced subset."""
+    non_null = series.dropna()
+    n = len(non_null)
+    if n == 0:
+        return {"n": 0, "n_unique": 0, "top_k_values": [], "top_k_cum_pct": []}
+    vc = non_null.value_counts().head(k)
+    cum = 0
+    cum_pct = []
+    for v in vc.to_numpy():
+        cum += v
+        cum_pct.append(round(100.0 * cum / n, 2))
+    return {
+        "n": int(n),
+        "n_unique": int(non_null.nunique()),
+        "top_k_values": [round(float(x), 4) for x in vc.index.tolist()],
+        "top_k_counts": [int(x) for x in vc.to_numpy()],
+        "top_k_cum_pct": cum_pct,
+    }
+
+
+def discreteness_report() -> dict[str, Any]:
+    """Show the discrete value structure at three stages: raw columns, the
+    per-sub-column differences, and the per-competitor aggregated diff -
+    plus how that structure degrades further at low sequencing depth."""
+    df = build_differenced_frame()
+    result: dict[str, Any] = {
+        "raw_columns": {},
+        "per_subcolumn_diffs": {},
+        "aggregated_competitor_diffs": {},
+    }
+
+    result["raw_columns"][HER2_BASELINE_COL] = top_value_concentration(df[HER2_BASELINE_COL])
+    for competitor, cols in COMPETITOR_COLS.items():
+        for col in cols:
+            result["raw_columns"][col] = top_value_concentration(df[col])
+            result["per_subcolumn_diffs"][col] = top_value_concentration(df[f"diff__{col}"])
+        result["aggregated_competitor_diffs"][competitor] = top_value_concentration(
+            df[f"diff_{competitor}"]
+        )
+
+    rep_diff = f"diff__{REPRESENTATIVE_DIFF_COLUMN}"
+    sub = df[[rep_diff, DEPTH_COLUMN]].dropna(subset=[rep_diff]).copy()
+    bins = [0, 10, 30, 100, 300, np.inf]
+    bin_labels = ["1-9", "10-29", "30-99", "100-299", "300+"]
+    sub["depth_bin"] = pd.cut(sub[DEPTH_COLUMN], bins=bins, labels=bin_labels, right=False)
+    depth_stratified = {}
+    for label, group in sub.groupby("depth_bin", observed=True):
+        depth_stratified[str(label)] = top_value_concentration(group[rep_diff])
+    result["depth_stratified_discreteness"] = {
+        "representative_column": REPRESENTATIVE_DIFF_COLUMN,
+        "by_depth_bucket": depth_stratified,
+    }
+    return result
+
+
+def formulation_comparison() -> dict[str, Any]:
+    """Compare BINARY / CONTINUOUS / HURDLE usable-label counts per
+    competitor, before and after the minimum-depth filter."""
+    df = build_differenced_frame()
+    binders = df[df["is_binder"]]
+    n_binders = len(binders)
+
+    result: dict[str, Any] = {
+        "cutoff": PRINCIPLED_CUTOFF,
+        "depth_filter_threshold": DEPTH_FILTER_THRESHOLD,
+        "n_binders_total": n_binders,
+        "per_competitor": {},
+    }
+
+    for competitor in COMPETITOR_COLS:
+        diff_col = f"diff_{competitor}"
+        missing_col = f"missing_{competitor}"
+        sub = binders[~binders[missing_col]]
+        n_continuous = len(sub)
+
+        competes = sub[diff_col] >= PRINCIPLED_CUTOFF
+        not_compete = sub[diff_col] <= -PRINCIPLED_CUTOFF
+        n_binary_usable = int((competes | not_compete).sum())
+        n_binary_positive = int(competes.sum())
+        n_binary_negative = int(not_compete.sum())
+
+        depth_ok = sub[DEPTH_COLUMN] >= DEPTH_FILTER_THRESHOLD
+        n_continuous_depth = int(depth_ok.sum())
+        n_binary_usable_depth = int((depth_ok & (competes | not_compete)).sum())
+
+        result["per_competitor"][competitor] = {
+            "n_missing_diff_of_binders": int(binders[missing_col].sum()),
+            "pct_missing_diff_of_binders": round(100.0 * binders[missing_col].mean(), 2),
+            "continuous_or_hurdle_usable": n_continuous,
+            "continuous_or_hurdle_usable_after_depth_filter": n_continuous_depth,
+            "pct_lost_to_depth_filter_continuous": round(
+                100.0 * (1 - n_continuous_depth / n_continuous) if n_continuous else 0.0, 2
+            ),
+            "binary_usable_labeled": n_binary_usable,
+            "binary_positive_competes": n_binary_positive,
+            "binary_negative_not_compete": n_binary_negative,
+            "binary_ambiguous_excluded": n_continuous - n_binary_usable,
+            "pct_ambiguous_of_continuous": round(
+                100.0 * (n_continuous - n_binary_usable) / n_continuous if n_continuous else 0.0, 2
+            ),
+            "binary_usable_after_depth_filter": n_binary_usable_depth,
+            "pct_lost_to_depth_filter_binary": round(
+                100.0 * (1 - n_binary_usable_depth / n_binary_usable) if n_binary_usable else 0.0,
+                2,
+            ),
+            "median_depth_continuous_population": (
+                float(sub[DEPTH_COLUMN].median()) if n_continuous else None
+            ),
+        }
+
+    return result
+
+
+def write_task3_reports() -> tuple[Path, Path]:
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    discreteness = discreteness_report()
+    formulations = formulation_comparison()
+
+    disc_path = REPORTS_DIR / "discreteness.json"
+    disc_path.write_text(json.dumps(discreteness, indent=2))
+    print(f"Wrote {disc_path}")
+
+    form_path = REPORTS_DIR / "formulation_comparison.json"
+    form_path.write_text(json.dumps(formulations, indent=2))
+    print(json.dumps(formulations, indent=2))
+    print(f"Wrote {form_path}")
+    return disc_path, form_path
+
+
+def main_task3() -> None:
+    write_task3_reports()
+
+
 if __name__ == "__main__":
     main_task1()
     main_task2()
+    main_task3()
