@@ -1,0 +1,18 @@
+seed: 42
+
+cv:
+  strategy: StratifiedGroupKFold
+  grouped: true
+
+features:
+  - handcrafted
+
+evaluation:
+  frozen_split: true
+
+models:
+  - logistic_regression
+  - random_forest
+
+embeddings:
+  enabled: false
