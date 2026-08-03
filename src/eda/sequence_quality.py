@@ -121,7 +121,10 @@ def check_duplicate_sequences(df: pd.DataFrame) -> dict[str, Any]:
     sequences = _get_sequence_series(df).dropna()
     duplicate_mask = sequences.duplicated(keep="first")
     duplicate_count = int(duplicate_mask.sum())
-    duplicate_percentage = (duplicate_count / len(df)) * 100 if len(df) else 0.0
+    non_missing_count = len(sequences)
+    duplicate_percentage = (
+        (duplicate_count / non_missing_count) * 100 if non_missing_count else 0.0
+    )
 
     duplicated_sequences = (
         sequences[sequences.duplicated(keep=False)]
@@ -132,6 +135,11 @@ def check_duplicate_sequences(df: pd.DataFrame) -> dict[str, Any]:
 
     print(f"Total duplicate sequences: {duplicate_count}")
     print(f"Duplicate percentage: {duplicate_percentage:.4f}%")
+    print(
+        "Note: This checks exact sequence duplicates only. Biological/clonal "
+        "redundancy is represented by the Cluster and Cluster_size metadata "
+        "and will be analysed separately."
+    )
     print("\nFirst five duplicated sequences:")
 
     if duplicated_sequences.empty:
