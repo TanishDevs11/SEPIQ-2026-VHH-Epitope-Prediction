@@ -210,3 +210,55 @@ consumed here - logged as a scope decision). Re-verified: `git diff
 origin/main -- src/her2_numbering.py` empty, `pytest -q` 20/20 (12 new
 CDR-feature unit tests, no WSL dependency), `git status` clean, no
 `data/raw/` writes, `data/processed/{labels,splits}.parquet` untouched.
+
+**Report back, lead-with-answers form (as requested at session close):**
+
+1. *Did CDR features beat the 0.918/0.885 baseline, by how much vs. fold
+   variance?* Yes, consistently - CDR features improved cv_pool mean
+   PR-AUC in 21/21 model x competitor comparisons (sign-test p=4.8e-7 vs.
+   a 50/50 null), which rules out chance. The effect is individually
+   small, though: only 1 of those 21 deltas (RabMAb + logistic
+   regression, +0.099) exceeds its own fold-to-fold noise band - every
+   tree-ensemble delta is smaller than that fold's std. Best
+   random-forest frozen_test results: Trastuzumab 0.918->0.946,
+   Pertuzumab 0.885->0.935, RabMAb 0.510->0.514. Real signal in
+   aggregate, not "beats baseline every time you check."
+2. *RabMAb verdict - labels-broken or no-signal, keep or drop?* Labels
+   sound, signal genuinely weaker - not broken. RabMAb has the most
+   usable clones (3,024) and independent clusters (488) of the three
+   competitors, the most balanced binary split (47.2% positive), and
+   unremarkable coverage/distribution shapes. The 0.510 baseline is weak
+   but not zero-information (+44% relative lift over its fold's ~35%
+   no-skill rate). Plausible driver: RabMAb has no published
+   co-structure, unlike Trastuzumab/Pertuzumab's atomically
+   characterized footprints. Demoted from primary to secondary/
+   exploratory target, kept in the sweep rather than dropped.
+3. *Distance-decay result - how much of ~0.9 likely survives to novel
+   VHHs?* Treat it as an upper bound, not a forecast. This corpus can't
+   supply a rigorous floor on its own - of 3,874 frozen-test clones, only
+   58 (1.5%) fail even a 70%-identity match to training, and none of
+   those 58 carry a usable label. A finer continuous nearest-neighbor
+   probe shows the expected direction for all three competitors, but
+   magnitude varies sharply: Trastuzumab barely drops (0.960->0.945,
+   most robust), Pertuzumab drops hard (1.000->0.856, least trustworthy
+   at face value), RabMAb drops further from an already-weak base
+   (0.585->0.428).
+
+   ANARCI status: real, verified (not stubbed) - installed via WSL Ubuntu
+   + user-space Miniforge (bioconda has no native Windows build).
+   Validated on all 19,367 sequences: 99.99% numbered, all
+   heavy-chain-type, CDR3 mean 14.7 aa, IMGT hallmark tetrad reproduces
+   textbook camelid substitutions (47=G in 97.2%).
+
+   SHAP top features: CDR3 features are 50-55% of top-20 mean-|SHAP|
+   mass for all three competitors (tryptophan frequency, both
+   whole-sequence and CDR3-specific, is consistently the single
+   strongest feature). No framework or cluster-adjacent feature appears
+   near the top - no leakage signature.
+
+   Per-competitor best configs: all three use `random_forest` +
+   whole_sequence+CDR features. Pertuzumab's nominal CV-mean winner was
+   `lightgbm` (0.978) but its frozen_test read was only 0.804 vs.
+   random_forest's 0.935 - a concrete instance of the exact CV-optimism
+   risk this phase was built to investigate, caught directly in model
+   selection.
