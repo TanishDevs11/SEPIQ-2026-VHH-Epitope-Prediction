@@ -136,6 +136,27 @@ the atomic modules (`createdb`/`prefilter`/`align`/`clust`/`createtsv`)
 directly, as `src/clustering.py::run_clustering_pipeline()` does, rather
 than the workflow commands.
 
+**Windows without conda (ANARCI/HMMER):** `conda install -c bioconda hmmer`
+above does not work on native Windows - bioconda only publishes
+linux-64/osx-64/osx-arm64 builds, and this applies to `anarci` itself too.
+What Phase 4 actually used: WSL Ubuntu (already available on this machine)
+plus a user-space [Miniforge](https://github.com/conda-forge/miniforge)
+install (no root/sudo needed):
+
+```bash
+# inside WSL Ubuntu
+curl -sL -o miniforge.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+bash miniforge.sh -b -p "$HOME/miniforge3"
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda create -n anarci -c conda-forge -c bioconda hmmer anarci python=3.10 -y
+```
+
+`src/numbering.py` then calls this WSL environment as a subprocess (via
+`src/anarci_runner.py`, which runs *inside* the WSL `anarci` env) rather than
+importing `anarci` in-process - the Windows-side interpreter running the
+rest of this pipeline can never import it directly. See `src/numbering.py`'s
+module docstring for the validation results.
+
 ### Verify the install
 
 The first thing this repository should be able to do, before any model exists, is produce a submission file that is wrong in every respect except its format:
