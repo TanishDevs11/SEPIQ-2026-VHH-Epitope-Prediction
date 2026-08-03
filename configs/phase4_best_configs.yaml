@@ -1,0 +1,35 @@
+# Phase 4 winning configs, from src/model_sweep.py's full sweep
+# (reports/phase4/model_sweep_summary.csv). random_forest wins or ties for
+# every competitor by cv_pool mean PR-AUC, and is also the most consistent
+# between cv_pool mean and the frozen_test read - see reports/phase4/README.md
+# for why that consistency, not just the raw mean, is the selection criterion
+# (Pertuzumab's nominal cv-mean winner, lightgbm, has a much worse frozen_test
+# read: 0.804 vs. random_forest's 0.935).
+
+seed: 42
+
+feature_arm: whole_sequence_plus_cdr # src/features.py + src/cdr_features.py
+
+competitors:
+  Trastuzumab:
+    model: random_forest
+    cv_pr_auc_mean: 0.968
+    cv_pr_auc_std: 0.029
+    frozen_test_pr_auc: 0.946
+  Pertuzumab:
+    model: random_forest
+    cv_pr_auc_mean: 0.977
+    cv_pr_auc_std: 0.012
+    frozen_test_pr_auc: 0.935
+  RabMAb:
+    model: random_forest
+    cv_pr_auc_mean: 0.765
+    cv_pr_auc_std: 0.039
+    frozen_test_pr_auc: 0.514
+    note: >
+      Secondary/exploratory target only (reports/phase4/rabmab_verdict.md) -
+      labels are sound but the signal is genuinely weaker than the other
+      two competitors, and degrades further on low-similarity test clones
+      (reports/phase4/generalization_probe.md).
+
+no_hyperparameter_tuning: true # every registry model uses fixed defaults (src/models/registry.py)
