@@ -1,0 +1,95 @@
+# Phase 5 PLM embedding infrastructure configuration.
+# Paths are repository-relative and intentionally do not point to downloaded
+# model weights. See README.md P1/P2 for the compute-discipline rules this
+# config is required to follow.
+
+cache:
+  root: data/processed/embeddings  # gitignored; see README.md repository layout
+  version: phase5-plm-cache-v1
+  formats:
+    embeddings:
+      - .npy
+      - .parquet
+    metadata: .metadata.json
+    manifest: .manifest.json  # sequence-hash -> row-index, see src/embedding_cache.py
+  overwrite: false
+  verify_hashes: true
+  key: sequence_hash  # never row index (README.md P1)
+
+data:
+  labels: data/processed/labels.parquet
+  splits: data/processed/splits.parquet
+  handcrafted_features: null
+  id_column: "#ONU ID"
+
+# Embedding scope (README.md P2): do not embed the full 1.84M-sequence
+# corpus. Cluster representatives at 90% identity carry the bulk embedding
+# cost; all Tier 1 (competition-labelled) clones are embedded at full
+# resolution regardless of cluster membership, since labels are scarce.
+scope:
+  strategy: cluster_representatives_plus_tier1
+  cluster_identity_threshold: 0.90
+  embed_all_tier1_labeled_clones: true
+  propagate_representative_embeddings_to_cluster_members: true
+
+runtime:
+  batch_size: 32
+  device: cpu
+  precision: float16  # cache format (README.md P1); never float32 on disk
+  num_workers: 0
+
+# Model tiering (README.md P1): the smaller checkpoint is mandatory for
+# sweeps/ablations; only the final selected configuration may use the
+# larger checkpoint. Never run a hyperparameter search at the larger size.
+model_tiering:
+  esm2:
+    sweep_checkpoint: esm2_t30_150M_UR50D
+    final_checkpoint: esm2_t33_650M_UR50D
+    rule: 150M for all sweeps and ablations; 650M only for the final config
+
+models:
+  esm2:
+    display_name: ESM-2
+    backend: src.esm2_embeddings
+    expected_dimension: 1280
+    weights_path: null
+    tokenizer_path: null
+    available: false
+  prott5:
+    display_name: ProtT5
+    backend: src.prott5_embeddings
+    expected_dimension: 1024
+    weights_path: null
+    tokenizer_path: null
+    available: false
+  antiberty:
+    display_name: AntiBERTy
+    backend: src.antiberty_embeddings
+    expected_dimension: 512
+    weights_path: null
+    tokenizer_path: null
+    available: false
+    caveat: >
+      AntiBERTy (and AbLang) are trained on conventional VH/VL antibody
+      sequences, not camelid VHH single-domain sequences. Domain transfer
+      to VHH is not assumed to work - benchmark it explicitly against the
+      handcrafted and ESM2/ProtT5 arms before relying on it.
+
+# Pooling (README.md feature-inventory precedent: CDR/framework-resolved
+# features are the informative signal for epitope prediction). Whole-sequence
+# mean pooling alone under-weights the CDR3 loop that does most of antigen
+# contact; future inference must produce both and let benchmarking decide
+# which arm(s) to keep.
+future_inference:
+  pooling: cdr3_weighted_plus_whole_sequence
+  truncate_long_sequences: false
+  max_sequence_length: null
+  normalize_embeddings: false
+  save_per_sequence_metadata: true
+  run_inference: false
+
+# Reminder for whoever reads benchmark output from this cache: reported
+# metrics may carry some CV/test optimism from near-duplicate VHH framework
+# sequences surviving within the same 90%-identity split (see
+# reports/Phase3_Summary.md, Known Limitations). Treat absolute numbers as a
+# baseline reference point, not a final generalization estimate.
