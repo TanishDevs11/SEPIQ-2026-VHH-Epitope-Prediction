@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from importlib import import_module
+from types import ModuleType
 from typing import Any, Callable, Literal
 
 
@@ -15,6 +17,34 @@ ModelName = Literal[
     "catboost",
 ]
 ModelFactory = Callable[[int], Any]
+
+
+PLM_REGISTRY: dict[str, dict[str, int | str | bool]] = {
+    "esm2": {
+        "name": "esm2",
+        "display_name": "ESM-2",
+        "module": "src.esm2_embeddings",
+        "embedding_dimension": 1280,
+        "available": False,
+        "status": "weights_not_installed",
+    },
+    "prott5": {
+        "name": "prott5",
+        "display_name": "ProtT5",
+        "module": "src.prott5_embeddings",
+        "embedding_dimension": 1024,
+        "available": False,
+        "status": "weights_not_installed",
+    },
+    "antiberty": {
+        "name": "antiberty",
+        "display_name": "AntiBERTy",
+        "module": "src.antiberty_embeddings",
+        "embedding_dimension": 512,
+        "available": False,
+        "status": "weights_not_installed",
+    },
+}
 
 
 def _build_logistic_regression(seed: int) -> Any:
@@ -185,3 +215,28 @@ def build_model(name: str, seed: int = 42) -> Any:
         available = ", ".join(supported_models())
         raise ValueError(f"Unsupported model '{name}'. Available: {available}") from error
     return factory(seed)
+
+
+def list_available_models() -> tuple[str, ...]:
+    """Return PLM embedding backend names registered for Phase 5."""
+
+    return tuple(sorted(PLM_REGISTRY))
+
+
+def model_metadata(name: str) -> dict[str, int | str | bool]:
+    """Return metadata for a registered PLM embedding backend."""
+
+    normalized_name = name.strip().lower()
+    try:
+        metadata = PLM_REGISTRY[normalized_name]
+    except KeyError as error:
+        available = ", ".join(list_available_models())
+        raise ValueError(f"Unsupported PLM model '{name}'. Available: {available}") from error
+    return dict(metadata)
+
+
+def get_model(name: str) -> ModuleType:
+    """Return the registered PLM backend module without loading model weights."""
+
+    metadata = model_metadata(name)
+    return import_module(str(metadata["module"]))
