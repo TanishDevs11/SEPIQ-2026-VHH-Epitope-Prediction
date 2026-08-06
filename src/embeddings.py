@@ -14,33 +14,36 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 
-CURRENT_PROJECT_PHASE = 3
-_PHASE_4_MESSAGE = "Protein language model inference begins in Phase 4."
+CURRENT_PROJECT_PHASE = 5
+_PLM_UNAVAILABLE_MESSAGE = (
+    "Protein language model weights are not installed in Phase 5. "
+    "No downloads or inference are performed by this infrastructure layer."
+)
 
 _SUPPORTED_MODELS: dict[str, dict[str, int | str]] = {
     "esm2": {
         "name": "esm2",
         "embedding_dimension": 1280,
-        "status": "planned",
-        "phase": 4,
+        "status": "weights_not_installed",
+        "phase": 5,
     },
     "prott5": {
         "name": "prott5",
         "embedding_dimension": 1024,
-        "status": "planned",
-        "phase": 4,
+        "status": "weights_not_installed",
+        "phase": 5,
     },
     "antiberty": {
         "name": "antiberty",
         "embedding_dimension": 512,
-        "status": "planned",
-        "phase": 4,
+        "status": "weights_not_installed",
+        "phase": 5,
     },
 }
 
 
 def available_embedding_models() -> list[dict[str, int | str]]:
-    """Return metadata for embedding models planned for Phase 4.
+    """Return metadata for embedding models registered for Phase 5.
 
     The returned records are copies of module-level metadata so callers can
     inspect or serialize them without mutating the source definitions.
@@ -54,11 +57,11 @@ def available_embedding_models() -> list[dict[str, int | str]]:
 
 
 def load_embedding_model(model_name: str, device: str = "cpu") -> dict[str, Any]:
-    """Return Phase 4 planning metadata for a supported embedding model.
+    """Return Phase 5 metadata for a supported embedding model.
 
-    No model weights are downloaded and no inference backend is initialized in
-    Phase 3. The ``device`` argument is accepted now to keep the public API
-    stable for Phase 4.
+    No model weights are downloaded and no inference backend is initialized.
+    The ``device`` argument is accepted to keep the public API stable for the
+    later inference phase.
 
     Args:
         model_name: Supported model identifier. Valid values are ``"esm2"``,
@@ -109,11 +112,11 @@ def embed_sequences(
         batch_size: Number of sequences per future inference batch.
 
     Raises:
-        NotImplementedError: Always raised in Phase 3 with the required Phase 4
-            inference message.
+        RuntimeError: Always raised in Phase 5 with the required inference
+            deferral message.
     """
 
-    raise NotImplementedError(_PHASE_4_MESSAGE)
+    raise RuntimeError(_PLM_UNAVAILABLE_MESSAGE)
 
 
 def save_embeddings(
@@ -199,7 +202,7 @@ def _normalize_embedding_path(path: str | Path) -> Path:
 
 
 def main() -> None:
-    """Print Phase 3 embedding framework status."""
+    """Print Phase 5 embedding framework status."""
 
     print("Supported embedding models")
     for model_metadata in available_embedding_models():
