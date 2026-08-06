@@ -1,0 +1,58 @@
+# Phase 5 PLM embedding infrastructure configuration.
+# Paths are repository-relative and intentionally do not point to downloaded
+# model weights.
+
+cache:
+  root: data/interim/embeddings
+  version: phase5-plm-cache-v1
+  formats:
+    embeddings:
+      - .npy
+      - .parquet
+    metadata: .metadata.json
+  overwrite: false
+  verify_hashes: true
+
+data:
+  labels: data/processed/labels.parquet
+  splits: data/processed/splits.parquet
+  handcrafted_features: null
+  dataset_id: labels
+  id_column: "#ONU ID"
+
+runtime:
+  batch_size: 32
+  device: cpu
+  precision: float32
+  num_workers: 0
+
+models:
+  esm2:
+    display_name: ESM-2
+    backend: src.esm2_embeddings
+    expected_dimension: 1280
+    weights_path: null
+    tokenizer_path: null
+    available: false
+  prott5:
+    display_name: ProtT5
+    backend: src.prott5_embeddings
+    expected_dimension: 1024
+    weights_path: null
+    tokenizer_path: null
+    available: false
+  antiberty:
+    display_name: AntiBERTy
+    backend: src.antiberty_embeddings
+    expected_dimension: 512
+    weights_path: null
+    tokenizer_path: null
+    available: false
+
+future_inference:
+  pooling: mean
+  truncate_long_sequences: false
+  max_sequence_length: null
+  normalize_embeddings: false
+  save_per_sequence_metadata: true
+  run_inference: false
