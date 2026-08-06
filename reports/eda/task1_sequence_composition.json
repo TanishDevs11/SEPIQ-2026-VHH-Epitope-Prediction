@@ -1,0 +1,451 @@
+{
+  "groups": {
+    "non_binder": {
+      "n_sequences": 12051,
+      "total_residues": 1556023,
+      "counts": {
+        "A": 125689,
+        "C": 26553,
+        "D": 60865,
+        "E": 51859,
+        "F": 41374,
+        "G": 169301,
+        "H": 77606,
+        "I": 39282,
+        "K": 51780,
+        "L": 93595,
+        "M": 39724,
+        "N": 55395,
+        "P": 39082,
+        "Q": 101671,
+        "R": 83878,
+        "S": 164127,
+        "T": 103557,
+        "V": 112078,
+        "W": 33317,
+        "Y": 85290
+      },
+      "frequencies": {
+        "A": 0.08077579830118192,
+        "C": 0.017064657784621434,
+        "D": 0.039115745718411615,
+        "E": 0.03332791353341178,
+        "F": 0.02658958125940298,
+        "G": 0.10880366164253356,
+        "H": 0.049874584116044555,
+        "I": 0.025245128124712808,
+        "K": 0.03327714307564862,
+        "L": 0.060150139168894036,
+        "M": 0.02552918562257756,
+        "N": 0.03560037351632977,
+        "P": 0.02511659532024912,
+        "Q": 0.06534029381313772,
+        "R": 0.05390537286402579,
+        "S": 0.10547851799105798,
+        "T": 0.06655235815923029,
+        "V": 0.07202849829340568,
+        "W": 0.021411637231583337,
+        "Y": 0.054812814463539423
+      },
+      "shannon_entropy_bits": 4.132634188408464,
+      "max_possible_entropy_bits": 4.321928094887363
+    },
+    "binder": {
+      "n_sequences": 7316,
+      "total_residues": 949618,
+      "counts": {
+        "A": 82678,
+        "C": 14782,
+        "D": 36782,
+        "E": 31634,
+        "F": 27648,
+        "G": 102999,
+        "H": 48465,
+        "I": 21177,
+        "K": 30222,
+        "L": 56705,
+        "M": 23188,
+        "N": 33626,
+        "P": 21596,
+        "Q": 61615,
+        "R": 57202,
+        "S": 100230,
+        "T": 65904,
+        "V": 66696,
+        "W": 20368,
+        "Y": 46101
+      },
+      "frequencies": {
+        "A": 0.08706448277096686,
+        "C": 0.015566259274782071,
+        "D": 0.03873346966885632,
+        "E": 0.033312342436642946,
+        "F": 0.029114865135243854,
+        "G": 0.10846361378996607,
+        "H": 0.05103631144312766,
+        "I": 0.02230054611433229,
+        "K": 0.03182542875135054,
+        "L": 0.05971348479072638,
+        "M": 0.02441823975535426,
+        "N": 0.03541002803232458,
+        "P": 0.02274177616683761,
+        "Q": 0.06488398492867659,
+        "R": 0.06023685313462887,
+        "S": 0.10554770444536646,
+        "T": 0.06940053790050316,
+        "V": 0.07023455747468982,
+        "W": 0.021448624604841104,
+        "Y": 0.04854688938078259
+      },
+      "shannon_entropy_bits": 4.11907320753986,
+      "max_possible_entropy_bits": 4.321928094887363
+    },
+    "unlabeled": {
+      "n_sequences": 1824508,
+      "total_residues": 235535272,
+      "counts": {
+        "A": 19341209,
+        "C": 3974822,
+        "D": 9284407,
+        "E": 7790555,
+        "F": 6276423,
+        "G": 25818985,
+        "H": 11917697,
+        "I": 5619585,
+        "K": 7768863,
+        "L": 14146149,
+        "M": 5960576,
+        "N": 8473513,
+        "P": 5963023,
+        "Q": 15247847,
+        "R": 12858379,
+        "S": 24937659,
+        "T": 15792463,
+        "V": 16778345,
+        "W": 5108877,
+        "Y": 12475895
+      },
+      "frequencies": {
+        "A": 0.08211597709238215,
+        "C": 0.016875697496381774,
+        "D": 0.03941832966741389,
+        "E": 0.03307595900116395,
+        "F": 0.026647486581118093,
+        "G": 0.10961833775792187,
+        "H": 0.05059835369370919,
+        "I": 0.023858783239904723,
+        "K": 0.03298386239153175,
+        "L": 0.06005957782832628,
+        "M": 0.025306511204827107,
+        "N": 0.03597555868405136,
+        "P": 0.02531690030697398,
+        "Q": 0.06473700040985793,
+        "R": 0.0545921589187712,
+        "S": 0.10587653725171149,
+        "T": 0.0670492485728422,
+        "V": 0.07123495711504305,
+        "W": 0.021690496529963462,
+        "Y": 0.05296826625610452
+      },
+      "shannon_entropy_bits": 4.129531148236326,
+      "max_possible_entropy_bits": 4.321928094887363
+    }
+  },
+  "overall": {
+    "n_sequences": 1843875,
+    "total_residues": 238040913,
+    "counts": {
+      "A": 19549576,
+      "C": 4016157,
+      "D": 9382054,
+      "E": 7874048,
+      "F": 6345445,
+      "G": 26091285,
+      "H": 12043768,
+      "I": 5680044,
+      "K": 7850865,
+      "L": 14296449,
+      "M": 6023488,
+      "N": 8562534,
+      "P": 6023701,
+      "Q": 15411133,
+      "R": 12999459,
+      "S": 25202016,
+      "T": 15961924,
+      "V": 16957119,
+      "W": 5162562,
+      "Y": 12607286
+    },
+    "frequencies": {
+      "A": 0.08212695773016128,
+      "C": 0.01687170894021903,
+      "D": 0.03941361962428702,
+      "E": 0.03307854898035952,
+      "F": 0.026656951193931945,
+      "G": 0.10960840584576316,
+      "H": 0.050595369712768665,
+      "I": 0.023861629198170652,
+      "K": 0.03298115815914385,
+      "L": 0.06005878913764711,
+      "M": 0.02530442319383979,
+      "N": 0.03597085010340218,
+      "P": 0.025305317998003143,
+      "Q": 0.06474153037717512,
+      "R": 0.05461018795537891,
+      "S": 0.10587262366952861,
+      "T": 0.06705538051771798,
+      "V": 0.07123615342544078,
+      "W": 0.021687708784749956,
+      "Y": 0.0529626854523113
+    },
+    "shannon_entropy_bits": 4.129516968787343,
+    "max_possible_entropy_bits": 4.321928094887363
+  },
+  "invalid": {
+    "n_invalid_sequences": 0,
+    "n_invalid_examples_collected": 0,
+    "invalid_characters_found": []
+  },
+  "positional_entropy_termini_proxy": [
+    {
+      "terminus": "N",
+      "offset": 0,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "M",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 1,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "A",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 2,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 3,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "V",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 4,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 5,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "L",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "N",
+      "offset": 6,
+      "shannon_entropy_bits": 0.012544875755891865,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 0.998884956952071
+    },
+    {
+      "terminus": "N",
+      "offset": 7,
+      "shannon_entropy_bits": 0.15760445072879598,
+      "n_observed": 1843875,
+      "modal_residue": "E",
+      "modal_frequency": 0.9834853230289472
+    },
+    {
+      "terminus": "N",
+      "offset": 8,
+      "shannon_entropy_bits": 0.11828218168605543,
+      "n_observed": 1843875,
+      "modal_residue": "S",
+      "modal_frequency": 0.9876759541725985
+    },
+    {
+      "terminus": "N",
+      "offset": 9,
+      "shannon_entropy_bits": 0.1206600651542697,
+      "n_observed": 1843875,
+      "modal_residue": "G",
+      "modal_frequency": 0.9876629381058911
+    },
+    {
+      "terminus": "N",
+      "offset": 10,
+      "shannon_entropy_bits": 0.08552213554416133,
+      "n_observed": 1843875,
+      "modal_residue": "G",
+      "modal_frequency": 0.9916984611212799
+    },
+    {
+      "terminus": "N",
+      "offset": 11,
+      "shannon_entropy_bits": 0.1045957813840265,
+      "n_observed": 1843875,
+      "modal_residue": "G",
+      "modal_frequency": 0.9905069486814453
+    },
+    {
+      "terminus": "N",
+      "offset": 12,
+      "shannon_entropy_bits": 0.6974270682025132,
+      "n_observed": 1843875,
+      "modal_residue": "L",
+      "modal_frequency": 0.8995127110026438
+    },
+    {
+      "terminus": "N",
+      "offset": 13,
+      "shannon_entropy_bits": 0.32520831036203834,
+      "n_observed": 1843875,
+      "modal_residue": "V",
+      "modal_frequency": 0.9607608975662667
+    },
+    {
+      "terminus": "N",
+      "offset": 14,
+      "shannon_entropy_bits": 0.3866060369781931,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 0.9541894108873975
+    },
+    {
+      "terminus": "C",
+      "offset": -15,
+      "shannon_entropy_bits": 0.8322991978112988,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 0.8633388922784896
+    },
+    {
+      "terminus": "C",
+      "offset": -14,
+      "shannon_entropy_bits": 0.04994003882079825,
+      "n_observed": 1843875,
+      "modal_residue": "G",
+      "modal_frequency": 0.9956781235170497
+    },
+    {
+      "terminus": "C",
+      "offset": -13,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "T",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -12,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "Q",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -11,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "V",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -10,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "T",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -9,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "V",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -8,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "S",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -7,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "S",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -6,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -5,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -4,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -3,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -2,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    },
+    {
+      "terminus": "C",
+      "offset": -1,
+      "shannon_entropy_bits": 0.0,
+      "n_observed": 1843875,
+      "modal_residue": "H",
+      "modal_frequency": 1.0
+    }
+  ]
+}

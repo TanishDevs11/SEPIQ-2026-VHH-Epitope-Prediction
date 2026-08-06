@@ -5,12 +5,21 @@ from __future__ import annotations
 from typing import Any, Callable, Literal
 
 
-ModelName = Literal["logistic_regression", "random_forest"]
+ModelName = Literal[
+    "logistic_regression",
+    "logistic_l1",
+    "logistic_l2",
+    "random_forest",
+    "xgboost",
+    "lightgbm",
+    "catboost",
+]
 ModelFactory = Callable[[int], Any]
 
 
 def _build_logistic_regression(seed: int) -> Any:
-    """Build the standardized logistic-regression baseline.
+    """Build the standardized logistic-regression baseline (L2, kept for
+    Phase 3 backward compatibility - identical to ``logistic_l2``).
 
     Args:
         seed: Random seed used by the classifier.
@@ -39,6 +48,34 @@ def _build_logistic_regression(seed: int) -> Any:
     )
 
 
+def _build_logistic_l1(seed: int) -> Any:
+    """Build an L1 (sparse-feature-selecting) logistic-regression baseline."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    return Pipeline(
+        steps=[
+            ("scaler", StandardScaler()),
+            (
+                "classifier",
+                LogisticRegression(
+                    penalty="l1",
+                    solver="liblinear",
+                    class_weight="balanced",
+                    max_iter=1000,
+                    random_state=seed,
+                ),
+            ),
+        ]
+    )
+
+
+def _build_logistic_l2(seed: int) -> Any:
+    """Build an L2 (ridge-regularized) logistic-regression baseline."""
+    return _build_logistic_regression(seed)
+
+
 def _build_random_forest(seed: int) -> Any:
     """Build the random-forest baseline classifier.
 
@@ -59,9 +96,62 @@ def _build_random_forest(seed: int) -> Any:
     )
 
 
+def _build_xgboost(seed: int) -> Any:
+    """Build an XGBoost gradient-boosted tree classifier."""
+    from xgboost import XGBClassifier
+
+    return XGBClassifier(
+        n_estimators=300,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="aucpr",
+        random_state=seed,
+        n_jobs=-1,
+    )
+
+
+def _build_lightgbm(seed: int) -> Any:
+    """Build a LightGBM gradient-boosted tree classifier."""
+    from lightgbm import LGBMClassifier
+
+    return LGBMClassifier(
+        n_estimators=300,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        class_weight="balanced",
+        random_state=seed,
+        n_jobs=-1,
+        verbosity=-1,
+    )
+
+
+def _build_catboost(seed: int) -> Any:
+    """Build a CatBoost gradient-boosted tree classifier."""
+    from catboost import CatBoostClassifier
+
+    return CatBoostClassifier(
+        iterations=300,
+        depth=4,
+        learning_rate=0.05,
+        auto_class_weights="Balanced",
+        random_seed=seed,
+        verbose=False,
+        allow_writing_files=False,
+    )
+
+
 MODEL_REGISTRY: dict[str, ModelFactory] = {
     "logistic_regression": _build_logistic_regression,
+    "logistic_l1": _build_logistic_l1,
+    "logistic_l2": _build_logistic_l2,
     "random_forest": _build_random_forest,
+    "xgboost": _build_xgboost,
+    "lightgbm": _build_lightgbm,
+    "catboost": _build_catboost,
 }
 
 

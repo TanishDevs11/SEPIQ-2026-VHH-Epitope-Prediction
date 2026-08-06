@@ -1,0 +1,72 @@
+{
+  "primary_threshold": 0.9,
+  "n_folds": 5,
+  "test_fold_index": 0,
+  "random_seed": 42,
+  "per_fold": {
+    "fold_0": {
+      "n_clones": 3874,
+      "n_clusters": 1635,
+      "n_binder": 1463,
+      "n_nonbinder": 2411,
+      "median_read_depth": 29.0,
+      "mean_read_depth": 92.97780072276717,
+      "n_positive_Trastuzumab": 434,
+      "n_positive_Pertuzumab": 393,
+      "n_positive_RabMAb": 484
+    },
+    "fold_1": {
+      "n_clones": 3872,
+      "n_clusters": 1632,
+      "n_binder": 1463,
+      "n_nonbinder": 2409,
+      "median_read_depth": 30.0,
+      "mean_read_depth": 86.88068181818181,
+      "n_positive_Trastuzumab": 598,
+      "n_positive_Pertuzumab": 560,
+      "n_positive_RabMAb": 646
+    },
+    "fold_2": {
+      "n_clones": 3874,
+      "n_clusters": 1642,
+      "n_binder": 1463,
+      "n_nonbinder": 2411,
+      "median_read_depth": 28.0,
+      "mean_read_depth": 77.0557563242127,
+      "n_positive_Trastuzumab": 416,
+      "n_positive_Pertuzumab": 365,
+      "n_positive_RabMAb": 528
+    },
+    "fold_3": {
+      "n_clones": 3875,
+      "n_clusters": 1636,
+      "n_binder": 1464,
+      "n_nonbinder": 2411,
+      "median_read_depth": 30.0,
+      "mean_read_depth": 100.0141935483871,
+      "n_positive_Trastuzumab": 719,
+      "n_positive_Pertuzumab": 685,
+      "n_positive_RabMAb": 654
+    },
+    "fold_4": {
+      "n_clones": 3872,
+      "n_clusters": 1641,
+      "n_binder": 1463,
+      "n_nonbinder": 2409,
+      "median_read_depth": 30.0,
+      "mean_read_depth": 91.62551652892562,
+      "n_positive_Trastuzumab": 707,
+      "n_positive_Pertuzumab": 765,
+      "n_positive_RabMAb": 712
+    }
+  },
+  "gate_would_pass": true,
+  "gate_issues": [],
+  "competitor_coverage_warnings": [],
+  "leave_one_bin_out_feasibility": {
+    "folds_assigned_independent_of_length": true,
+    "all_length_bins_represented_in_every_fold": false,
+    "note": "Fold assignment depends only on cluster_id (Task 4), which in turn depends only on sequence identity (Task 1) - it carries no dependence on length, read depth, or any other covariate, so a later leave-one-bin-out analysis (crossing fold with any other bin) remains fully available and is not built this session."
+  },
+  "frozen": false
+}

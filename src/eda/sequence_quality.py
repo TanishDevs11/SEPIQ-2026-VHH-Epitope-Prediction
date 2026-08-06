@@ -18,7 +18,7 @@ def load_dataset() -> pd.DataFrame:
 
     print(f"Loading dataset from:\n{data_path}\n")
 
-    df = pd.read_csv(data_path, usecols=["sequence"])
+    df = pd.read_csv(data_path)
 
     return df
 

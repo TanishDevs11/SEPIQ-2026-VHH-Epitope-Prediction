@@ -1,0 +1,52 @@
+{
+  "cutoff": 1.3,
+  "depth_filter_threshold": 10,
+  "n_binders_total": 7316,
+  "per_competitor": {
+    "Trastuzumab": {
+      "n_missing_diff_of_binders": 5607,
+      "pct_missing_diff_of_binders": 76.64,
+      "continuous_or_hurdle_usable": 1709,
+      "continuous_or_hurdle_usable_after_depth_filter": 1698,
+      "pct_lost_to_depth_filter_continuous": 0.64,
+      "binary_usable_labeled": 769,
+      "binary_positive_competes": 422,
+      "binary_negative_not_compete": 347,
+      "binary_ambiguous_excluded": 940,
+      "pct_ambiguous_of_continuous": 55.0,
+      "binary_usable_after_depth_filter": 767,
+      "pct_lost_to_depth_filter_binary": 0.26,
+      "median_depth_continuous_population": 155.0
+    },
+    "Pertuzumab": {
+      "n_missing_diff_of_binders": 5669,
+      "pct_missing_diff_of_binders": 77.49,
+      "continuous_or_hurdle_usable": 1647,
+      "continuous_or_hurdle_usable_after_depth_filter": 1641,
+      "pct_lost_to_depth_filter_continuous": 0.36,
+      "binary_usable_labeled": 810,
+      "binary_positive_competes": 348,
+      "binary_negative_not_compete": 462,
+      "binary_ambiguous_excluded": 837,
+      "pct_ambiguous_of_continuous": 50.82,
+      "binary_usable_after_depth_filter": 808,
+      "pct_lost_to_depth_filter_binary": 0.25,
+      "median_depth_continuous_population": 159.0
+    },
+    "RabMAb": {
+      "n_missing_diff_of_binders": 5497,
+      "pct_missing_diff_of_binders": 75.14,
+      "continuous_or_hurdle_usable": 1819,
+      "continuous_or_hurdle_usable_after_depth_filter": 1810,
+      "pct_lost_to_depth_filter_continuous": 0.49,
+      "binary_usable_labeled": 590,
+      "binary_positive_competes": 279,
+      "binary_negative_not_compete": 311,
+      "binary_ambiguous_excluded": 1229,
+      "pct_ambiguous_of_continuous": 67.56,
+      "binary_usable_after_depth_filter": 589,
+      "pct_lost_to_depth_filter_binary": 0.17,
+      "median_depth_continuous_population": 143.0
+    }
+  }
+}

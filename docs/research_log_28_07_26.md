@@ -192,3 +192,112 @@ derived label.
 **Next:** Phase 2 (or Phase 1 EDA first, per the roadmap's own ordering) —
 baseline-differencing methodology, then the numeric threshold, informed
 directly by this session's phase/cycle structure and redundancy findings.
+
+---
+
+## 2026-07-27 — PR #1 merged: Phase 1 sequence-quality-audit EDA (`src/eda/sequence_quality.py`)
+
+Reviewed and merged Hema's (`hemahema2803-sys`) initial EDA script. Zero
+blockers: correctly targets `data/raw/AVIDa-hHER2.csv` (not the IL-6 set),
+read-only, no data written/staged, hash-based dedup (no O(n²)), AA
+validation scoped only to the `sequence` column. Run against the real
+1,843,875-row file, its output matched the committed G3/data-inventory
+numbers exactly (0 duplicates, 0 missing, 0 invalid AA, length 100–199 aa,
+mean 129.10/median 129/std 4.23). Filed six non-blocking follow-ups on the
+PR (stray `.pyc` files committed, no `reports/` output yet, full-column
+CSV read, a cosmetic duplicate-percentage denominator, and a note that
+exact-dedup ≠ clonal-redundancy for a VHH library).
+
+---
+
+## 2026-07-28 — Phase 1 EDA: distributional analysis (composition, length, read depth, IE-scores, label balance)
+
+**What happened.** Full Phase 1 distributional EDA, per the roadmap's own
+Phase 1 scope (`README.md` §4) minus clustering and split design, which are
+explicitly deferred to the next session. One script,
+`src/eda/phase1_distributions.py`, computed all five reports directly
+against `data/raw/AVIDa-hHER2.csv` using polars lazy/streaming aggregation
+(per-column single-pass scans, not a full 1.84M-row materialization, to stay
+inside a memory-constrained environment) — read-only, `usecols`-scoped
+throughout. Output: `reports/eda/` (five markdown reports, one index, JSON/CSV
+aggregates, five figures). Every headline count reconciled exactly against
+`docs/g3_verdict.md` and `docs/data_inventory.md` (1,843,875 total; 19,367
+labeled; 7,316 binders; 3,746 competition-usable) — no discrepancies found
+requiring correction, only added precision.
+
+**Headline finding: the IE-score "unimodal" read in `docs/g3_verdict.md`
+was a resolution artifact, and the truth is more specific and more useful
+than either "unimodal" or "bimodal."** All 26 raw `Marin-*` columns are
+individually bimodal (2–3 dominant peaks; the earlier full-`[-500,500]`-range
+plot visually collapses this near zero). The mechanism: the IE-score is
+`ln(p-value)` from a chi-square test on tiny integer NGS read counts
+(corpus-wide median `total` = 1 read, confirmed in `read_depth.md`), so it
+is a near-discrete quantity — the top 2 exact values cover 79–92% of every
+raw column's non-null mass, verified by exact value grouping independent of
+any histogram bin choice. Separately, and independently, `target_IE_score`
+and `background_IE_score` were found to encode missingness as a fake `0.0`
+rather than a null: **52.3%** of `target_IE_score` and **28.7%** of
+`background_IE_score` are exactly `0.0` if and only if none of that row's
+constituent per-sublibrary columns had any data (a clean, 100%-verified
+cross-tabulation, zero off-diagonal rows either direction) — the file's
+documented "0% null" for these two columns is technically true but
+substantively hides a third-to-half of each column being non-data. Full
+writeup and Phase-2 implications: `reports/eda/ie_scores.md`.
+
+**Consequence for Phase 2 supervision.** This does not overturn
+`docs/supervision_strategy.md`'s existing ranking (Hybrid D — multi-task
+regression on baseline-differenced scores — ranked first); it strengthens
+the reasoning behind it. A threshold read off any raw column's own two-peak
+split would likely be rediscovering the read-depth/detection-threshold
+artifact, not a biological competition signal; the aggregates cannot be used
+as regression targets or features at all without first excluding or
+explicitly flagging their `0.0` sentinel. Both are new, concrete
+implementation requirements for whoever picks up Phase 2 baseline-differencing.
+
+**Length tails resolved.** Both distribution tails are real but tiny and
+essentially disjoint from the labeled data: 706 sequences ≤105 aa (703 of
+706 unlabeled `non-sig.`) and 10 sequences ≥190 aa (10 of 10 unlabeled
+`non-sig.`, none flagged binder or non-binder). The 10 long sequences carry
+no fusion/tag motif beyond a 6×His tag that turned out to be **universal
+across the entire 1,843,875-sequence corpus** (a new finding from the
+sequence-composition task: every clone carries an invariant vector-derived
+`MAQVQL...` N-terminal and `...QTVTVSSHHHHHH` C-terminal tail, discovered via
+a fixed-terminus positional-entropy proxy) — so their extra ~60–70 residues
+remain unexplained by any known tag and are recommended for ANARCI to
+adjudicate (numbering failure or a duplicated-domain signature) rather than
+a length pre-filter decided from this session alone. Full reasoning:
+`reports/eda/length_analysis.md`.
+
+**Read-depth bias reconfirmed at higher precision.** `docs/g3_verdict.md`'s
+qualitative "roughly 2×" claim reproduces exactly under independent
+recomputation: competition-assayed binders carry 2.069× the mean and 2.154×
+the median NGS read depth of non-assayed binders. `reports/eda/read_depth.md`.
+
+**Label balance and per-competitor counts reconfirmed line-for-line**
+against `docs/g3_verdict.md`'s tables (including the full 8-row overlap
+breakdown), independently recomputed rather than copied.
+`reports/eda/label_balance.md`.
+
+**Sequence composition passes as a sanity check** (0 invalid residues
+corpus-wide, entropy near-maximal and statistically indistinguishable across
+binder/non-binder/unlabeled groups, as expected for a framework-dominated
+corpus) while surfacing one real, modest, code-generated signal: binders run
+~8–12% relatively higher in Arg/Ala and lower in Tyr/Ile than non-binders.
+Flagged as a hypothesis for a CDR-restricted follow-up (Phase 4), not
+interpreted biologically yet — composition at the whole-sequence level
+cannot separate framework effects from paratope effects.
+`reports/eda/sequence_composition.md`.
+
+**Explicitly not done this session** (per scope): MMseqs2/clustering, split
+generation (`splits.parquet`), any cluster-membership-dependent view
+(within-cluster label purity, cluster-size-weighted balance,
+cluster-wise competition coverage), feature engineering, embeddings, ANARCI
+numbering (recommended above, not run). All deferred to the clustering
+session, consistent with the roadmap's own phase ordering.
+
+**Next:** Phase 1 clustering (MMseqs2 at 90/70/50% identity) and frozen
+split generation, informed directly by this session's length-tail
+recommendation (flag via ANARCI, not a pre-filter) and the IE-score
+discreteness/sentinel findings (baseline-differencing is now a documented
+requirement, not just a preference, for whoever implements Phase 2 label
+construction next).

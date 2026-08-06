@@ -114,6 +114,9 @@ def prepare_features(
     if "split" not in labels.columns:
         raise KeyError("Frozen split metadata column 'split' is absent from labels.")
 
+    # labels.parquet carries no `sequence` column by design (Phase 2 scope);
+    # join it back and strip the vector tail before computing descriptors.
+    labels = feature_engineering.attach_stripped_sequences(labels)
     feature_frame = feature_engineering.build_feature_dataframe(labels)
     usable = labels[target_column].notna()
     if not usable.any():

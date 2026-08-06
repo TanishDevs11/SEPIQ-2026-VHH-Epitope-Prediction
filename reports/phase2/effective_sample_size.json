@@ -1,0 +1,122 @@
+{
+  "per_fold": {
+    "fold_0": {
+      "n_clones": 3874,
+      "n_clusters": 1635,
+      "Trastuzumab": {
+        "raw_positive_clones": 434,
+        "independent_positive_clusters": 94,
+        "shrinkage_ratio": 0.2166
+      },
+      "Pertuzumab": {
+        "raw_positive_clones": 393,
+        "independent_positive_clusters": 87,
+        "shrinkage_ratio": 0.2214
+      },
+      "RabMAb": {
+        "raw_positive_clones": 484,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.2025
+      }
+    },
+    "fold_1": {
+      "n_clones": 3872,
+      "n_clusters": 1632,
+      "Trastuzumab": {
+        "raw_positive_clones": 598,
+        "independent_positive_clusters": 100,
+        "shrinkage_ratio": 0.1672
+      },
+      "Pertuzumab": {
+        "raw_positive_clones": 560,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.175
+      },
+      "RabMAb": {
+        "raw_positive_clones": 646,
+        "independent_positive_clusters": 102,
+        "shrinkage_ratio": 0.1579
+      }
+    },
+    "fold_2": {
+      "n_clones": 3874,
+      "n_clusters": 1642,
+      "Trastuzumab": {
+        "raw_positive_clones": 416,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.2356
+      },
+      "Pertuzumab": {
+        "raw_positive_clones": 365,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.2685
+      },
+      "RabMAb": {
+        "raw_positive_clones": 528,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.1856
+      }
+    },
+    "fold_3": {
+      "n_clones": 3875,
+      "n_clusters": 1636,
+      "Trastuzumab": {
+        "raw_positive_clones": 719,
+        "independent_positive_clusters": 94,
+        "shrinkage_ratio": 0.1307
+      },
+      "Pertuzumab": {
+        "raw_positive_clones": 685,
+        "independent_positive_clusters": 86,
+        "shrinkage_ratio": 0.1255
+      },
+      "RabMAb": {
+        "raw_positive_clones": 654,
+        "independent_positive_clusters": 98,
+        "shrinkage_ratio": 0.1498
+      }
+    },
+    "fold_4": {
+      "n_clones": 3872,
+      "n_clusters": 1641,
+      "Trastuzumab": {
+        "raw_positive_clones": 707,
+        "independent_positive_clusters": 95,
+        "shrinkage_ratio": 0.1344
+      },
+      "Pertuzumab": {
+        "raw_positive_clones": 765,
+        "independent_positive_clusters": 88,
+        "shrinkage_ratio": 0.115
+      },
+      "RabMAb": {
+        "raw_positive_clones": 712,
+        "independent_positive_clusters": 92,
+        "shrinkage_ratio": 0.1292
+      }
+    }
+  },
+  "overall": {
+    "Trastuzumab": {
+      "raw_positive_clones": 2874,
+      "independent_positive_clusters": 481,
+      "shrinkage_ratio": 0.1674,
+      "min_per_fold_clusters": 94,
+      "max_per_fold_clusters": 100
+    },
+    "Pertuzumab": {
+      "raw_positive_clones": 2768,
+      "independent_positive_clusters": 457,
+      "shrinkage_ratio": 0.1651,
+      "min_per_fold_clusters": 86,
+      "max_per_fold_clusters": 98
+    },
+    "RabMAb": {
+      "raw_positive_clones": 3024,
+      "independent_positive_clusters": 488,
+      "shrinkage_ratio": 0.1614,
+      "min_per_fold_clusters": 92,
+      "max_per_fold_clusters": 102
+    }
+  }
+}

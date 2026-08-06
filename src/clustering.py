@@ -164,12 +164,29 @@ def prep_labeled_fasta(
     tail_length: int = HIS_TAG_LENGTH,
 ) -> Path:
     """Load only labeled clones (binary_label not null), strip the tail, write FASTA."""
+    labeled = load_labeled_sequences_stripped(tail_length)
+    return write_fasta(labeled, out_path)
+
+
+def load_labeled_sequences_stripped(
+    tail_length: int = HIS_TAG_LENGTH,
+) -> pd.DataFrame:
+    """Load labeled clones (binary_label not null) with the vector tail
+    stripped, as an in-memory (id, sequence) frame rather than a FASTA file.
+
+    This is the shared sequence source for any Phase 3+ per-clone module
+    (features, VHH numbering, ...) that needs actual sequences: labels.parquet
+    itself carries no `sequence` column by design (Phase 2 scope), so those
+    modules join back to data/raw/ on ID_COLUMN via this function rather than
+    each re-deriving their own labeled/stripped subset - keeps exactly one
+    strip_vector_tail() call site for this row scope, matching prep_labeled_fasta().
+    """
     df = pd.read_csv(RAW_DATA_PATH, usecols=[ID_COLUMN, SEQUENCE_COLUMN, "binary_label"])
     labeled = df[df["binary_label"].notna()].copy()
     labeled[SEQUENCE_COLUMN] = labeled[SEQUENCE_COLUMN].apply(
         lambda s: strip_vector_tail(s, tail_length)
     )
-    return write_fasta(labeled, out_path)
+    return labeled[[ID_COLUMN, SEQUENCE_COLUMN]].reset_index(drop=True)
 
 
 def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess:

@@ -1,9 +1,21 @@
 """Generate handcrafted sequence features from frozen labels data.
 
-This module reads the processed ``labels.parquet`` dataset, validates that it
-contains amino acid sequences, computes reusable classical sequence features,
-and prints the resulting feature table summary to stdout. It intentionally does
-not write feature outputs to disk.
+This module reads the processed ``labels.parquet`` dataset, attaches the
+corresponding tail-stripped amino acid sequences, computes reusable classical
+sequence features, and prints the resulting feature table summary to stdout.
+It intentionally does not write feature outputs to disk.
+
+``labels.parquet`` (Phase 2, `src/labels.py`) carries no `sequence` column by
+design - it is a per-competitor label table keyed on clone ID, not a sequence
+export. Sequences are joined back from `data/raw/` on `ID_COLUMN` via
+`src.clustering.load_labeled_sequences_stripped()`, which also strips the
+universal C-terminal 6xHis vector tail established in Phase 1.5
+(`src/clustering.py::strip_vector_tail`) before any descriptor is computed.
+Skipping this would silently contaminate every physicochemical descriptor
+(molecular weight, pI, GRAVY, aromaticity, instability index) with a constant
+6-residue vector artifact rather than real repertoire signal - the same
+reasoning Phase 1.5 already established for clustering, reused here rather
+than re-derived, per the project's single-source-of-truth convention.
 """
 
 from pathlib import Path
@@ -11,6 +23,8 @@ from typing import Iterable
 
 import pandas as pd
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
+
+from src.clustering import ID_COLUMN, SEQUENCE_COLUMN, load_labeled_sequences_stripped
 
 
 def get_labels_path() -> Path:
@@ -21,6 +35,33 @@ def get_labels_path() -> Path:
         / "processed"
         / "labels.parquet"
     )
+
+
+def attach_stripped_sequences(labels: pd.DataFrame) -> pd.DataFrame:
+    """Join tail-stripped sequences onto the labels frame by clone ID.
+
+    Args:
+        labels: Loaded ``labels.parquet`` frame (no ``sequence`` column).
+
+    Returns:
+        ``labels`` with a new ``sequence`` column: the tail-stripped amino
+        acid sequence for each labeled clone.
+
+    Raises:
+        ValueError: If any row fails to find a matching sequence - would
+            indicate ``labels.parquet`` and ``data/raw/`` have drifted out of
+            alignment, which should never happen since both are keyed on the
+            same labeled-clone definition (``binary_label`` not null).
+    """
+    sequences = load_labeled_sequences_stripped()
+    merged = labels.merge(sequences, on=ID_COLUMN, how="left")
+    missing = merged[SEQUENCE_COLUMN].isna().sum()
+    if missing:
+        raise ValueError(
+            f"{missing} labeled clone(s) have no matching sequence in data/raw/ - "
+            "labels.parquet and data/raw/ have drifted out of alignment."
+        )
+    return merged
 
 
 def standard_amino_acids() -> tuple[str, ...]:
@@ -271,6 +312,7 @@ def print_feature_report(features: pd.DataFrame) -> None:
 def main() -> None:
     """Run Phase 3 handcrafted sequence feature extraction."""
     labels = load_labels(get_labels_path())
+    labels = attach_stripped_sequences(labels)
     features = build_feature_dataframe(labels)
     print_feature_report(features)
 
