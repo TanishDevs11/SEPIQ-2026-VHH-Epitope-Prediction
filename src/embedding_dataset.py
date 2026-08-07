@@ -102,35 +102,36 @@ class EmbeddingDataset:
         required: bool = False,
         extension: str = ".npy",
     ) -> pd.DataFrame:
-        """Load future cached embeddings if present."""
+        """Load cached embeddings if present."""
 
         if self.embedding_cache is None:
             if required:
                 raise FileNotFoundError("No embedding cache was configured.")
             return pd.DataFrame()
 
-        entry = self.embedding_cache.lookup(
+        entry = self.embedding_cache.model_entry(
             model_name,
             self.dataset_id,
             extension=extension,
         )
         if not entry.exists:
+            legacy_entry = self.embedding_cache.lookup(
+                model_name,
+                self.dataset_id,
+                extension=extension,
+            )
+            if legacy_entry.exists:
+                return self._load_embedding_matrix(
+                    legacy_entry.embedding_path,
+                    model_name,
+                    ids_path=None,
+                )
+        if not entry.exists:
             if required:
                 raise FileNotFoundError(f"Embedding cache not found: {entry.embedding_path}")
             return pd.DataFrame()
 
-        if entry.embedding_path.suffix == ".npy":
-            array = np.load(entry.embedding_path, allow_pickle=False)
-            if array.ndim != 2:
-                raise ValueError(
-                    f"Expected a 2D embedding matrix in {entry.embedding_path}, "
-                    f"found shape {array.shape}."
-                )
-            return pd.DataFrame(
-                array,
-                columns=[f"{model_name}_embedding_{index}" for index in range(array.shape[1])],
-            )
-        return self._read_dataframe(entry.embedding_path)
+        return self._load_embedding_matrix(entry.embedding_path, model_name, ids_path=entry.ids_path)
 
     def load_all_embeddings(
         self,
@@ -171,10 +172,48 @@ class EmbeddingDataset:
                     frame = self._append_aligned_features(frame, embeddings, prefix=model_name)
         return frame
 
+    def feature_matrix(
+        self,
+        *,
+        feature_set: str,
+        model_name: str | None = None,
+    ) -> pd.DataFrame:
+        """Return a feature matrix for ``handcrafted``, ``plm``, or ``combined``."""
+
+        if feature_set not in {"handcrafted", "plm", "combined"}:
+            raise ValueError("feature_set must be one of: handcrafted, plm, combined.")
+        frames: list[pd.DataFrame] = []
+        if feature_set in {"handcrafted", "combined"}:
+            frames.append(self.load_handcrafted_features(required=True))
+        if feature_set in {"plm", "combined"}:
+            if model_name is None:
+                raise ValueError("model_name is required for PLM feature sets.")
+            frames.append(self.load_embeddings(model_name, required=True))
+        if not frames:
+            return pd.DataFrame()
+
+        labels = self.load_labels()
+        aligned: list[pd.DataFrame] = []
+        for frame in frames:
+            if self.id_column in frame.columns and self.id_column in labels.columns:
+                merged = labels[[self.id_column]].merge(frame, on=self.id_column, how="left")
+                aligned.append(merged.drop(columns=[self.id_column]))
+            else:
+                if len(frame) != len(labels):
+                    raise ValueError(
+                        "Feature table row count does not align with labels: "
+                        f"{len(frame)} features vs {len(labels)} labels."
+                    )
+                aligned.append(frame.reset_index(drop=True))
+        return pd.concat(aligned, axis=1)
+
     def _embedding_exists(self, model_name: str) -> bool:
         if self.embedding_cache is None:
             return False
-        return self.embedding_cache.lookup(model_name, self.dataset_id).exists
+        return (
+            self.embedding_cache.model_entry(model_name, self.dataset_id).exists
+            or self.embedding_cache.lookup(model_name, self.dataset_id).exists
+        )
 
     def _merge_splits(self, labels: pd.DataFrame, splits: pd.DataFrame) -> pd.DataFrame:
         if {"split", "fold"}.issubset(labels.columns):
@@ -226,3 +265,33 @@ class EmbeddingDataset:
             array = np.load(path, allow_pickle=False)
             return pd.DataFrame(array)
         raise ValueError(f"Unsupported dataset artifact extension: {path.suffix}")
+
+    def _load_embedding_matrix(
+        self,
+        path: Path,
+        model_name: str,
+        *,
+        ids_path: Path | None,
+    ) -> pd.DataFrame:
+        if path.suffix == ".npy":
+            array = np.load(path, allow_pickle=False)
+            if array.ndim != 2:
+                raise ValueError(
+                    f"Expected a 2D embedding matrix in {path}, found shape {array.shape}."
+                )
+            frame = pd.DataFrame(
+                array,
+                columns=[f"{model_name}_embedding_{index}" for index in range(array.shape[1])],
+            )
+        else:
+            frame = self._read_dataframe(path)
+        if ids_path is not None and ids_path.exists() and self.id_column not in frame.columns:
+            ids = pd.read_csv(ids_path)
+            if self.id_column in ids.columns:
+                if len(ids) != len(frame):
+                    raise ValueError(
+                        f"Embedding IDs in {ids_path} do not align with {path}: "
+                        f"{len(ids)} ids vs {len(frame)} embeddings."
+                    )
+                frame.insert(0, self.id_column, ids[self.id_column].astype(str).to_numpy())
+        return frame

@@ -3,7 +3,7 @@
 # model weights.
 
 cache:
-  root: data/interim/embeddings
+  root: data/processed/embeddings
   version: phase5-plm-cache-v1
   formats:
     embeddings:
@@ -31,23 +31,25 @@ models:
     display_name: ESM-2
     backend: src.esm2_embeddings
     expected_dimension: 1280
+    model_id: facebook/esm2_t33_650M_UR50D
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: runtime_detected
   prott5:
     display_name: ProtT5
     backend: src.prott5_embeddings
     expected_dimension: 1024
+    model_id: Rostlab/prot_t5_xl_uniref50
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: runtime_detected
   antiberty:
     display_name: AntiBERTy
     backend: src.antiberty_embeddings
     expected_dimension: 512
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: optional_package
 
 future_inference:
   pooling: mean
@@ -55,4 +57,4 @@ future_inference:
   max_sequence_length: null
   normalize_embeddings: false
   save_per_sequence_metadata: true
-  run_inference: false
+  run_inference: true

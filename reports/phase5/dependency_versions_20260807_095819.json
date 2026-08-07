@@ -1,0 +1,142 @@
+{
+  "python": "3.12.8",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "packages": {
+    "numpy": {
+      "importable": true,
+      "version": "2.5.1",
+      "error": null
+    },
+    "pandas": {
+      "importable": true,
+      "version": "3.0.3",
+      "error": null
+    },
+    "pyarrow": {
+      "importable": true,
+      "version": "25.0.0",
+      "error": null
+    },
+    "torch": {
+      "importable": true,
+      "version": "2.13.0",
+      "error": null
+    },
+    "transformers": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'transformers'"
+    },
+    "sentencepiece": {
+      "importable": true,
+      "version": "0.2.2",
+      "error": null
+    },
+    "fair-esm": {
+      "importable": true,
+      "version": "2.0.0",
+      "error": null
+    },
+    "antiberty": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'antiberty'"
+    },
+    "psutil": {
+      "importable": true,
+      "version": "7.2.2",
+      "error": null
+    }
+  },
+  "models": [
+    {
+      "name": "esm2",
+      "embedding_dimension": 1280,
+      "status": "unavailable",
+      "dependency_error": "transformers unavailable: ModuleNotFoundError: No module named 'transformers'",
+      "phase": 5
+    },
+    {
+      "name": "prott5",
+      "embedding_dimension": 1024,
+      "status": "unavailable",
+      "dependency_error": "transformers unavailable: ModuleNotFoundError: No module named 'transformers'",
+      "phase": 5
+    },
+    {
+      "name": "antiberty",
+      "embedding_dimension": 512,
+      "status": "unavailable",
+      "dependency_error": "antiberty unavailable: ModuleNotFoundError: No module named 'antiberty'",
+      "phase": 5
+    }
+  ],
+  "phase5b": {
+    "subset_size": 100,
+    "requested_backends": [
+      "esm2",
+      "prott5",
+      "antiberty"
+    ],
+    "validation_cache_root": "C:\\Users\\sarav\\SEPIQ\\SEPIQ-2026-VHH-Epitope-Prediction\\data\\processed\\embeddings\\phase5b_validation\\subset_100_20260807_095820",
+    "backend_results": [
+      {
+        "backend": "esm2",
+        "status": "skipped",
+        "subset_size": 100,
+        "embedding_dimension": 1280,
+        "output_shape": null,
+        "total_runtime_seconds": null,
+        "mean_runtime_per_sequence_seconds": null,
+        "model_load_seconds": null,
+        "encode_runtime_seconds": null,
+        "peak_ram_mb": null,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "cache_first_run_seconds": null,
+        "cache_second_run_seconds": null,
+        "cache_identical": null,
+        "skip_reason": "transformers unavailable: ModuleNotFoundError: No module named 'transformers'"
+      },
+      {
+        "backend": "prott5",
+        "status": "skipped",
+        "subset_size": 100,
+        "embedding_dimension": 1024,
+        "output_shape": null,
+        "total_runtime_seconds": null,
+        "mean_runtime_per_sequence_seconds": null,
+        "model_load_seconds": null,
+        "encode_runtime_seconds": null,
+        "peak_ram_mb": null,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "cache_first_run_seconds": null,
+        "cache_second_run_seconds": null,
+        "cache_identical": null,
+        "skip_reason": "transformers unavailable: ModuleNotFoundError: No module named 'transformers'"
+      },
+      {
+        "backend": "antiberty",
+        "status": "skipped",
+        "subset_size": 100,
+        "embedding_dimension": 512,
+        "output_shape": null,
+        "total_runtime_seconds": null,
+        "mean_runtime_per_sequence_seconds": null,
+        "model_load_seconds": null,
+        "encode_runtime_seconds": null,
+        "peak_ram_mb": null,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "cache_first_run_seconds": null,
+        "cache_second_run_seconds": null,
+        "cache_identical": null,
+        "skip_reason": "antiberty unavailable: ModuleNotFoundError: No module named 'antiberty'"
+      }
+    ]
+  }
+}

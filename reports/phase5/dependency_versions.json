@@ -1,0 +1,74 @@
+{
+  "python": "3.12.8",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "packages": {
+    "numpy": {
+      "importable": true,
+      "version": "2.5.1",
+      "error": null
+    },
+    "pandas": {
+      "importable": true,
+      "version": "3.0.3",
+      "error": null
+    },
+    "pyarrow": {
+      "importable": true,
+      "version": "25.0.0",
+      "error": null
+    },
+    "torch": {
+      "importable": false,
+      "version": null,
+      "error": "ImportError: DLL load failed while importing _C: The specified module could not be found."
+    },
+    "transformers": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'transformers'"
+    },
+    "sentencepiece": {
+      "importable": true,
+      "version": "0.2.2",
+      "error": null
+    },
+    "fair-esm": {
+      "importable": false,
+      "version": null,
+      "error": "ImportError: DLL load failed while importing _C: The specified module could not be found."
+    },
+    "antiberty": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'antiberty'"
+    },
+    "psutil": {
+      "importable": true,
+      "version": "7.2.2",
+      "error": null
+    }
+  },
+  "models": [
+    {
+      "name": "esm2",
+      "embedding_dimension": 1280,
+      "status": "unavailable",
+      "dependency_error": "torch unavailable: ImportError: DLL load failed while importing _C: The specified module could not be found.",
+      "phase": 5
+    },
+    {
+      "name": "prott5",
+      "embedding_dimension": 1024,
+      "status": "unavailable",
+      "dependency_error": "torch unavailable: ImportError: DLL load failed while importing _C: The specified module could not be found.",
+      "phase": 5
+    },
+    {
+      "name": "antiberty",
+      "embedding_dimension": 512,
+      "status": "unavailable",
+      "dependency_error": "antiberty unavailable: ModuleNotFoundError: No module named 'antiberty'",
+      "phase": 5
+    }
+  ]
+}
