@@ -405,7 +405,13 @@ def run_phase5b_validation(
             cached_embeddings = np.load(entry.embedding_path, allow_pickle=False)
             row["cache_second_run_seconds"] = time.perf_counter() - second_start
             row["cache_hits"] = 1
-            row["cache_identical"] = bool(np.array_equal(embeddings, cached_embeddings))
+            # Compare at the persisted precision (float16): `embeddings` here is
+            # still float32 (see _validate_embedding_array), so a naive
+            # float32-vs-float16 comparison would report a spurious mismatch
+            # from quantization alone, not an actual cache round-trip bug.
+            row["cache_identical"] = bool(
+                np.array_equal(embeddings.astype(np.float16), cached_embeddings)
+            )
             row["total_runtime_seconds"] = time.perf_counter() - total_start
             row["peak_ram_mb"] = monitor.stop()
             row["peak_gpu_memory_mb"] = _cuda_peak_memory_mb(device)
