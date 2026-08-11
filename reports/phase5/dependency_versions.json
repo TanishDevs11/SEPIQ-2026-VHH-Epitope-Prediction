@@ -1,0 +1,148 @@
+{
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": {
+      "importable": true,
+      "version": "2.4.6",
+      "error": null
+    },
+    "pandas": {
+      "importable": true,
+      "version": "3.0.3",
+      "error": null
+    },
+    "pyarrow": {
+      "importable": true,
+      "version": "25.0.0",
+      "error": null
+    },
+    "torch": {
+      "importable": true,
+      "version": "2.13.0+cpu",
+      "error": null
+    },
+    "transformers": {
+      "importable": true,
+      "version": "5.15.0",
+      "error": null
+    },
+    "sentencepiece": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'sentencepiece'"
+    },
+    "fair-esm": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'esm'"
+    },
+    "antiberty": {
+      "importable": false,
+      "version": null,
+      "error": "ModuleNotFoundError: No module named 'antiberty'"
+    },
+    "psutil": {
+      "importable": true,
+      "version": "7.2.2",
+      "error": null
+    }
+  },
+  "models": [
+    {
+      "name": "esm2",
+      "embedding_dimension": 1280,
+      "single_arm_embedding_dimension": 640,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "available",
+      "dependency_error": null,
+      "phase": 5
+    },
+    {
+      "name": "prott5",
+      "embedding_dimension": 2048,
+      "single_arm_embedding_dimension": 1024,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "unavailable",
+      "dependency_error": "sentencepiece unavailable: ModuleNotFoundError: No module named 'sentencepiece'",
+      "phase": 5
+    },
+    {
+      "name": "antiberty",
+      "embedding_dimension": 1024,
+      "single_arm_embedding_dimension": 512,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "unavailable",
+      "dependency_error": "antiberty unavailable: ModuleNotFoundError: No module named 'antiberty'",
+      "phase": 5
+    }
+  ],
+  "phase5b": {
+    "subset_size": 20,
+    "requested_backends": [
+      "esm2",
+      "prott5",
+      "antiberty"
+    ],
+    "validation_cache_root": "D:\\BIOINFORMATICS\\HACKATHON\\SEPIQ 2026 Challenge\\SEPIQ-2026-VHH-Epitope-Prediction\\data\\processed\\embeddings\\phase5b_validation\\subset_20_20260811_225632",
+    "backend_results": [
+      {
+        "backend": "esm2",
+        "status": "validated",
+        "subset_size": 20,
+        "embedding_dimension": 1280,
+        "output_shape": "20x1280",
+        "total_runtime_seconds": 8.787815899995621,
+        "mean_runtime_per_sequence_seconds": 0.28407943500205873,
+        "model_load_seconds": 3.0877637999947183,
+        "encode_runtime_seconds": 5.681588700041175,
+        "peak_ram_mb": 1987.0234375,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 1,
+        "cache_misses": 1,
+        "cache_first_run_seconds": 5.684259400004521,
+        "cache_second_run_seconds": 0.01420109998434782,
+        "cache_identical": true,
+        "skip_reason": null
+      },
+      {
+        "backend": "prott5",
+        "status": "skipped",
+        "subset_size": 20,
+        "embedding_dimension": 2048,
+        "output_shape": null,
+        "total_runtime_seconds": null,
+        "mean_runtime_per_sequence_seconds": null,
+        "model_load_seconds": null,
+        "encode_runtime_seconds": null,
+        "peak_ram_mb": null,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "cache_first_run_seconds": null,
+        "cache_second_run_seconds": null,
+        "cache_identical": null,
+        "skip_reason": "sentencepiece unavailable: ModuleNotFoundError: No module named 'sentencepiece'"
+      },
+      {
+        "backend": "antiberty",
+        "status": "skipped",
+        "subset_size": 20,
+        "embedding_dimension": 1024,
+        "output_shape": null,
+        "total_runtime_seconds": null,
+        "mean_runtime_per_sequence_seconds": null,
+        "model_load_seconds": null,
+        "encode_runtime_seconds": null,
+        "peak_ram_mb": null,
+        "peak_gpu_memory_mb": null,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "cache_first_run_seconds": null,
+        "cache_second_run_seconds": null,
+        "cache_identical": null,
+        "skip_reason": "antiberty unavailable: ModuleNotFoundError: No module named 'antiberty'"
+      }
+    ]
+  }
+}

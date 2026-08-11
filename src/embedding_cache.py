@@ -1,14 +1,16 @@
-"""Read-only-safe cache infrastructure for future PLM embeddings.
+"""Cache infrastructure for PLM embeddings, including Phase 5B writes.
 
-Phase 5 defines paths, hash-keyed lookup, and provenance validation. It does
-not generate or write embedding arrays; a later inference phase drives writes
-through this same API.
+Phase 5A defined paths, hash-keyed lookup, and provenance validation without
+writing embedding arrays. Phase 5B is the inference phase that drives writes
+through this same API (``save_embeddings`` / ``save_metadata``); the
+hash-keying and provenance contract established in Phase 5A is unchanged.
 
 Per README.md P1 (compute discipline): cache entries are keyed by sequence
 content hash, never by row index or position, so a re-sorted or regenerated
 dataframe still finds its cached embedding. Every entry carries a provenance
 record (model name, checkpoint hash, pooling scheme, generation date) so an
-uncatalogued cache does not become unusable within weeks.
+uncatalogued cache does not become unusable within weeks. Embedding arrays
+are stored float16 by default (``DEFAULT_CACHE_DTYPE``).
 """
 
 from __future__ import annotations
@@ -19,6 +21,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
+
+import numpy as np
 
 
 SUPPORTED_EMBEDDING_EXTENSIONS = (".parquet", ".npy")
@@ -150,6 +154,70 @@ class EmbeddingCache:
             sequence: manifest.get(self.sequence_hash(sequence))
             for sequence in sequences
         }
+
+    def save_embeddings(
+        self,
+        model_name: str,
+        embeddings: Any,
+        sequences: Iterable[str],
+        *,
+        overwrite: bool = False,
+        extension: str = ".npy",
+        dtype: str = DEFAULT_CACHE_DTYPE,
+    ) -> Path:
+        """Write an embedding array and its sequence-hash manifest.
+
+        ``sequences`` must be row-aligned with ``embeddings`` at write time
+        only; every future read goes through ``resolve_row_indices`` (content
+        hash), never this row order, so a duplicate sequence collapses to a
+        single manifest entry (identical content, identical embedding).
+        """
+
+        self._validate_extension(extension)
+        sequence_list = list(sequences)
+        array = np.asarray(embeddings, dtype=dtype)
+        if array.ndim != 2:
+            raise ValueError(f"Embeddings must be 2D, found shape {array.shape}.")
+        if array.shape[0] != len(sequence_list):
+            raise ValueError(
+                f"{array.shape[0]} embedding rows do not match {len(sequence_list)} sequences."
+            )
+
+        embedding_path = self.embedding_path(model_name, extension=extension)
+        manifest_path = self.manifest_path(model_name)
+        self.check_overwrite_allowed(embedding_path, overwrite=overwrite)
+        self.check_overwrite_allowed(manifest_path, overwrite=overwrite)
+
+        embedding_path.parent.mkdir(parents=True, exist_ok=True)
+        if extension == ".npy":
+            np.save(embedding_path, array)
+        else:
+            import pandas as pd
+
+            pd.DataFrame(array).to_parquet(embedding_path, index=False)
+
+        manifest = {
+            self.sequence_hash(sequence): row_index
+            for row_index, sequence in enumerate(sequence_list)
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        return embedding_path
+
+    def save_metadata(
+        self,
+        model_name: str,
+        metadata: dict[str, Any],
+        *,
+        overwrite: bool = False,
+    ) -> Path:
+        """Write a provenance metadata sidecar, enforcing required fields first."""
+
+        self.validate_metadata(metadata, model_name=model_name)
+        metadata_path = self.metadata_path(model_name)
+        self.check_overwrite_allowed(metadata_path, overwrite=overwrite)
+        metadata_path.parent.mkdir(parents=True, exist_ok=True)
+        metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        return metadata_path
 
     def load_metadata(self, model_name: str) -> dict[str, Any]:
         """Load a provenance metadata sidecar file."""
