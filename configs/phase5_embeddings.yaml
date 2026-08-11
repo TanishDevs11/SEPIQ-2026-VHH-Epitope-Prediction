@@ -47,46 +47,54 @@ model_tiering:
     final_checkpoint: esm2_t33_650M_UR50D
     rule: 150M for all sweeps and ablations; 650M only for the final config
 
+# expected_dimension is the CACHED (pooled) width: CDR3 mean-pool
+# concatenated with whole-sequence mean-pool, i.e. 2x each backend's single-
+# arm embedding_dimension() (see src/embeddings.py:pooled_embedding_dimension
+# and the `pooling` key below). esm2's single-arm width is 640 (150M sweep
+# checkpoint), not the 1280 of the 650M final checkpoint - the pooled 1280
+# here is a coincidence of round numbers, not a leftover 650M default.
 models:
   esm2:
     display_name: ESM-2
     backend: src.esm2_embeddings
-    expected_dimension: 1280
+    expected_dimension: 1280  # 2 x 640 (150M sweep checkpoint, single-arm)
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: runtime_detected  # Phase 5B: real inference, gated on torch+transformers
   prott5:
     display_name: ProtT5
     backend: src.prott5_embeddings
-    expected_dimension: 1024
+    expected_dimension: 2048  # 2 x 1024
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: runtime_detected  # Phase 5B: real inference, gated on torch+transformers+sentencepiece
   antiberty:
     display_name: AntiBERTy
     backend: src.antiberty_embeddings
-    expected_dimension: 512
+    expected_dimension: 1024  # 2 x 512
     weights_path: null
     tokenizer_path: null
-    available: false
+    available: optional_package  # Phase 5B: real inference, gated on the optional antiberty package
     caveat: >
       AntiBERTy (and AbLang) are trained on conventional VH/VL antibody
       sequences, not camelid VHH single-domain sequences. Domain transfer
       to VHH is not assumed to work - benchmark it explicitly against the
-      handcrafted and ESM2/ProtT5 arms before relying on it.
+      handcrafted and ESM2/ProtT5 arms before relying on it. A benchmark
+      number for this arm is one data point in an open comparison, not
+      evidence AntiBERTy is validated for VHHs.
 
-# Pooling (README.md feature-inventory precedent: CDR/framework-resolved
+# Pooling (README.md P1 / feature-inventory precedent: CDR/framework-resolved
 # features are the informative signal for epitope prediction). Whole-sequence
 # mean pooling alone under-weights the CDR3 loop that does most of antigen
-# contact; future inference must produce both and let benchmarking decide
-# which arm(s) to keep.
+# contact, so Phase 5B always produces both and concatenates them - never
+# whole-sequence pooling alone. See src/embeddings.py:_embed_pooled.
 future_inference:
   pooling: cdr3_weighted_plus_whole_sequence
   truncate_long_sequences: false
   max_sequence_length: null
   normalize_embeddings: false
   save_per_sequence_metadata: true
-  run_inference: false
+  run_inference: true  # Phase 5B: generate_embedding_cache/run_phase5b_validation run real inference
 
 # Reminder for whoever reads benchmark output from this cache: reported
 # metrics may carry some CV/test optimism from near-duplicate VHH framework

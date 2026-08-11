@@ -2,11 +2,24 @@
 
 ## Purpose
 
-Phase 5 introduces the repository infrastructure needed to support future
-Protein Language Model (PLM) benchmarks while preserving the completed Phase
-0-4 preprocessing, labels, splits, handcrafted features, and classical ML
-baselines. No model weights are downloaded and no embeddings are generated in
-this phase.
+Phase 5A introduced the repository infrastructure needed to support Protein
+Language Model (PLM) benchmarks while preserving the completed Phase 0-4
+preprocessing, labels, splits, handcrafted features, and classical ML
+baselines. Phase 5B is the inference phase that infrastructure was built
+for: it implements real embedding generation for ESM-2, ProtT5, and
+AntiBERTy, and a scientific benchmark comparing PLM embeddings against the
+Phase 4 handcrafted-feature baseline (`src/embedding_benchmark.py`).
+
+Phase 5B has been verified end-to-end on a small subset (real ESM-2 150M
+inference on `--subset 20`, ProtT5/AntiBERTy exercised via their clean-skip
+path with their dependencies absent - see "Phase 5B Validation Status"
+below). It has **not** been run against the full labeled set or produced
+the scientific PLM-vs-handcrafted comparison numbers: that requires
+downloading and running three PLM checkpoints (including sentencepiece for
+ProtT5 and the optional `antiberty` package) against ~19K sequences, which
+is deliberately out of scope for this integration pass and belongs on a
+GPU-enabled environment per the "Recommendations for Phase 6" note this
+report's benchmark output carries.
 
 ## Architecture
 
@@ -16,11 +29,14 @@ The PLM layer is split into small backend modules with a shared interface:
 - `generate_embeddings()`
 - `embedding_dimension()`
 - `model_name()`
-- `available()`
+- `available()` / `dependency_error()`
 
-Each backend currently reports its expected embedding dimension and raises a
-clear `RuntimeError` if model loading or embedding generation is requested
-before weights are installed.
+Each backend performs real inference when its dependencies (and, for
+ESM-2/ProtT5, model weights on first download) are available, and reports
+itself unavailable with a specific reason otherwise - never a placeholder
+or zero-filled embedding. All heavy imports (torch, transformers,
+sentencepiece, antiberty) are lazy: `import src.embeddings` succeeds with
+none of them installed.
 
 ## Directory Layout
 
@@ -37,20 +53,27 @@ configs/
 reports/
   Phase5_Plan.md
 data/processed/embeddings/
-  future cache root for .npy/.parquet artifacts, .metadata.json provenance
+  cache root for .npy/.parquet artifacts, .metadata.json provenance
   sidecars, and .manifest.json sequence-hash indexes (gitignored)
 ```
 
 ## Supported PLMs
 
-Phase 5 registers the following planned PLM backends:
+Phase 5 registers the following PLM backends. Each dimension is the cached
+(pooled) width - CDR3 mean-pool concatenated with whole-sequence mean-pool,
+i.e. 2x the backend's single-arm embedding width:
 
-- ESM-2: expected pooled embedding dimension 1280
-- ProtT5: expected pooled embedding dimension 1024
-- AntiBERTy: expected pooled embedding dimension 512
+- ESM-2: pooled embedding dimension 1280 (2 x 640, the 150M sweep
+  checkpoint - see Model tiering below; the 650M "final config" checkpoint
+  is 2 x 1280 = 2560 and must be requested explicitly, never by default)
+- ProtT5: pooled embedding dimension 2048 (2 x 1024)
+- AntiBERTy: pooled embedding dimension 1024 (2 x 512)
 
-All three are marked unavailable until their weights and inference adapters
-are installed in a later phase.
+ESM-2 and ProtT5 report `available` once torch/transformers (and, for
+ProtT5, sentencepiece) import successfully. AntiBERTy is gated on the
+optional `antiberty` package. None of the three are installed in this
+repository's base environment - they are extras (`pip install -e .[plm]`
+plus, for AntiBERTy, `pip install antiberty` separately).
 
 **AntiBERTy/AbLang VHH-transfer caveat:** AntiBERTy (and AbLang) are trained
 on conventional paired VH/VL antibody sequences, not camelid single-domain
@@ -83,26 +106,54 @@ not a bug.
   work (see `docs/feature_inventory.md`), and pure whole-sequence pooling
   under-weights it.
 
+## Phase 5B Validation Status
+
+What has actually been run, as of this integration:
+
+- `python -m src.embeddings --benchmark --subset 20` with torch/transformers
+  installed (no other PLM weights downloaded): ESM-2 150M loaded and
+  encoded 20 real labeled sequences with CDR3+whole-sequence pooling,
+  wrote a hash-keyed float16 cache entry with full provenance, and
+  round-tripped byte-identical on reload (`cache_identical: true` in
+  `reports/phase5/benchmark_results.csv`).
+- With sentencepiece and the `antiberty` package absent, ProtT5 and
+  AntiBERTy both reported `status: skipped` with their real
+  `ModuleNotFoundError` as the reason - not a placeholder/zero embedding.
+- `import src.embeddings` and `import src.embedding_benchmark` both
+  succeed with zero PLM dependencies installed.
+
+What has **not** been run: embedding generation against the full ~19K-row
+labeled set, and the scientific `src.embedding_benchmark` comparison
+against the Phase 4 handcrafted baseline. Both require downloading and
+running three PLM checkpoints at full labeled-set scale, which is
+deliberately out of scope here (see "Recommendations for Phase 6" in the
+scientific comparison report once it exists) - this report does not carry
+fabricated or placeholder benchmark numbers for that comparison.
+
 ## Future Workflow
 
-1. Install model weights outside the Phase 5 infrastructure work.
-2. Enable one backend in `configs/phase5_embeddings.yaml`.
-3. Cluster the corpus (if not already clustered) and select the embedding
-   scope: cluster representatives at 90% identity plus all Tier 1 labelled
-   clones — not the full 1.84M-sequence pool.
-4. Generate embeddings for that scope using the 150M checkpoint for any
-   sweep/ablation work; reserve the 650M checkpoint for the final config.
-5. Store embedding arrays as `.npy` or `.parquet` files, keyed by sequence
-   hash, with `.metadata.json` provenance sidecars and `.manifest.json`
-   hash-to-row-index indexes.
-6. Verify cache version, provenance completeness, and SHA-256 hashes before
+1. Install the remaining PLM extras (`pip install -e .[plm]` for ESM-2/
+   ProtT5; `pip install antiberty` separately) on a machine with enough
+   compute for the full labeled set.
+2. Generate embeddings for the frozen labeled set (`src.embeddings
+   --model all`) using the 150M ESM-2 checkpoint for any sweep/ablation
+   work; reserve the 650M checkpoint for the final config.
+3. Store embedding arrays as `.npy` files, keyed by sequence hash, with
+   `.metadata.json` provenance sidecars and `.manifest.json`
+   hash-to-row-index indexes (`src/embedding_cache.py`).
+4. Verify cache version, provenance completeness, and SHA-256 hashes before
    benchmark use.
-7. Compare handcrafted features, individual PLM embeddings, and combined
-   feature arms using the existing frozen split protocol.
+5. Run `src.embedding_benchmark` to compare handcrafted features,
+   individual PLM embeddings, and combined feature arms using the existing
+   frozen split protocol.
+6. If embedding the unlabeled Tier 3 corpus is ever needed, cluster it
+   first (MMseqs2, 90% identity) and embed representatives only, per
+   `configs/phase5_embeddings.yaml`'s `scope` block - never the full 1.84M
+   sequences.
 
 ## Expected Outputs
 
-Future embedding runs are expected to produce:
+Full embedding runs are expected to produce:
 
 - one embedding artifact per model, keyed by sequence hash (not per
   dataset/split — the same cached embedding is reusable across any split
@@ -116,6 +167,6 @@ Reported benchmark metrics may carry some CV/test optimism from
 near-duplicate VHH framework sequences surviving within the same
 90%-identity split (see `reports/Phase3_Summary.md`, Known Limitations) —
 treat absolute numbers as a baseline reference point, not a final
-generalization estimate.
-
-Phase 5 intentionally produces no benchmark results.
+generalization estimate. Any AntiBERTy number is one data point in an open
+comparison, not evidence AntiBERTy is validated for VHHs (see the caveat
+above and in `configs/phase5_embeddings.yaml`).
