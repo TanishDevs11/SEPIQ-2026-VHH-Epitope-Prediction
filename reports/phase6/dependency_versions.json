@@ -1,0 +1,80 @@
+{
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": {
+      "importable": true,
+      "version": "2.4.6",
+      "error": null
+    },
+    "pandas": {
+      "importable": true,
+      "version": "3.0.3",
+      "error": null
+    },
+    "pyarrow": {
+      "importable": true,
+      "version": "25.0.0",
+      "error": null
+    },
+    "torch": {
+      "importable": true,
+      "version": "2.11.0+cu128",
+      "error": null
+    },
+    "transformers": {
+      "importable": true,
+      "version": "5.15.0",
+      "error": null
+    },
+    "sentencepiece": {
+      "importable": true,
+      "version": "0.2.2",
+      "error": null
+    },
+    "fair-esm": {
+      "importable": true,
+      "version": "2.0.0",
+      "error": null
+    },
+    "antiberty": {
+      "importable": true,
+      "version": "0.1.3",
+      "error": null
+    },
+    "psutil": {
+      "importable": true,
+      "version": "7.2.2",
+      "error": null
+    }
+  },
+  "models": [
+    {
+      "name": "esm2",
+      "embedding_dimension": 1280,
+      "single_arm_embedding_dimension": 640,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "available",
+      "dependency_error": null,
+      "phase": 5
+    },
+    {
+      "name": "prott5",
+      "embedding_dimension": 2048,
+      "single_arm_embedding_dimension": 1024,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "available",
+      "dependency_error": null,
+      "phase": 5
+    },
+    {
+      "name": "antiberty",
+      "embedding_dimension": 1024,
+      "single_arm_embedding_dimension": 512,
+      "pooling": "cdr3_weighted_plus_whole_sequence",
+      "status": "available",
+      "dependency_error": null,
+      "phase": 5
+    }
+  ]
+}

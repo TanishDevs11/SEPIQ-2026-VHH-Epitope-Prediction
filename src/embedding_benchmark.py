@@ -193,9 +193,16 @@ def run_benchmark(
     feature_arms: dict[str, pd.DataFrame],
     *,
     competitors: tuple[str, ...] = COMPETITORS,
+    models: tuple[str, ...] = ("random_forest",),
     seed: int = DEFAULT_SEED,
 ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
-    """Run Phase 5 with the same fold protocol used by Phase 4."""
+    """Run Phase 5/6 with the same fold protocol used by Phase 4.
+
+    ``models`` defaults to ``("random_forest",)`` to preserve Phase 5's
+    single-model behavior; Phase 6's noise-aware comparison passes the full
+    Phase 4 model set (logistic_l2, random_forest, lightgbm) instead, since a
+    single-model comparison cannot support a model x competitor sign test.
+    """
 
     rows: list[dict[str, Any]] = []
     curves: list[dict[str, Any]] = []
@@ -205,42 +212,42 @@ def run_benchmark(
         usable_mask = labels[binary_column].notna()
         y_all = labels.loc[usable_mask, binary_column].astype(int)
         fold_all = labels.loc[usable_mask, "fold"].astype(int)
-        model_name = "random_forest"
 
         for arm_name, arm_features in feature_arms.items():
             X_all = arm_features.loc[usable_mask].reset_index(drop=True)
             y_reset = y_all.reset_index(drop=True)
             fold_reset = fold_all.reset_index(drop=True)
 
-            for held_out_fold in CV_POOL_FOLDS:
-                train_mask = fold_reset.isin([fold for fold in CV_POOL_FOLDS if fold != held_out_fold])
-                test_mask = fold_reset == held_out_fold
-                if y_reset[test_mask].nunique() < 2 or y_reset[train_mask].nunique() < 2:
-                    continue
-                metrics = evaluate_fold(
-                    model_name,
-                    X_all[train_mask],
-                    y_reset[train_mask],
-                    X_all[test_mask],
-                    y_reset[test_mask],
-                    seed,
-                )
-                rows.append(_metric_row(competitor, arm_name, model_name, str(held_out_fold), metrics))
-                curves.append(_curve_payload(competitor, arm_name, str(held_out_fold), metrics))
+            for model_name in models:
+                for held_out_fold in CV_POOL_FOLDS:
+                    train_mask = fold_reset.isin([fold for fold in CV_POOL_FOLDS if fold != held_out_fold])
+                    test_mask = fold_reset == held_out_fold
+                    if y_reset[test_mask].nunique() < 2 or y_reset[train_mask].nunique() < 2:
+                        continue
+                    metrics = evaluate_fold(
+                        model_name,
+                        X_all[train_mask],
+                        y_reset[train_mask],
+                        X_all[test_mask],
+                        y_reset[test_mask],
+                        seed,
+                    )
+                    rows.append(_metric_row(competitor, arm_name, model_name, str(held_out_fold), metrics))
+                    curves.append(_curve_payload(competitor, arm_name, str(held_out_fold), metrics))
 
-            train_mask = fold_reset.isin(CV_POOL_FOLDS)
-            test_mask = fold_reset == FROZEN_TEST_FOLD
-            if test_mask.sum() and y_reset[test_mask].nunique() == 2:
-                metrics = evaluate_fold(
-                    model_name,
-                    X_all[train_mask],
-                    y_reset[train_mask],
-                    X_all[test_mask],
-                    y_reset[test_mask],
-                    seed,
-                )
-                rows.append(_metric_row(competitor, arm_name, model_name, "frozen_test", metrics))
-                curves.append(_curve_payload(competitor, arm_name, "frozen_test", metrics))
+                train_mask = fold_reset.isin(CV_POOL_FOLDS)
+                test_mask = fold_reset == FROZEN_TEST_FOLD
+                if test_mask.sum() and y_reset[test_mask].nunique() == 2:
+                    metrics = evaluate_fold(
+                        model_name,
+                        X_all[train_mask],
+                        y_reset[train_mask],
+                        X_all[test_mask],
+                        y_reset[test_mask],
+                        seed,
+                    )
+                    rows.append(_metric_row(competitor, arm_name, model_name, "frozen_test", metrics))
+                    curves.append(_curve_payload(competitor, arm_name, "frozen_test", metrics))
 
     return pd.DataFrame(rows), curves
 
