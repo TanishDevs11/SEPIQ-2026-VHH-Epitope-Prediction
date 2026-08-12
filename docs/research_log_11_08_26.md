@@ -101,3 +101,67 @@ run - that requires downloading three PLM checkpoints (plus sentencepiece
 and the optional `antiberty` package) against ~19K sequences and belongs
 on a GPU-enabled environment, not this integration pass. No fabricated or
 placeholder benchmark numbers were written for that comparison.
+
+---
+
+## 2026-08-12 — PR #11 (H-branch): title/diff contradiction, nothing landable
+
+**What happened.** PR #11's title claimed to "restore `src/her2_numbering.py`
+to the intended HER2 antigen numbering implementation," but CodeRabbit's
+summary showed the diff also carried the full Phase 5 embedding payload and
+Phase 1 EDA modules - the same stale-base bundle rejected in #3/#5 and
+partially in #7/#9. Diagnosed before touching anything:
+
+1. `git diff origin/main origin/H-branch -- src/her2_numbering.py` was
+   **empty** - the branch's copy is already byte-identical to current main.
+   The "restoration" is a no-op; main was never broken on this branch's own
+   terms once compared against itself, not some earlier main snapshot.
+2. `git merge-base origin/main origin/H-branch` resolved to
+   `443811f` ("Research log: append Phase 4 report-back summary",
+   2026-08-03) - the same stale base as #7/#9. Main has 11 commits since
+   then that H-branch never picked up: all of Phase 5A (#7/#8) and Phase 5B
+   (#9/#10).
+3. Full diff (`git diff --stat origin/main origin/H-branch`, 22 files
+   changed) bucketed as: (a) `her2_numbering.py`, `pyproject.toml`,
+   `src/models/registry.py`, `src/antiberty_embeddings.py`,
+   `src/prott5_embeddings.py` - no diff, already identical; (b) every
+   Phase 5 file (`embeddings.py`, `embedding_cache.py`,
+   `embedding_benchmark.py`, `embedding_dataset.py`, `esm2_embeddings.py`,
+   `configs/phase5_embeddings.yaml`, `reports/phase5/*`,
+   `reports/Phase5_Plan.md`) - pure regressions to the pre-Phase-5A/5B
+   state (e.g. `Phase5_Plan.md` reverts to "no embeddings are generated in
+   this phase" and `dependency_versions.json` reverts to an older
+   torch-unavailable snapshot); (c) `src/numbering.py` - regression,
+   reintroducing the old `number_sequences`/Phase 3 dual-calling-convention
+   shim main had already cleaned up in Phase 4; (d) `docs/feature_inventory.md`,
+   `reports/Phase3_Summary.md` - stale docs still describing CDR features
+   and PLM embeddings as unimplemented "future work," predating Phase 4/5;
+   (e) `src/eda/label_analysis.py`, `src/eda/sequence_statistics.py` - the
+   same stale/lower-rigor EDA (His-tag inflation bug) already excluded from
+   #3/#5/#7/#9; (f) `tests/test_embedding_cache.py` - branch has none,
+   would delete the 9 regression tests PR #9/#10 added; (g)
+   `src/eda/sequence_quality.py`, `reports/eda/ie_scores.md` - trivial
+   whitespace/formatting noise only.
+
+No file in the diff contained content that was both new and correct
+relative to current main. There was nothing to extract onto an integration
+branch.
+
+Verified current main directly (no branch changes needed): `her2_numbering.py`
+`get_residue_ids()`/`n_residues()`/`PROVISIONAL_RESIDUE_IDS` intact
+(630 residues, HER2_UNIPROT `P04626`, PROVISIONAL scheme). `import
+src.embeddings` succeeds with torch installed but sentencepiece/antiberty
+absent (`esm2.available() == True`, `prott5.available() == False`,
+`antiberty.available() == False` - real status, not placeholders).
+`pytest -q`: 29 passed. `python -m src.submit --null` + `--validate`:
+3,150 rows, all 5 checks PASS. `git status` clean on `main`.
+
+PR #11 closed (not merged) with a single summary comment explaining the
+no-op restoration and the stale Phase 5/EDA regression, no itemized review
+thread. `H-branch` not deleted.
+
+**Status:** STOPPED-BY-DESIGN (nothing to merge, not a blocker). The
+`her2_numbering.py` "restoration" was a no-op; main was already correct
+and untouched. `H-branch` remains stale-based at the pre-Phase-5A commit;
+any future PR from it will need the same diagnosis until it's rebased onto
+current main.
