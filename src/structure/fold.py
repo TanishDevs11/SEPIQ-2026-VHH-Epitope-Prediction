@@ -81,12 +81,35 @@ def load_heldout_validation_ids(n: int = N_HELDOUT_VALIDATION, seed: int = HELDO
     training-touched fold, so this validation set carries the same
     never-trained-on guarantee every other frozen-test use in this project
     relies on.
+
+    A first version of this function drew a plain uniform random sample and
+    happened (real finding, not hypothetical - discovered when Task 3's
+    thesis-test evaluation came back n=1) to draw zero of the ~93/3,874
+    fold-0 clones that carry a usable Trastuzumab/Pertuzumab competition
+    label, because competition-labeled clones are a small (~2.4%) minority
+    of fold 0. Since Task 3 needs clones with an UNAMBIGUOUS single-competitor
+    label to evaluate epitope recovery against, this version prioritizes
+    those clones first (there are only 6 such clones in the whole of fold 0,
+    all Trastuzumab-only - zero unambiguous Pertuzumab-only cases exist
+    there, a real corpus limitation reported as such, not papered over),
+    then fills any remaining slots with a uniform random sample of the rest
+    of fold 0 for general structural-ensemble diversity.
     """
     labels = pd.read_parquet(LABELS_PATH)
     frozen_test = labels[labels["fold"] == 0]
-    n = min(n, len(frozen_test))
-    sample = frozen_test.sample(n=n, random_state=seed)
-    return sample[ID_COLUMN].tolist()
+
+    unambiguous_single_competitor = frozen_test[
+        ((frozen_test["binary_Trastuzumab"] == 1) & (frozen_test["binary_Pertuzumab"] == 0))
+        | ((frozen_test["binary_Pertuzumab"] == 1) & (frozen_test["binary_Trastuzumab"] == 0))
+    ]
+    priority_ids = unambiguous_single_competitor[ID_COLUMN].tolist()
+
+    n_remaining = max(0, n - len(priority_ids))
+    rest = frozen_test[~frozen_test[ID_COLUMN].isin(priority_ids)]
+    n_remaining = min(n_remaining, len(rest))
+    filler_ids = rest.sample(n=n_remaining, random_state=seed)[ID_COLUMN].tolist() if n_remaining else []
+
+    return priority_ids + filler_ids
 
 
 def load_sequences(clone_ids: List[str]) -> Dict[str, str]:
