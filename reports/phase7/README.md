@@ -142,6 +142,38 @@ footprint size / receptor size) = 47/581 = 8.1%, so both arms clear chance.
 | NEAR | 4 | 0.132 | 0.322 | 3/4 | 0.63 |
 | ALL | 7 | 0.160 | 0.269 | 5/7 | 0.45 |
 
+<p align="center">
+  <img src="figures/thesis_test_pr_auc.png" alt="Per-clone PR-AUC bar chart, A8 unrestrained vs A9 restrained, sorted by training-set similarity with the FAR bucket shaded" width="620">
+</p>
+
+Per-clone, the shaded region above is the FAR bucket: A9 (orange) is not
+consistently above A8 (blue) there the way it is in the unshaded NEAR
+region on the right - the same near-tie the table reports, visible clone
+by clone rather than only as an average.
+
+`ONU13` (the rightmost bar, NEAR bucket) is this run's largest single A9
+win (PR-AUC 0.086 -> 0.586) and shows the mechanism plainly at the
+per-residue level:
+
+<p align="center">
+  <img src="figures/contact_frequency_profile.png" alt="Per-residue docked-ensemble contact frequency along HER2 for ONU13, A8 vs A9, with the true Trastuzumab footprint region shaded" width="700">
+</p>
+
+A9's contact frequency (orange) concentrates almost entirely inside the
+true footprint band (residues ~530-608, shaded); A8's (blue) is smeared
+in small, noisy peaks across the entire 630-residue receptor with no
+enrichment in that band at all - exactly what "restraint-guided" should
+look like when it works, on the clones where it does work.
+
+<p align="center">
+  <img src="figures/docking_structural_render.png" alt="3D scatter of the real 1N8Z HER2 receptor CA coordinates for ONU13, colored by docked-ensemble contact frequency, A8 left vs A9 right, shared color scale" width="720">
+</p>
+
+The same result in 3-D, on the real 1N8Z coordinates (shared color scale
+across both panels): A9's hot spot sits on the domain IV tip: the
+juxtamembrane region docking is supposed to find; A8's signal is
+diffuse across the whole receptor surface with no single preferred site.
+
 **Verdict: the thesis is not confirmed, and that is the honest result to
 report.** Restraint guidance shows a real mean improvement in the NEAR
 bucket, but in the FAR bucket - the regime this project's own Phase 6

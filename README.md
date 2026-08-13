@@ -327,6 +327,29 @@ for all three competitors, not a binary compete/doesn't call — a hard
 usable population to an ambiguous middle band. Full reasoning and two more
 figures: [`reports/phase2/`](reports/phase2/README.md).
 
+### Phase 7 headline result: the competition-assay thesis works on the classifier, not (yet) on the docking
+
+Phase 7 tested the central thesis two ways. The bin classifier side is
+strong: scoring the 4 blind targets that happen to already carry real
+competition labels (leave-target-out, genuinely out-of-sample) gets the
+Trastuzumab/Pertuzumab compete-or-not direction right 4/4 times. The
+docking side — does *biasing rigid-body placement toward that classifier's
+footprint* actually find the true epitope better than blind placement? —
+is a real, honest maybe:
+
+![Per-residue docking contact frequency for ONU13: restraint-guided (A9) concentrates inside the true Trastuzumab footprint, unrestrained (A8) does not](reports/phase7/figures/contact_frequency_profile.png)
+
+On `ONU13`, restraint-guided docking's contact frequency (orange)
+concentrates almost entirely inside the true footprint band; unrestrained
+docking (blue) is smeared in small noisy peaks across the whole 630-residue
+receptor. But averaged **far-bucket-first** (the regime the 5 genuinely
+blind targets live in), A9 is a statistical tie with A8 (PR-AUC 0.197 vs.
+0.198, n=3) — the win above doesn't generalize cleanly to the
+low-training-similarity clones that matter most. **The thesis is not
+confirmed**, reported as a real finding rather than rounded up to a win.
+Full result, three figures, and the corpus limitation that caps this
+evaluation at n=7 (all Trastuzumab-only): [`reports/phase7/`](reports/phase7/README.md).
+
 ---
 
 ## 1. Hard gates
