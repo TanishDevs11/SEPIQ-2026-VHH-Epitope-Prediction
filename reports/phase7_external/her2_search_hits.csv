@@ -1,0 +1,9 @@
+PDB,Hchain,antigen_chain,antigen_name,compound,date,resolution,method,organism
+pdb_00005my6,B,A,Receptor tyrosine-protein kinase erbB-2,Crystal structure of a HER2-Nb complex,2017/01/25,2.246,XRAY,camelus dromedarius
+pdb_00006zqk,B,A1|A2|M|N,"841 heavy chain|1,2-ETHANEDIOL",HER2-binding scFv-Fab fusion 841,2020/07/09,2.2,XRAY,mus musculus
+pdb_00006zqk,D,C1|C2|S|T,"841 heavy chain|1,2-ETHANEDIOL",HER2-binding scFv-Fab fusion 841,2020/07/09,2.2,XRAY,mus musculus
+pdb_00007qvk,BBB,AAA,Receptor tyrosine-protein kinase erbB-2,NM-02 in complex with HER2-ECD,2022/01/21,3.1,XRAY,camelus bactrianus
+pdb_00008ffj,I,X,Receptor tyrosine-protein kinase erbB-2,Structure of Zanidatamab bound to HER2,2022/12/08,7.5,ELECTRON_MICROSCOPY,homo sapiens
+pdb_00009mte,A,C,Receptor tyrosine-protein kinase erbB-2,CryoEM structure of extracellular domain of human HER2 complexed with two nano-bodies 27A05 and 47D05,2025/01/11,2.66,ELECTRON_MICROSCOPY,lama glama
+pdb_00009mte,B,C,Receptor tyrosine-protein kinase erbB-2,CryoEM structure of extracellular domain of human HER2 complexed with two nano-bodies 27A05 and 47D05,2025/01/11,2.66,ELECTRON_MICROSCOPY,lama glama
+pdb_00009mtx,A,B,receptor protein-tyrosine kinase,CryoEM structure of extracellular domain of human HER2 complexed with nano-bodies 29E09,2025/01/12,3.06,ELECTRON_MICROSCOPY,lama glama

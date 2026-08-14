@@ -15,14 +15,17 @@ export, fetched 2026-08-14, server-side snapshot 2026-08-06). See
 
 Full table: `reports/phase7_external/clean_filter_funnel.csv`.
 
-Caveat on the date field: SAbDab2's `date` column tracks the PDB entry's
-public release date (matches RCSB convention), not the earlier deposition
-date — release typically trails deposition by weeks to ~1 year under
-standard embargo. Using release date as the cutoff is the *conservative*
-direction for this audit (a structure released just after mid-2022 was
-deposited even earlier, closer to the NBB2 training snapshot), so if
-anything this slightly undercounts truly-clean entries rather than
-overcounts them.
+Verified the `date` field's meaning directly against RCSB rather than
+assuming: cross-checked 4 entries' SAbDab `date` against RCSB's
+`rcsb_accession_info.deposit_date`/`initial_release_date` (Task 2's HER2
+search surfaced these). SAbDab `date` matches RCSB **deposit_date** exactly
+in every case (e.g. 8FFJ: SAbDab date `2022/12/08` = RCSB deposit_date
+`2022-12-08`, while RCSB release_date is `2023-02-22`, ~2.5 months later;
+9MTE/9MTX: SAbDab dates `2025/01/11`/`2025/01/12` match deposit_date
+exactly, while release_date for both is `2025-11-19`, ~10 months later
+under embargo). So the mid-2022 cutoff applied here is against true
+deposition date, which is exactly what the task asked for — no correction
+needed.
 
 **Raw CLEAN co-complex count: 925 distinct PDB entries.**
 
