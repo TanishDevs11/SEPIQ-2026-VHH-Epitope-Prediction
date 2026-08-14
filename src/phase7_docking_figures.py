@@ -122,6 +122,12 @@ def plot_contact_frequency_profile(
     return out_path
 
 
+DARK_BG = "#14141a"
+DARK_PANE = "#1e1e26"
+DARK_TEXT = "#e8e6e1"
+DARK_GRID = "#3a3a44"
+
+
 def plot_structural_render(
     clone_id: str = REPRESENTATIVE_CLONE,
     out_path: Path = FIGURES_DIR / "docking_structural_render.png",
@@ -142,11 +148,11 @@ def plot_structural_render(
         for arm in ("A8_unrestrained", "A9_restrained")
     )
 
-    fig = plt.figure(figsize=(11, 5.4))
+    fig = plt.figure(figsize=(11, 5.4), facecolor=DARK_BG)
     for panel, (arm, title) in enumerate(
         [("A8_unrestrained", "A8: unrestrained"), ("A9_restrained", "A9: restraint-guided")]
     ):
-        ax = fig.add_subplot(1, 2, panel + 1, projection="3d")
+        ax = fig.add_subplot(1, 2, panel + 1, projection="3d", facecolor=DARK_BG)
         arm_freq = clone_freq[clone_freq["arm"] == arm].set_index("residue_id")["contact_frequency"]
         values = arm_freq.reindex(receptor_ids).fillna(0.0).to_numpy()
 
@@ -155,19 +161,25 @@ def plot_structural_render(
             c=values, cmap=cmap, vmin=0, vmax=shared_vmax,
             s=14, depthshade=True,
         )
-        ax.set_title(title, fontsize=11)
+        ax.set_title(title, fontsize=11, color=DARK_TEXT)
         ax.set_axis_off()
-        fig.colorbar(scatter, ax=ax, shrink=0.55, pad=0.02, label="Contact frequency")
+        for pane in (ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane):
+            pane.set_facecolor(DARK_PANE)
+            pane.set_edgecolor(DARK_GRID)
+        cbar = fig.colorbar(scatter, ax=ax, shrink=0.55, pad=0.02, label="Contact frequency")
+        cbar.ax.yaxis.label.set_color(DARK_TEXT)
+        cbar.ax.tick_params(colors=DARK_TEXT)
+        cbar.outline.set_edgecolor(DARK_GRID)
 
     fig.suptitle(
         f"HER2 receptor (1N8Z, real coordinates), colored by docked-ensemble "
         f"contact frequency - {clone_id}",
-        fontsize=12,
+        fontsize=12, color=DARK_TEXT,
     )
     fig.tight_layout()
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=160)
+    fig.savefig(out_path, dpi=160, facecolor=DARK_BG)
     plt.close(fig)
     return out_path
 
