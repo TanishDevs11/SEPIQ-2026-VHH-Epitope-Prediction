@@ -78,3 +78,57 @@ read, never written; `pytest -q` green throughout; nothing heavy staged
 (`data/external/*.csv|*.fasta` and the antigen-cluster MMseqs2 working
 directory under `data/interim/` are all gitignored — only small derived
 CSVs/markdown under `reports/phase7_external/` were committed).
+
+---
+
+## 2026-08-14 (continued) — Phase 7 external-validation build: Task 0 (scorability filter)
+
+**What happened.** Follow-up session, same day: started actually building
+the scored pipeline the audit above only scoped. Scaffolded the full
+pipeline (`src/external_validation/`: `structures.py`, `scorability.py`,
+`harness.py`, `claim_a.py`, `claim_b.py`, `her2_alignment.py`) but ran only
+Task 0 before stopping on instruction ("stop after task 0").
+
+**Task 0 (scorability filter).** The audit's 231-cluster count only
+checked metadata (antigen chain present); this task downloaded real
+coordinates for all 907 CLEAN candidates and checked the epitope is
+actually definable — VHH/antigen chains substantially resolved, >=3 real
+4.5 A heavy-atom contacts (reusing `src/priors.py::compute_contact_residues`
+unmodified, the same function that built the 1N8Z/1S78 footprints).
+Result: 875/907 (96.5%) individual structures and 235/244 antigen clusters
+survive (222 excluding the chaperone/fiducial confound) — scorability
+barely moved the number; the metadata-only filter was already a good
+proxy. **TRUE SCORABLE N = 235** (222 target-relevant), still well above
+the >=15 STATISTICAL threshold. Full writeup:
+`reports/phase7_external/task0_scorability_filter.md`.
+
+**A real correctness finding surfaced while scaffolding Task 3 (CLAIM B,
+not yet run):** 9MTE/9MTX's HER2 antigen chain uses a DIFFERENT author
+numbering than 1N8Z, the structure every frozen prior/footprint/classifier
+prediction in this project is indexed against (a uniform +22 offset for
+9MTE, verified by sequence identity, not assumed from ID subtraction).
+Comparing true epitope residues to frozen predictions without correcting
+for this would have silently compared unrelated residues.
+`her2_alignment.py` does a real pairwise sequence alignment
+(BLOSUM62/affine gaps) to build an explicit residue-id mapping before any
+such comparison, checked directly (9MTE aligns at 100% identity, 9MTX at
+99.75%) rather than assumed.
+
+**Also this session:** the top-level `README.md` Phase 7 headline section
+only embedded 1 of the 3 real docking figures Phase 7 (2026-08-13) had
+generated and referenced in `reports/phase7/README.md` — a gap from that
+commit, not something new. Added the other two
+(`thesis_test_pr_auc.png`, `docking_structural_render.png`) to the
+top-level README so all three figures (PR-AUC bar chart, per-residue
+contact-frequency profile, 3D structural render) are visible at both
+levels, same captions as the detailed report.
+
+**Status:** Task 0 only, per instruction. Tasks 1-4 (the actual
+epitope-recovery harness, CLAIM A/B/C scoring, consolidation) are coded
+and ready but not executed — `scorable_cluster_representatives.csv` (235
+rows) is the frozen input list for whoever runs Task 1 next. Verified:
+`her2_numbering.py` byte-identical; frozen artifacts
+(`splits.parquet`, `labels.parquet`, prior, bin classifier checkpoints)
+read-only throughout; `pytest -q` 43/43 green; 855MB of raw structure
+downloads (`data/external/structures/`) gitignored, only small derived
+CSVs/markdown and the new `src/external_validation/` package committed.

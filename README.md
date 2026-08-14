@@ -337,17 +337,39 @@ docking side — does *biasing rigid-body placement toward that classifier's
 footprint* actually find the true epitope better than blind placement? —
 is a real, honest maybe:
 
-![Per-residue docking contact frequency for ONU13: restraint-guided (A9) concentrates inside the true Trastuzumab footprint, unrestrained (A8) does not](reports/phase7/figures/contact_frequency_profile.png)
+<p align="center">
+  <img src="reports/phase7/figures/thesis_test_pr_auc.png" alt="Per-clone PR-AUC bar chart, A8 unrestrained vs A9 restrained, sorted by training-set similarity with the FAR bucket shaded" width="620">
+</p>
+
+Per-clone, the shaded FAR-bucket region is not consistently a win for A9
+(orange) over A8 (blue) the way the unshaded NEAR region on the right is —
+mean PR-AUC 0.197 (A8) vs. 0.198 (A9) in that bucket, a statistical tie,
+n=3. `ONU13` (rightmost bar, NEAR bucket) is this run's largest single A9
+win (PR-AUC 0.086 → 0.586) and shows the mechanism plainly at the
+per-residue level:
+
+<p align="center">
+  <img src="reports/phase7/figures/contact_frequency_profile.png" alt="Per-residue docking contact frequency for ONU13: restraint-guided (A9) concentrates inside the true Trastuzumab footprint, unrestrained (A8) does not" width="700">
+</p>
 
 On `ONU13`, restraint-guided docking's contact frequency (orange)
 concentrates almost entirely inside the true footprint band; unrestrained
 docking (blue) is smeared in small noisy peaks across the whole 630-residue
-receptor. But averaged **far-bucket-first** (the regime the 5 genuinely
-blind targets live in), A9 is a statistical tie with A8 (PR-AUC 0.197 vs.
-0.198, n=3) — the win above doesn't generalize cleanly to the
-low-training-similarity clones that matter most. **The thesis is not
-confirmed**, reported as a real finding rather than rounded up to a win.
-Full result, three figures, and the corpus limitation that caps this
+receptor:
+
+<p align="center">
+  <img src="reports/phase7/figures/docking_structural_render.png" alt="3D scatter of the real 1N8Z HER2 receptor CA coordinates for ONU13, colored by docked-ensemble contact frequency, A8 left vs A9 right, shared color scale" width="720">
+</p>
+
+The same result in 3-D, on the real 1N8Z coordinates (shared color scale
+across both panels): A9's hot spot sits on the domain IV tip, the
+juxtamembrane region docking is supposed to find; A8's signal is diffuse
+across the whole receptor surface with no single preferred site. But
+averaged **far-bucket-first** (the regime the 5 genuinely blind targets
+live in), A9 is a statistical tie with A8 — the win above doesn't
+generalize cleanly to the low-training-similarity clones that matter most.
+**The thesis is not confirmed**, reported as a real finding rather than
+rounded up to a win. Full result and the corpus limitation that caps this
 evaluation at n=7 (all Trastuzumab-only): [`reports/phase7/`](reports/phase7/README.md).
 
 ---
