@@ -132,3 +132,69 @@ rows) is the frozen input list for whoever runs Task 1 next. Verified:
 read-only throughout; `pytest -q` 43/43 green; 855MB of raw structure
 downloads (`data/external/structures/`) gitignored, only small derived
 CSVs/markdown and the new `src/external_validation/` package committed.
+
+---
+
+## 2026-08-14 (continued) — Phase 7 external-validation build: Tasks 1-4 (scored pipeline, run to completion)
+
+**What happened.** User asked to continue past Task 0. Ran the harness,
+scored both claims, and consolidated — the full pipeline scaffolded
+earlier this session, now actually producing numbers.
+
+**Task 1 (harness run).** `python -m src.external_validation.harness --run`
+on all 235 scorable cluster representatives: NBB2-fold the real VHH,
+dock against the real antigen (both arms), score against the real 4.5 A
+true epitope. **232/235 (98.7%) scored OK**, ~28 minutes wall-clock
+(matching the original audit's ~23 min estimate). 3 failures are
+documented WSL-ANARCI numbering rejections (disordered-loop gaps in the
+resolved sequence), not harness bugs — recorded with the exact error, not
+dropped silently.
+
+**Task 2 (CLAIM A).** `claim_a.py` aggregated with `dock.py`'s own
+evaluation discipline (mean PR-AUC, sign test, far-bucket-first,
+distance/novelty-stratified). **Restraint-guided (A9) beats unrestrained
+(A8): mean PR-AUC 0.1403 vs 0.1247, sign-test p=0.0070 at n=232** — the
+properly-powered answer Phase 8A's n=3-7 HER2-only test structurally
+could not give. Effect strongest in genuinely novel (small-cluster)
+antigens (p=0.012), not significant alone in the far-training-distance
+bucket (p=0.11, though the mean gap holds), and — reported plainly, not
+smoothed over — DockQ-style/fnat (a strict single-best-pose measure)
+disagrees in direction with PR-AUC/precision@k in every bucket, a real
+distinction between soft ensemble-ranking credit and hard exact-pose
+recovery.
+
+**Task 3 (CLAIM B).** `claim_b.py` ran the FULL frozen HER2 pipeline
+(composite prior, bin-classifier bin→footprint from frozen checkpoints,
+docking both arms against 1N8Z) on all 3 real VHHs (27A05, 47D05 from
+9MTE; 29E09 from 9MTX), through the numbering-alignment fix built while
+scaffolding. **Honest, mostly negative result, not tuned to pass**: 2 of
+3 VHHs (27A05, 29E09) bind HER2 Domain I/III — a region neither reference
+co-structure (1N8Z=domain IV, 1S78=domain II) covers — every route sits
+at or barely above its own base rate, indistinguishable from chance.
+47D05 touches Domain II (2/14 true residues overlap the real pertuzumab
+contact set) and is the one case with real signal, but only via the
+VHH-agnostic composite prior (5.1× base rate) — NOT the bin-to-footprint
+route this project has called its best Track A mechanism (2.4×, weaker),
+and NOT docking (both arms near/below base rate). Docking is the weakest
+or near-weakest route in all 3 real cases; A9 beats A8 in only 2 of 3.
+All 3 VHHs sit at moderate-low identity to SEPIQ training (0.31-0.39),
+ruling out memorization as an explanation.
+
+**Task 4 (consolidate).** `reports/phase7_external/README.md` written
+with the three claims kept explicitly separate (A: statistical machinery
+result; B: real, mostly-negative deployed-pipeline result; C: stated as
+untestable, never let A or B stand in for it). README.md status board
+updated (Phase 7 marked **done**, not just audited; Phase 8A's stale
+"future work, not yet done" note on re-running the thesis test against a
+real co-structure corrected to point at CLAIM B's actual result).
+
+**Status:** COMPLETE — all 5 tasks (0-4) of the external-validation build
+now done and committed, one commit per task per instruction. Verified:
+`her2_numbering.py` byte-identical throughout every task; frozen
+artifacts (`splits.parquet`, `labels.parquet`, `her2_residue_prior.parquet`,
+`models/checkpoints/*.joblib`, `reports/phase7/*`) read-only across the
+whole build — every route in `claim_b.py` loads them, none regenerates or
+overwrites them; `pytest -q` 43/43 green after every task; all raw
+structure/fold caches (`data/external/structures/`,
+`data/external/structures_vhh_fold/`) gitignored, only small derived
+CSVs/markdown committed.
