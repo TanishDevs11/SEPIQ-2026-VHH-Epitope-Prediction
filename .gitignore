@@ -10,6 +10,8 @@ data/external/*.csv
 data/external/*.tsv
 data/external/*.html
 data/external/*.fasta
+data/external/structures/
+data/external/structures_vhh_fold/
 models/checkpoints/
 *.pt
 *.pth

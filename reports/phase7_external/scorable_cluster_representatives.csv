@@ -1,0 +1,236 @@
+PDB,pdb4,antigen_chain,vhh_chain,antigen_seq_len,antigen_name,scorable,status,n_true_epitope,n_vhh_ca,n_antigen_ca,cluster_representative_id,cluster_size
+pdb_000010zo,10ZO,B,A,106,Nucleoprotein,True,OK,15.0,109.0,68.0,10ZO_B,1
+pdb_000012pb,12PB,A,B,304,"Mitochondrial carrier homolog 2,Mitochondrial brown fat uncoupling protein 1",True,OK,9.0,125.0,285.0,12PB_A,2
+pdb_000024kr,24KR,A,D,567,Hemagglutinin|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,25.0,121.0,498.0,24KR_A,1
+pdb_000024xy,24XY,A,N,323,"Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,miniGsqi|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",True,OK,17.0,128.0,226.0,24XY_A,2
+pdb_000027uh,27UH,B,A,102,Protein S100-A4,True,OK,19.0,120.0,90.0,27UH_B,1
+pdb_000029on,29ON,A,C,520,Antiseptic resistance protein,True,OK,17.0,120.0,496.0,29ON_A,1
+pdb_000030us,30US,A,C,476,UDP-Gal::undecaprenolphosphate Gal-1-P transferase WbaP,True,OK,15.0,117.0,447.0,30US_A,4
+pdb_000031ic,31IC,A,D,487,Excitatory amino acid transporter 3,True,OK,5.0,123.0,423.0,31IC_A,2
+pdb_00007yub,7YUB,R,N,549,Sphingosine-1-phosphate transporter SPNS2,True,OK,22.0,126.0,429.0,7YUB_R,1
+pdb_00008afe,8AFE,A,C,460,Crescentin,True,OK,7.0,112.0,96.0,8AFE_A,1
+pdb_00008aok,8AOK,A,B,117,Programmed cell death 1 ligand 1|DI(HYDROXYETHYL)ETHER|FORMIC ACID|TETRAETHYLENE GLYCOL,True,OK,19.0,127.0,116.0,8AOK_A,1
+pdb_00008aom,8AOM,A,V,222,Programmed cell death 1 ligand 1,True,OK,16.0,118.0,216.0,8AOM_A,1
+pdb_00008apy,8APY,A,C,212,"ER lumen protein-retaining receptor 2|(2R)-2,3-dihydroxypropyl (9Z)-octadec-9-enoate",True,OK,29.0,121.0,204.0,8APY_A,1
+pdb_00008av2,8AV2,A,C,198,Leptin receptor|SULFATE ION,True,OK,24.0,129.0,191.0,8AV2_A,1
+pdb_00008b01,8B01,A,C,170,"Putative TRAP-type C4-dicarboxylate transport system, small permease component|Putative TRAP-type C4-dicarboxylate transport system, large permease component",True,OK,10.0,104.0,153.0,8B01_A,1
+pdb_00008b1b,8B1B,A,B,489,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,True,OK,28.0,127.0,451.0,8B1B_A,14
+pdb_00008be5,8BE5,AAZA,C,507,Son of sevenless homolog 1|Isoform 2B of GTPase KRas,True,OK,19.0,81.0,445.0,8BE5_AAZA,1
+pdb_00008bf4,8BF4,C,A,523,Plexin-B1|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,26.0,107.0,483.0,8BF4_C,2
+pdb_00008bzy,8BZY,A,B,580,Solute carrier family 40 member 1,True,OK,29.0,120.0,429.0,8BZY_A,1
+pdb_00008c3l,8C3L,A,B,66,Phage repressor protein CI|IODIDE ION,True,OK,17.0,111.0,58.0,8C3L_A,2
+pdb_00008cau,8CAU,A,F,492,Neuronal acetylcholine receptor subunit alpha-7|Nanobody C4|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,9.0,121.0,206.0,8CAU_A,2
+pdb_00008cd0,8CD0,A,C,882,Bifunctional heparan sulfate N-deacetylase/N-sulfotransferase 1,True,OK,16.0,121.0,716.0,8CHS_A,2
+pdb_00008ci1,8CI1,A,F,388,Neuronal acetylcholine receptor subunit alpha-7|Nanobody E3|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,10.0,124.0,208.0,8CI1_A,4
+pdb_00008cni,8CNI,B,A,581,Solute carrier family 15 member 4,True,OK,12.0,124.0,494.0,8CNI_B,1
+pdb_00008dp0,8DP0,A,B,1102,"Phosphatidylinositol 4,5-bisphosphate 3-kinase catalytic subunit gamma isoform",True,OK,31.0,125.0,979.0,8DP0_A,1
+pdb_00008dqu,8DQU,C,A,113,Non-structural protein 9,True,OK,16.0,127.0,78.0,8DQU_C,1
+pdb_00008dyp,8DYP,A,B,332,Cystinosin,True,OK,9.0,104.0,326.0,8DYP_A,1
+pdb_00008e0e,8E0E,A,B,349,Voltage-dependent L-type calcium channel subunit beta-2,True,OK,29.0,121.0,322.0,8E0E_A,1
+pdb_00008e0g,8E0G,A,B,296,Mu-type opioid receptor,True,OK,31.0,118.0,294.0,8E0G_A,2
+pdb_00008en3,8EN3,A,C,308,Capsid protein VP1,True,OK,18.0,124.0,307.0,8EN3_A,10
+pdb_00008et0,8ET0,A,C,587,Prostaglandin G/H synthase 2,True,OK,29.0,116.0,552.0,8ET0_A,1
+pdb_00008ew6,8EW6,W,V,129,T-cell surface glycoprotein CD8 alpha chain,True,OK,16.0,123.0,107.0,8EW6_W,1
+pdb_00008f8x,8F8X,A,C,224,Uncharacterized protein DKFZp686C11235|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-3)-[2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,5.0,120.0,206.0,8F8X_A,2
+pdb_00008fxv,8FXV,A,B,393,Transforming growth factor beta-2 proprotein,True,OK,22.0,116.0,318.0,8FXV_A,2
+pdb_00008g2y,8G2Y,A,N,423,MiniG alpha s/q chimera|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,True,OK,15.0,117.0,194.0,8G2Y_A,1
+pdb_00008ghr,8GHR,A,C,1015,"Ectonucleotide pyrophosphatase/phosphodiesterase family member 1, secreted form, Immunoglobulin gamma-1 heavy chain fusion|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose",True,OK,22.0,123.0,735.0,8GHR_A,1
+pdb_00008gjr,8GJR,C,A,295,CFTR inhibitory factor,True,OK,27.0,117.0,293.0,8GJR_C,6
+pdb_00008gq5,8GQ5,A,a,724,NAD(+) hydrolase SARM1,True,OK,16.0,113.0,226.0,8GQ5_A,1
+pdb_00008gz3,8GZ3,H,N,215,7D5 Fab heavy chain|7D5 Fab light chain,True,OK,7.0,126.0,214.0,8GZ3_H,1
+pdb_00008h3y,8H3Y,B,D,397,Fragilysin,True,OK,14.0,121.0,353.0,8H3Y_B,2
+pdb_00008h64,8H64,A,B,462,Internalin A|CHLORIDE ION,True,OK,37.0,121.0,457.0,8H64_A,2
+pdb_00008hbi,8HBI,A,E,211,VP1 of capsid protein,True,OK,12.0,125.0,191.0,8HBI_A,1
+pdb_00008hbj,8HBJ,C,E,221,VP3 of capsid protein,True,OK,8.0,119.0,221.0,8HBJ_C,3
+pdb_00008hn1,8HN1,A,D,346,Alpha-1A adrenergic receptor,True,OK,15.0,111.0,280.0,8HN1_A,2
+pdb_00008hxr,8HXR,B,A,124,Nanobody2|Tumor necrosis factor receptor superfamily member 17,True,OK,19.0,120.0,120.0,8HXR_B,4
+pdb_00008ifn,8IFN,B,A,1347,Spike glycoprotein|alpha-D-mannopyranose-(1-3)-beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,21.0,128.0,1180.0,8IFN_B,1
+pdb_00008jis,8JIS,A,N,356,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,True,OK,16.0,126.0,238.0,8JIS_A,149
+pdb_00008jrv,8JRV,A,B,627,"Beta-arrestin 1 and single-chain fragment variable 30 (scFv30)|HA signal peptide,HPC4 purification tag,Glucagon receptor,C-terminal tail of Vasopressin V2 receptor",True,OK,14.0,113.0,355.0,8JRV_A,2
+pdb_00008jty,8JTY,A,B,566,Solute carrier family 22 member 1,True,OK,28.0,118.0,448.0,8JTY_A,3
+pdb_00008jva,8JVA,F,D,300,Spike protein S2'|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,16.0,120.0,243.0,8JVA_F,1
+pdb_00008jxs,8JXS,A,B,352,"D(1A) dopamine receptor|Maltose/maltodextrin-binding periplasmic protein,Immunoglobulin G-binding protein A,Immunoglobulin G-binding protein G",True,OK,22.0,124.0,270.0,8JXS_A,1
+pdb_00008k3l,8K3L,A,B,153,Superoxide dismutase [Cu-Zn],True,OK,21.0,122.0,153.0,8K3L_A,4
+pdb_00008k4q,8K4Q,A,B,214,Interleukin-4 receptor subunit alpha,True,OK,15.0,118.0,198.0,8K4Q_A,1
+pdb_00008oi2,8OI2,A,B,581,Albumin,True,OK,12.0,466.0,518.0,8OI2_A,7
+pdb_00008omu,8OMU,A,B,547,Solute carrier family 22 member 6,True,OK,13.0,115.0,497.0,8OMU_A,1
+pdb_00008omz,8OMZ,A,B,437,Uracil permease|nonyl beta-D-glucopyranoside|PENTAETHYLENE GLYCOL,True,OK,28.0,127.0,410.0,8OMZ_A,1
+pdb_00008opr,8OPR,A,B,665,S-layer protein EA1|SULFATE ION,True,OK,25.0,120.0,651.0,8OPR_A,1
+pdb_00008oq3,8OQ3,A,C,1641,Complement C3|nanobody hC3Nb1 with mutation,True,OK,16.0,123.0,1556.0,8OQ3_A,1
+pdb_00008oww,8OWW,A,B,202,"Spike protein S2'|1,2-ETHANEDIOL|GLYCEROL|NITRATE ION",True,OK,20.0,123.0,198.0,8OWW_A,29
+pdb_00008ozb,8OZB,F,A,76,Nucleoporin NUP35,True,OK,19.0,116.0,76.0,8OZB_F,1
+pdb_00008p8j,8P8J,A,Z,655,ATP-binding cassette sub-family G member 2,True,OK,26.0,122.0,573.0,8P8J_A,3
+pdb_00008pe2,8PE2,A,B,451,"1,3-beta-glucanosyltransferase|PHOSPHATE ION",True,OK,38.0,120.0,443.0,8PE2_A,2
+pdb_00008pih,8PIH,A,B,133,Phospholipase A2,True,OK,22.0,127.0,116.0,8PIH_A,1
+pdb_00008pjp,8PJP,A,C,161,"Pilin|(2~{R})-~{N}-[(2~{R},3~{S},4~{S},5~{R},6~{R})-5-acetamido-2-methyl-4,6-bis(oxidanyl)oxan-3-yl]-2,3-bis(oxidanyl)propanamide",True,OK,14.0,125.0,161.0,8PJP_A,3
+pdb_00008pnl,8PNL,A,B,543,Putative triacylglyceride transporter,True,OK,30.0,111.0,483.0,8PNL_A,1
+pdb_00008pnv,8PNV,A,D,183,Styrene oxide isomerase|Nanobody,True,OK,12.0,116.0,155.0,8PNV_A,2
+pdb_00008pyr,8PYR,A,D,346,"Cyclin-dependent kinase 7|1,2-ETHANEDIOL",True,OK,19.0,114.0,264.0,8PYR_A,1
+pdb_00008q6r,8Q6R,D,A,221,Properdin|beta-D-glucopyranose-(1-3)-alpha-L-fucopyranose,True,OK,12.0,119.0,211.0,8Q6R_D,1
+pdb_00008q7o,8Q7O,C,A,124,Frizzled-3|DIMETHYL SULFOXIDE|SULFATE ION,True,OK,14.0,120.0,122.0,8Q7O_C,1
+pdb_00008qf5,8QF5,B,A,75,Activity-regulated cytoskeleton-associated protein,True,OK,28.0,117.0,72.0,8QF5_B,3
+pdb_00008qgx,8QGX,A,B,218,Neutrophil elastase,True,OK,21.0,123.0,216.0,8QGX_A,1
+pdb_00008qj2,8QJ2,A,D,729,"Soluble cytochrome b562,Melanocortin receptor 4,Red fluorescent protein drFP583",True,OK,25.0,85.0,246.0,8QJ2_A,1
+pdb_00008qw4,8QW4,A,B,525,Frizzled-3,True,OK,19.0,114.0,320.0,8QW4_A,1
+pdb_00008qz3,8QZ3,A,C,274,Potassium channel subfamily K member 10,True,OK,6.0,127.0,260.0,8QZ3_A,3
+pdb_00008qz7,8QZ7,A,B,357,Isoform 2 of Ceramide synthase 6|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,19.0,124.0,333.0,8QZ7_A,3
+pdb_00008rla,8RLA,A,K,442,ATP-dependent DNA helicase Q5,True,OK,21.0,124.0,436.0,8RLA_A,1
+pdb_00008rmk,8RMK,A,L,331,Calcium homeostasis modulator protein 2,True,OK,6.0,125.0,286.0,8RMK_A,1
+pdb_00008rmm,8RMM,A,L,322,Calcium homeostasis modulator protein 4,True,OK,6.0,94.0,263.0,8RMM_A,1
+pdb_00008rtf,8RTF,A,G,514,Pyruvate kinase,True,OK,11.0,130.0,499.0,8RTF_A,2
+pdb_00008rwf,8RWF,B,C,177,S-layer protein sap,True,OK,28.0,118.0,168.0,8RWF_B,1
+pdb_00008s0l,8S0L,A,B,395,Transmembrane protease serine 2,True,OK,40.0,130.0,369.0,8S0L_A,2
+pdb_00008s79,8S79,B,C,288,Nod-factor receptor 5|ACETATE ION,True,OK,17.0,114.0,260.0,8S79_B,1
+pdb_00008sos,8SOS,A,D,347,Antigen-presenting glycoprotein CD1d,True,OK,17.0,127.0,271.0,8SOS_A,1
+pdb_00008t60,8T60,A,B,485,Melibiose permease,True,OK,9.0,122.0,417.0,8T60_A,1
+pdb_00008t9y,8T9Y,H,A,238,Fab heavy chain,True,OK,15.0,112.0,225.0,8T9Y_H,4
+pdb_00008tao,8TAO,B,C,881,Metabotropic glutamate receptor 5,True,OK,16.0,123.0,771.0,8TAO_B,3
+pdb_00008th4,8TH4,A,B,433,"Type-1 angiotensin II receptor Soluble cytochrome b562 complex|[2-butyl-5-chloranyl-3-[[4-[2-(2H-1,2,3,4-tetrazol-5-yl)phenyl]phenyl]methyl]imidazol-4-yl]methanol",True,OK,26.0,112.0,382.0,8TH4_A,1
+pdb_00008tnh,8TNH,A,H,481,HIV-1 BG505 DS-SOSIP gp120|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,3.0,125.0,453.0,8TNH_A,3
+pdb_00008tw3,8TW3,F,A,542,Fusion glycoprotein,True,OK,22.0,123.0,388.0,8TW3_F,1
+pdb_00008tzu,8TZU,B,C,275,Spike protein S1|GLYCEROL,True,OK,24.0,120.0,269.0,8TZU_B,1
+pdb_00008u3s,8U3S,A,B,207,Tudor-interacting repair regulator protein,True,OK,13.0,119.0,196.0,8U3S_A,1
+pdb_00008uhb,8UHB,A,N,524,"Soluble cytochrome b562,Beta-2 adrenergic receptor,Trace amine-associated receptor 1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short",True,OK,3.0,128.0,316.0,8UHB_A,5
+pdb_00008ukv,8UKV,A,C,357,Epidermal growth factor receptor,True,OK,21.0,119.0,321.0,8UKV_A,1
+pdb_00008uo9,8UO9,A,B,680,Synaptic vesicle glycoprotein 2A,True,OK,8.0,119.0,555.0,8UO9_A,2
+pdb_00008uw9,8UW9,A,B,438,RAC-alpha serine/threonine-protein kinase,True,OK,12.0,113.0,388.0,8UW9_A,4
+pdb_00008uy6,8UY6,A,B,258,Aquaporin Z,True,OK,16.0,122.0,244.0,8UY6_A,1
+pdb_00008v5a,8V5A,A,U,491,Fusion glycoprotein F0,True,OK,4.0,117.0,450.0,8V5A_A,3
+pdb_00008vyl,8VYL,A,E,142,Hemoglobin subunit alpha|Hemoglobin subunit beta,True,OK,4.0,127.0,137.0,8VYL_A,1
+pdb_00008w90,8W90,B,A,178,T-cell surface glycoprotein CD4,True,OK,19.0,121.0,178.0,8W90_B,1
+pdb_00008weo,8WEO,B,C,186,Fragilysin|ZINC ION,True,OK,25.0,126.0,186.0,8WEO_B,1
+pdb_00008wyj,8WYJ,A,D,1123,Spike glycoprotein,True,OK,20.0,123.0,1030.0,8WYJ_A,30
+pdb_00008xld,8XLD,A,B,217,Fluorescent protein,True,OK,24.0,119.0,213.0,8XLD_A,1
+pdb_00008xps,8XPS,A,B,602,Nipah virus Bangladesh string G protein,True,OK,25.0,119.0,427.0,8XPS_A,1
+pdb_00008xum,8XUM,A,C,951,Leucine-rich repeat-containing G-protein coupled receptor 4,True,OK,18.0,110.0,738.0,8XUM_A,8
+pdb_00008y4x,8Y4X,A,B,664,N-acetylneuraminate transporter small subunit,True,OK,20.0,120.0,612.0,8Y4X_A,2
+pdb_00008ya0,8YA0,A,C,765,Protein translocase subunit SecA|Green fluorescent protein,True,OK,8.0,113.0,765.0,8YA0_A,1
+pdb_00008yj8,8YJ8,B,D,280,Iron ABC transporter substrate-binding lipoprotein MtsA,True,OK,17.0,125.0,279.0,8YJ8_B,1
+pdb_00008yot,8YOT,B,A,476,LILRB3,True,OK,13.0,115.0,386.0,8YOT_B,1
+pdb_00008ysf,8YSF,B,C,212,Spike glycoprotein,True,OK,23.0,118.0,212.0,8YSF_B,9
+pdb_00008yvj,8YVJ,B,A,121,"Toxin A|1,2-ETHANEDIOL|PHOSPHATE ION",True,OK,16.0,129.0,118.0,8YVJ_B,1
+pdb_00008yvo,8YVO,C,A,69,"Toxin A|1,2-ETHANEDIOL",True,OK,14.0,127.0,69.0,8YVO_C,1
+pdb_00008z8m,8Z8M,A,B,157,Tumor necrosis factor,True,OK,14.0,117.0,143.0,8Z8M_A,3
+pdb_00008zpb,8ZPB,A,B,571,Sodium-dependent noradrenaline transporter,True,OK,26.0,116.0,551.0,8ZPB_A,4
+pdb_00009b71,9B71,A,G,365,Phospho-N-acetylmuramoyl-pentapeptide-transferase,True,OK,15.0,124.0,341.0,9B71_A,2
+pdb_00009ba0,9BA0,R,N,535,"Cannabinoid receptor 1,Glycogen synthase",True,OK,27.0,123.0,478.0,9BA0_R,3
+pdb_00009bi6,9BI6,A,N,229,miniGsq|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,True,OK,12.0,115.0,193.0,9BI6_A,90
+pdb_00009bia,9BIA,B,E,170,Ninjurin-1|Nb538,True,OK,13.0,118.0,110.0,9BIA_B,1
+pdb_00009biu,9BIU,A,B,738,Solute carrier family 15 member 2,True,OK,12.0,123.0,472.0,9BIU_A,4
+pdb_00009bsv,9BSV,A,D,706,Envelope glycoprotein|alpha-D-mannopyranose-(1-4)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]alpha-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,14.0,123.0,293.0,9BSV_A,2
+pdb_00009cy4,9CY4,A,B,717,Solute carrier organic anion transporter family member 1B1,True,OK,13.0,120.0,542.0,9CY4_A,3
+pdb_00009det,9DET,a,q,863,V-type proton ATPase 116 kDa subunit a 4,True,OK,20.0,125.0,759.0,9DET_a,1
+pdb_00009dvr,9DVR,A,G,747,"Antiplasmin-cleaving enzyme FAP, soluble form",True,OK,7.0,122.0,719.0,9DVR_A,2
+pdb_00009e76,9E76,E,Q,160,V-type proton ATPase subunit c,True,OK,3.0,125.0,160.0,9E76_E,2
+pdb_00009e7k,9E7K,A,C,328,Isoform 3 of Ubiquitin carboxyl-terminal hydrolase isozyme L5|Proteasomal ubiquitin receptor ADRM1,True,OK,24.0,112.0,278.0,9E7K_A,1
+pdb_00009e7p,9E7P,B,A,288,Gametocyte surface protein P230|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|CITRIC ACID,True,OK,14.0,125.0,279.0,9E7P_B,3
+pdb_00009ea9,9EA9,A,C,1296,Botulinum neurotoxin type A,True,OK,15.0,117.0,1276.0,9EA9_A,1
+pdb_00009eah,9EAH,A,B,580,"Nanobody AT209,Type-1 angiotensin II receptor,Soluble cytochrome b562|Olmesartan",True,OK,23.0,96.0,378.0,9EAH_A,4
+pdb_00009eba,9EBA,A,E,580,Mucolipin-1,True,OK,11.0,114.0,433.0,9EBA_A,2
+pdb_00009ee8,9EE8,B,E,345,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,True,OK,12.0,128.0,336.0,9EE8_B,11
+pdb_00009ei0,9EI0,A,E,856,"Potassium voltage-gated channel subfamily A member 3,Green fluorescent protein",True,OK,11.0,115.0,358.0,9EI0_A,3
+pdb_00009emy,9EMY,A,C,413,non-specific serine/threonine protein kinase|Nanobody 2G9,True,OK,21.0,125.0,370.0,9EMY_A,1
+pdb_00009en2,9EN2,A,B,302,Procollagen C-endopeptidase enhancer 1|GLYCEROL,True,OK,24.0,121.0,241.0,9EN2_A,1
+pdb_00009ena,9ENA,A,B,497,Glucosylceramidase|SULFATE ION,True,OK,25.0,130.0,497.0,9ENA_A,1
+pdb_00009etl,9ETL,B,C,220,"2',3'-cyclic-nucleotide 3'-phosphodiesterase",True,OK,26.0,122.0,206.0,9ETL_B,5
+pdb_00009ezi,9EZI,A,B,118,V-set and immunoglobulin domain-containing protein 4,True,OK,19.0,121.0,118.0,9EZI_A,5
+pdb_00009fax,9FAX,A,F,439,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,6.0,117.0,330.0,9FAX_A,15
+pdb_00009fg3,9FG3,A,F,411,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,True,OK,22.0,123.0,338.0,9FG3_A,17
+pdb_00009fm1,9FM1,A,D,601,Hemagglutinin,True,OK,14.0,124.0,387.0,9FM1_A,1
+pdb_00009fot,9FOT,A,B,521,Monocarboxylate transporter 8,True,OK,15.0,121.0,390.0,9FOT_A,3
+pdb_00009fvc,9FVC,B,C,299,Sialic acid-binding periplasmic protein SiaP,True,OK,17.0,127.0,299.0,9FVC_B,3
+pdb_00009fww,9FWW,A,B,112,Natural cytotoxicity triggering receptor 3,True,OK,20.0,123.0,112.0,9FWW_A,1
+pdb_00009fzc,9FZC,A,C,173,Outer membrane protein A,True,OK,15.0,117.0,172.0,9FZC_A,2
+pdb_00009fzq,9FZQ,A,B,310,Mitochondrial brown fat uncoupling protein 1,True,OK,14.0,124.0,289.0,9FZQ_A,4
+pdb_00009g3e,9G3E,A,C,426,Peptide antibiotic transporter SbmA,True,OK,11.0,114.0,393.0,9G3E_A,2
+pdb_00009g5k,9G5K,A,B,535,Thiamine transporter 2,True,OK,18.0,127.0,380.0,9G5K_A,6
+pdb_00009g7k,9G7K,A,C,133,Endoribonuclease MazF|SULFATE ION,True,OK,10.0,130.0,119.0,9G7K_A,8
+pdb_00009g9p,9G9P,A,B,425,Lipid III flippase|NB7 Nanobody,True,OK,21.0,128.0,409.0,9G9P_A,6
+pdb_00009gcn,9GCN,X,A,71,Alpha-cobratoxin,True,OK,14.0,122.0,66.0,9GCN_X,1
+pdb_00009glz,9GLZ,A,C,170,GTPase KRas,True,OK,17.0,116.0,160.0,9GLZ_A,3
+pdb_00009goe,9GOE,A,B,885,Phosphatidylglycerol lysyltransferase,True,OK,13.0,119.0,805.0,9GOE_A,1
+pdb_00009gv3,9GV3,A,E,387,Fructose-bisphosphate aldolase,True,OK,17.0,137.0,363.0,9GV3_A,1
+pdb_00009h1f,9H1F,A,B,173,Cofilin-1,True,OK,15.0,114.0,157.0,9H1F_A,1
+pdb_00009h39,9H39,A,C,227,LysM type receptor kinase|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,19.0,122.0,215.0,9H39_A,1
+pdb_00009h6v,9H6V,A,C,204,"LysM type receptor kinase|Nb-aCERK6-2|2-acetamido-2-deoxy-beta-D-glucopyranose|1,2-ETHANEDIOL",True,OK,18.0,121.0,195.0,9H6V_A,1
+pdb_00009h76,9H76,A,B,435,Putative amino acid/polyamine transport protein,True,OK,13.0,116.0,430.0,9H76_A,1
+pdb_00009h77,9H77,C,A,68,M-phase phosphoprotein 8,True,OK,15.0,118.0,59.0,9H77_C,1
+pdb_00009hjk,9HJK,A,B,562,"Cationic amino acid transporter 4, vacuolar|CHOLESTEROL|Lauryl Maltose Neopentyl Glycol",True,OK,20.0,114.0,517.0,9HJK_A,1
+pdb_00009hll,9HLL,A,B,198,Integrin alpha-M|aCR3 nanobody|SULFATE ION,True,OK,8.0,122.0,181.0,9HLL_A,1
+pdb_00009hml,9HML,B,C,204,KIR2DL protein,True,OK,24.0,119.0,181.0,9HML_B,1
+pdb_00009hnt,9HNT,B,P,623,"Gamma-aminobutyric acid receptor subunit beta-3,Gamma-aminobutyric acid receptor subunit beta-3,Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",True,OK,6.0,120.0,340.0,9HNT_B,6
+pdb_00009ho4,9HO4,A,C,114,Frataxin mature form,True,OK,17.0,128.0,114.0,9HO4_A,3
+pdb_00009hpa,9HPA,B,C,334,Entry-fusion complex protein OPG094|VHH E12,True,OK,18.0,118.0,265.0,9HPA_B,6
+pdb_00009hur,9HUR,A,B,108,CD63 antigen|SODIUM ION,True,OK,22.0,127.0,102.0,9HUR_A,2
+pdb_00009hvi,9HVI,A,H,695,Glutamate carboxypeptidase 2|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,19.0,123.0,695.0,9HVI_A,4
+pdb_00009hzk,9HZK,B,A,91,Circumsporozoite protein|GLYCEROL|DI(HYDROXYETHYL)ETHER,True,OK,16.0,125.0,67.0,9HZK_B,2
+pdb_00009i3p,9I3P,B,C,563,Protein THEMIS,True,OK,15.0,452.0,528.0,9I3P_B,2
+pdb_00009ias,9IAS,B,C,583,"Sodium-independent sulfate anion transporter|1,2-dioleoyl-sn-glycero-3-phosphoethanolamine",True,OK,12.0,124.0,534.0,9IAS_B,2
+pdb_00009imx,9IMX,A,C,150,Secreted protein ORF2,True,OK,8.0,96.0,146.0,9IMX_A,1
+pdb_00009ish,9ISH,A,B,275,Glycoprotein D|2-acetamido-2-deoxy-beta-D-glucopyranose,True,OK,14.0,131.0,178.0,9ISH_A,2
+pdb_00009j3o,9J3O,A,B,586,"ADP,ATP carrier protein 1",True,OK,9.0,121.0,496.0,9J3O_A,5
+pdb_00009j7y,9J7Y,G,H,191,Entry-fusion complex associated protein OPG095,True,OK,29.0,123.0,172.0,9J7Y_G,1
+pdb_00009j9z,9J9Z,L,K,212,anti-BRIL Fab Light chain,True,OK,15.0,120.0,212.0,9J9Z_L,59
+pdb_00009jd0,9JD0,C,E,249,Transmembrane protease serine 2 catalytic chain|MALONATE ION,True,OK,31.0,122.0,238.0,9JD0_C,2
+pdb_00009kdc,9KDC,C,E,921,Short transient receptor potential channel 3,True,OK,25.0,122.0,723.0,9KDC_C,3
+pdb_00009kny,9KNY,B,C,151,Mitochondrial pyruvate carrier 2,True,OK,15.0,114.0,126.0,9KNY_B,4
+pdb_00009lad,9LAD,C,B,219,Neuronal pentraxin-2|GLYCEROL,True,OK,15.0,121.0,205.0,9LAD_C,1
+pdb_00009lfa,9LFA,A,C,340,"B1 bradykinin receptor,Kappa-type opioid receptor",True,OK,14.0,91.0,299.0,9LFA_A,1
+pdb_00009ljj,9LJJ,A,M,256,Heliorhodopsin|nanobody B4,True,OK,7.0,111.0,253.0,9LJJ_A,1
+pdb_00009lm6,9LM6,A,D,569,Fusion glycoprotein F0,True,OK,16.0,124.0,453.0,9LM6_A,2
+pdb_00009lme,9LME,B,C,225,"CD276 antigen|1,2-ETHANEDIOL|DI(HYDROXYETHYL)ETHER|MAGNESIUM ION",True,OK,17.0,117.0,219.0,9LME_B,1
+pdb_00009lr2,9LR2,R,C,380,Apelin receptor,True,OK,39.0,129.0,293.0,9LR2_R,5
+pdb_00009m6o,9M6O,A,B,61,Immunoglobulin G-binding protein A,True,OK,14.0,127.0,53.0,9M6O_A,2
+pdb_00009mfg,9MFG,D,E,304,Interleukin-23 receptor,True,OK,23.0,120.0,291.0,9MFG_D,1
+pdb_00009mo0,9MO0,A,C,115,Mitochondrial pyruvate carrier 1|MBP-PrA/G,True,OK,11.0,123.0,104.0,9MO0_A,6
+pdb_00009mqk,9MQK,A,E,388,Kappa-Opioid Receptor,True,OK,16.0,117.0,285.0,9MQK_A,5
+pdb_00009mtx,9MTX,B,A,630,receptor protein-tyrosine kinase,True,OK,19.0,110.0,400.0,9MTX_B,2
+pdb_00009mw5,9MW5,A,D,727,Envelope glycoprotein B,True,OK,24.0,125.0,585.0,9MW5_A,2
+pdb_00009vh4,9VH4,A,C,322,Hemagglutinin HA1 chain|Hemagglutinin,True,OK,10.0,119.0,322.0,9NH7_B,2
+pdb_00009nn9,9NN9,A,B,165,Ubiquitin-like protein ISG15,True,OK,20.0,120.0,153.0,9NN9_A,1
+pdb_00009nox,9NOX,B,E,1128,miniGs/gust25|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,True,OK,15.0,128.0,238.0,9NOX_B,2
+pdb_00009npt,9NPT,A,G,258,Envelope glycoprotein GP1,True,OK,21.0,136.0,142.0,9NPT_A,1
+pdb_00009nrj,9NRJ,A,C,199,M1-specific T cell receptor alpha chain|M1-specific T cell receptor beta chain,True,OK,16.0,114.0,199.0,9NRJ_A,1
+pdb_00009nsd,9NSD,B,C,276,"Cysteine-rich small secreted protein CSS, putative",True,OK,25.0,122.0,264.0,9NSD_B,1
+pdb_00009o5s,9O5S,D,F,99,Beta-2-microglobulin,True,OK,20.0,117.0,99.0,9O5S_D,4
+pdb_00009obn,9OBN,B,E,150,Gametocyte surface protein P45/48|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID,True,OK,16.0,131.0,137.0,9OBN_B,1
+pdb_00009p6x,9P6X,B,D,509,Envelope glycoprotein,True,OK,16.0,122.0,351.0,9P6X_B,1
+pdb_00009pi8,9PI8,A,E,309,viral protein 1|viral protein 2|viral protein 3,True,OK,13.0,115.0,296.0,9PI8_A,2
+pdb_00009pup,9PUP,A,H,502,Hemagglutinin-neuraminidase,True,OK,26.0,118.0,427.0,9PUP_A,3
+pdb_00009pym,9PYM,A,B,635,Isethionate TRAP transporter permease protein DctMQ,True,OK,31.0,125.0,592.0,9PYM_A,1
+pdb_00009q9s,9Q9S,A,d,948,Envelope glycoprotein B,True,OK,10.0,115.0,530.0,9Q9S_A,2
+pdb_00009qbj,9QBJ,I,C,543,"Maltose/maltodextrin-binding periplasmic protein,Immunoglobulin G-binding protein A,Immunoglobulin G-binding protein G",True,OK,12.0,131.0,484.0,9QBJ_I,1
+pdb_00009qsh,9QSH,B,C,477,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,True,OK,10.0,112.0,288.0,9QSH_B,4
+pdb_00009qty,9QTY,B,C,344,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,True,OK,18.0,119.0,204.0,9QTY_B,1
+pdb_00009qzq,9QZQ,A,N,349,Sodium/bile acid cotransporter,True,OK,22.0,127.0,286.0,9QZQ_A,1
+pdb_00009r19,9R19,A,D,604,Processed angiotensin-converting enzyme 2,True,OK,15.0,126.0,597.0,9R19_A,1
+pdb_00009rit,9RIT,C,A,60,Cytotoxin 1|ACETATE ION,True,OK,12.0,118.0,60.0,9RIT_C,1
+pdb_00009riu,9RIU,B,A,61,Short neurotoxin 1|NICKEL (II) ION,True,OK,15.0,127.0,61.0,9RIU_B,1
+pdb_00009rmk,9RMK,A,F,610,Oligosaccharyltransferase,True,OK,23.0,127.0,591.0,9RMK_A,1
+pdb_00009rn6,9RN6,A,B,241,"Spike protein S2',Chimeric protein mimic of SARS-CoV-2 Spike HR1",True,OK,21.0,121.0,210.0,9RN6_A,1
+pdb_00009rxi,9RXI,B,H,381,Cathepsin D (A01 family),True,OK,20.0,130.0,373.0,9RXI_B,1
+pdb_00009ryf,9RYF,B,C,578,Multidrug resistance ABC transporter ATP-binding and permease protein,True,OK,20.0,121.0,571.0,9RYF_B,2
+pdb_00009s36,9S36,A,B,338,GDP-mannose transporter,True,OK,26.0,126.0,315.0,9S36_A,2
+pdb_00009slq,9SLQ,A,E,444,phosphopyruvate hydratase,True,OK,25.0,118.0,429.0,9SLQ_A,1
+pdb_00009t5v,9T5V,A,C,763,Isoform 2 of Integrin alpha-M,True,OK,23.0,422.0,751.0,9T5V_A,2
+pdb_00009th6,9TH6,A,B,547,Guanine-N7 methyltransferase nsp14,True,OK,17.0,125.0,448.0,9TH6_A,1
+pdb_00009ty2,9TY2,A,B,387,Maltose/maltodextrin-binding periplasmic protein,True,OK,17.0,116.0,371.0,9TY2_A,1
+pdb_00009uaq,9UAQ,A,D,320,"H3-PrAC-5350A,2-dehydro-3-deoxyphosphogluconate aldolase/4-hydroxy-2-oxoglutarate aldolase|Green fluorescent protein",True,OK,33.0,232.0,319.0,9UAQ_A,4
+pdb_00009ub6,9UB6,A,B,318,Glycoprotein N,True,OK,15.0,115.0,310.0,9UB6_A,4
+pdb_00009ucp,9UCP,A,C,435,"M1 muscarinic acetylcholine receptor, de novo design protein",True,OK,29.0,111.0,373.0,9UCP_A,1
+pdb_00009ulp,9ULP,A,C,283,Iron-hydroxamate ABC transporter substrate-binding protein,True,OK,22.0,119.0,275.0,9ULP_A,1
+pdb_00009uym,9UYM,A,B,369,"Beta-arrestin-2,Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",True,OK,16.0,98.0,315.0,9UYM_A,8
+pdb_00009vor,9VOR,A,C,781,Metabotropic glycine receptor,True,OK,6.0,121.0,541.0,9VOR_A,1
+pdb_00009vt4,9VT4,B,G,156,"Envelope glycoprotein|Envelope glycoprotein,GP1",True,OK,16.0,98.0,95.0,9VT4_B,1
+pdb_00009vts,9VTS,A,G,315,"Envelope glycoprotein,GP1|Envelope glycoprotein",True,OK,13.0,119.0,153.0,9VTS_A,1
+pdb_00009vwo,9VWO,A,B,187,Oncostatin-M,True,OK,19.0,117.0,159.0,9VWO_A,1
+pdb_00009w3f,9W3F,A,B,517,"Beta-2 adrenergic receptor,Endolysin",True,OK,26.0,118.0,275.0,9W3F_A,3
+pdb_00009w3l,9W3L,A,B,419,G-protein coupled receptor 151,True,OK,11.0,126.0,275.0,9W3L_A,2
+pdb_00009wpi,9WPI,A,B,232,TGP,True,OK,14.0,116.0,217.0,9WPI_A,4
+pdb_00009xzx,9XZX,A,C,236,Enterotoxin type C-2,True,OK,17.0,115.0,236.0,9XZX_A,6
+pdb_00009yc3,9YC3,B,A,141,Male gamete fusion factor HAP2,True,OK,16.0,130.0,115.0,9YC3_B,1
+pdb_00009yp2,9YP2,A,C,339,Capsid protein,True,OK,19.0,109.0,328.0,9YP2_A,1
+pdb_00009yq5,9YQ5,A,B,574,Hyaluronan synthase,True,OK,14.0,124.0,497.0,9YQ5_A,6
+pdb_00009z5q,9Z5Q,B,A,446,E3 ubiquitin-protein ligase NEDD4-like,True,OK,19.0,122.0,417.0,9Z5Q_B,1
+pdb_00009zeo,9ZEO,G,K,111,Histone H2A type 1-B/E|Histone H2B type 1-K,True,OK,10.0,124.0,108.0,9ZEO_G,2
+pdb_00009zg5,9ZG5,A,C,239,Green fluorescent protein,True,OK,18.0,130.0,231.0,9ZG5_A,4
