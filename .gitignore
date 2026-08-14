@@ -6,6 +6,9 @@ __pycache__/
 data/raw/
 data/interim/
 data/processed/
+data/external/*.csv
+data/external/*.tsv
+data/external/*.html
 models/checkpoints/
 *.pt
 *.pth
