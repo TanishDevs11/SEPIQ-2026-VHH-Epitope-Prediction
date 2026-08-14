@@ -1,0 +1,4 @@
+identity_threshold,n_clusters_total,n_chaperone_fiducial_clusters,n_target_relevant_clusters
+0.5,249,16,233
+0.4,244,13,231
+0.3,232,13,219

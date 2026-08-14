@@ -9,6 +9,7 @@ data/processed/
 data/external/*.csv
 data/external/*.tsv
 data/external/*.html
+data/external/*.fasta
 models/checkpoints/
 *.pt
 *.pth

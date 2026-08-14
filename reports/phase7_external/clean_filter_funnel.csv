@@ -1,0 +1,5 @@
+filter_step,n_chain_instances,n_distinct_pdb
+all SD-H (nanobody) instances,4508,2391
+protein co-complex instances,3926,2112
++ post-2022-06-30,1992,1083
++ resolution<=3.5A (CLEAN raw),1648,925
