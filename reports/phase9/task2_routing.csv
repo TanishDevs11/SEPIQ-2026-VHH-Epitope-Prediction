@@ -1,0 +1,9 @@
+target_id,top19_overlap_bin_to_footprint_vs_docking_A8_unrestrained,top19_overlap_composite_prior_vs_docking_A8_unrestrained,out_of_coverage_flag,routing_decision
+ONU24,0.1052631578947368,0.1052631578947368,False,TRUST
+ONU11,0.1052631578947368,0.0,False,TRUST
+27A05,0.0,0.0,True,HEDGE
+29E09,0.0,0.0,True,HEDGE
+ONU13,0.0,0.0,True,HEDGE
+ONU429,0.0,0.0,True,HEDGE
+ONU23,0.1052631578947368,0.1052631578947368,False,TRUST
+47D05,0.1052631578947368,0.1052631578947368,False,TRUST
