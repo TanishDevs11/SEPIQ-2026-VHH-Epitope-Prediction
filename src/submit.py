@@ -4,12 +4,16 @@ Builds and validates SEPIQ 2026 submission CSVs.
 The CSV schema below is PROVISIONAL. As of 2026-07-25 (see docs/gates.md):
 G5 is resolved (Track A metric is PR AUC, i.e. rank-based scoring of
 per-residue probabilities, which is consistent with the epitope_prob column
-below), but G2/G2b (residue numbering) and the submission file format itself
-are still BLOCKED - no submission template or example has been published by
-the challenge organizers yet ("submission templates: to be added"). Do not
-treat this schema as final; it exists so the rest of the pipeline has
-something concrete to target and validate against. Swap it in one place
-once a real spec exists.
+below). G2b (residue numbering) is now RESOLVED as of 2026-08-16 - the
+organizers emailed the exact HER2 antigen construct (P04626 full-length
+numbering, signal peptide included); see src/her2_numbering.py and
+reports/g2b_closure.md. The submission file FORMAT/schema itself (columns,
+delimiter, file naming) remains unpublished separately from numbering - no
+submission template or example has been published by the challenge
+organizers yet ("submission templates: to be added"). Do not treat this
+schema as final; it exists so the rest of the pipeline has something
+concrete to target and validate against. Swap it in one place once a real
+spec exists.
 
 Target IDs in configs/targets.yaml are now the real, publicly listed
 challenge clone IDs (ONU11/13/23/24/429) rather than placeholders, but see
@@ -57,7 +61,8 @@ FOOTPRINT_WEIGHT_BACKGROUND = 0.2
 EXPOSED_PROB_FLOOR = 0.01
 EXPOSED_PROB_CEILING = 0.95
 
-# BLOCKED(G2/G2b): PROVISIONAL submission schema. Replace once a real
+# PROVISIONAL submission schema (columns/format only - residue numbering
+# itself is resolved, see src/her2_numbering.py). Replace once a real
 # submission template or example file is published (none exists yet).
 SUBMISSION_COLUMNS = ["vhh_id", "residue_index", "epitope_prob"]
 
