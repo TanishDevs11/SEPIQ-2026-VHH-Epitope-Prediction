@@ -1,10 +1,27 @@
 """Phase 7 Task 0: composite HER2 residue prior from real co-crystal contacts.
 
 Builds ``data/reference/her2_residue_prior.parquet``, one row per HER2
-residue in the CURRENT (still-BLOCKED-per-G2b, see `src/her2_numbering.py`)
-provisional numbering scheme. Every residue index in this module comes from
-`her2_numbering.get_residue_ids()` - nothing is hardcoded - so the day G2b
-resolves, swapping that one function is the only change needed here.
+residue in the RESOLVED (G2b, 2026-08-16, see `src/her2_numbering.py`)
+P04626 full-length numbering scheme. Every residue index in this module
+comes from `her2_numbering.get_residue_ids()` - nothing is hardcoded.
+
+**G2b offset audit (2026-08-16), the catastrophe check.** 1N8Z and 1S78
+both number their HER2 chains in MATURE numbering (signal peptide removed),
+NOT the official full-length P04626 numbering the challenge actually uses.
+Verified directly, not assumed: every heavy-atom-resolved residue in 1N8Z
+chain C (581 residues), 1S78 chain A (555) and 1S78 chain B (568) matches
+P04626[mature_id + 21] (0-indexed) with ZERO mismatches across all 1704
+checked positions - a clean, uniform +22 offset (`PDB_AUTHOR_TO_P04626_OFFSET`
+below). Independently cross-validated by
+`src/external_validation/her2_alignment.py`, which found the same +22 for
+9MTE by real sequence alignment. Before this fix, `build_footprint()`
+returned dicts/sets keyed by raw PDB author numbers and this module used
+them AS the scored residue index - i.e. every footprint, contact, and SASA
+value silently sat 22 residues away from where it should be relative to the
+real P04626 full-length submission numbering. `build_footprint()` now
+remaps every key by the offset before returning. See `reports/g2b_closure.md`
+for the full before/after footprint audit (domain placement, dropped
+out-of-construct residues).
 
 Scope, deliberately narrower than the full Phase 3 plan in README.md S4
 (this is the roadmap's Phase 7 Task 0 instruction, not a re-run of Phase 3):
@@ -82,6 +99,47 @@ TIEN_2013_THEORETICAL_MAX_ASA: Dict[str, float] = {
 }
 
 BURIED_RELATIVE_SASA_THRESHOLD = 0.20  # standard 20% rASA buried convention
+
+# 1N8Z's and 1S78's HER2 chains use MATURE (signal-peptide-removed) author
+# numbering. The challenge's real numbering (src/her2_numbering.py,
+# NUMBERING_SCHEME = "P04626_full_length") includes the 22-residue signal
+# peptide. Verified this session (module docstring above): P04626_full_length
+# = pdb_author_numbering + 22, zero mismatches over 1704 checked residues
+# across all three HER2 chains (1N8Z:C, 1S78:A, 1S78:B).
+PDB_AUTHOR_TO_P04626_OFFSET = 22
+
+
+def _remap_to_full_length(mapping: Dict[int, float], scored_ids: set[int]) -> Tuple[Dict[int, float], List[int]]:
+    """Shift PDB-author-numbered keys to P04626 full-length numbering.
+
+    Residues that land outside the scored construct range after shifting
+    (the real HER2 construct is truncated at full-length residue 624, see
+    `her2_numbering.CONSTRUCT_HER2_RESIDUE_RANGE`) are dropped, not wrapped
+    or clamped - there is no valid scored index for them. Returns the
+    remapped dict and the sorted list of full-length IDs that were dropped.
+    """
+    remapped: Dict[int, float] = {}
+    dropped: List[int] = []
+    for mature_id, value in mapping.items():
+        full_length_id = mature_id + PDB_AUTHOR_TO_P04626_OFFSET
+        if full_length_id in scored_ids:
+            remapped[full_length_id] = value
+        else:
+            dropped.append(full_length_id)
+    return remapped, sorted(dropped)
+
+
+def _remap_set_to_full_length(ids: Iterable[int], scored_ids: set[int]) -> Tuple[set[int], List[int]]:
+    """Set-valued counterpart of `_remap_to_full_length` (for raw contact sets)."""
+    remapped: set[int] = set()
+    dropped: List[int] = []
+    for mature_id in ids:
+        full_length_id = mature_id + PDB_AUTHOR_TO_P04626_OFFSET
+        if full_length_id in scored_ids:
+            remapped.add(full_length_id)
+        else:
+            dropped.append(full_length_id)
+    return remapped, sorted(dropped)
 
 # (pdb_id, her2_chain, antibody_chains) - antibody_chains is a tuple of
 # tuples so 1S78's two asymmetric-unit copies can be unioned (see docstring).
@@ -248,11 +306,21 @@ def dilate_footprint(
     return weights
 
 
-def build_footprint(competitor: str) -> Tuple[Dict[int, float], set[int], Dict[int, Tuple[float, float]]]:
+def build_footprint(
+    competitor: str,
+) -> Tuple[Dict[int, float], set[int], Dict[int, Tuple[float, float]], List[int]]:
     """Build one competitor's dilated footprint, raw contact set, and SASA.
 
+    All three are computed in the PDB's native MATURE author numbering (the
+    real 3-D coordinates don't care about numbering conventions), then
+    remapped to P04626 full-length numbering (the offset audit, see module
+    docstring) before being returned - callers must not do this themselves.
+
     Returns:
-        (dilated_weights, raw_contact_residue_ids, relative_sasa_by_resid)
+        (dilated_weights, raw_contact_residue_ids, relative_sasa_by_resid,
+         dropped_footprint_full_length_ids) - the last is the sorted list of
+         full-length residue IDs from the dilated footprint that fell
+         outside the scored construct range (1-624) and were dropped.
     """
     spec = PDB_SPECS[competitor]
     structure = load_structure(spec["pdb_id"])
@@ -270,15 +338,21 @@ def build_footprint(competitor: str) -> Tuple[Dict[int, float], set[int], Dict[i
 
     sasa = compute_relative_sasa(her2_chain)
     weights = dilate_footprint(her2_chain, contacts)
-    return weights, contacts, sasa
+
+    scored_ids = set(get_residue_ids())
+    weights_fl, dropped_footprint = _remap_to_full_length(weights, scored_ids)
+    contacts_fl, _dropped_contacts = _remap_set_to_full_length(contacts, scored_ids)
+    sasa_fl, _dropped_sasa = _remap_to_full_length(sasa, scored_ids)  # type: ignore[arg-type]
+
+    return weights_fl, contacts_fl, sasa_fl, dropped_footprint
 
 
 def build_prior_table() -> pd.DataFrame:
     """Assemble the full per-residue composite prior table."""
     residue_ids = get_residue_ids()
 
-    tras_weights, tras_contacts, tras_sasa = build_footprint("Trastuzumab")
-    pert_weights, pert_contacts, pert_sasa = build_footprint("Pertuzumab")
+    tras_weights, tras_contacts, tras_sasa, tras_dropped = build_footprint("Trastuzumab")
+    pert_weights, pert_contacts, pert_sasa, pert_dropped = build_footprint("Pertuzumab")
 
     # Prefer 1N8Z's SASA where both structures resolved a residue (arbitrary
     # but consistent tie-break; the two independent HER2 co-structures agree
@@ -337,10 +411,14 @@ def build_prior_table() -> pd.DataFrame:
     ) / 3.0
     df["composite_prior_static"] = composite_static * df["exposure_mask"]
 
+    df.attrs["tras_dropped_full_length_ids"] = tras_dropped
+    df.attrs["pert_dropped_full_length_ids"] = pert_dropped
     return df
 
 
 def print_build_report(df: pd.DataFrame) -> None:
+    tras_dropped = df.attrs.get("tras_dropped_full_length_ids", [])
+    pert_dropped = df.attrs.get("pert_dropped_full_length_ids", [])
     n_total = len(df)
     n_covered = int(df["has_structure_coverage"].sum())
     n_buried = int(df["is_buried"].sum())
@@ -351,7 +429,7 @@ def print_build_report(df: pd.DataFrame) -> None:
 
     print("HER2 composite residue prior — build report")
     print("-" * 60)
-    print(f"Residues (provisional numbering, her2_numbering.get_residue_ids()): {n_total}")
+    print(f"Residues (P04626 full-length numbering, her2_numbering.get_residue_ids()): {n_total}")
     print(f"Residues with PDB structure coverage (1N8Z or 1S78): {n_covered}")
     print(f"Buried residues (relative SASA < {BURIED_RELATIVE_SASA_THRESHOLD}): {n_buried}")
     print(f"Trastuzumab (1N8Z) direct heavy-atom contacts (<= {CONTACT_CUTOFF_ANGSTROM} A): {n_tras_contact}")
@@ -361,8 +439,16 @@ def print_build_report(df: pd.DataFrame) -> None:
     print("RabMAb: no footprint (no co-structure, see module docstring) — rabmab_footprint is NaN throughout")
     overlap = int(((df["trastuzumab_footprint"] > 0) & (df["pertuzumab_footprint"] > 0)).sum())
     print(f"Trastuzumab/Pertuzumab dilated-footprint overlap: {overlap} residues")
-    print(f"\nDirect trastuzumab contact residue IDs: {sorted(df.loc[df['trastuzumab_contact'], 'residue_id'].tolist())}")
-    print(f"\nDirect pertuzumab contact residue IDs: {sorted(df.loc[df['pertuzumab_contact'], 'residue_id'].tolist())}")
+    print(f"\nDirect trastuzumab contact residue IDs (P04626 full-length): {sorted(df.loc[df['trastuzumab_contact'], 'residue_id'].tolist())}")
+    print(f"\nDirect pertuzumab contact residue IDs (P04626 full-length): {sorted(df.loc[df['pertuzumab_contact'], 'residue_id'].tolist())}")
+    print(
+        f"\nG2b offset audit: {len(tras_dropped)} trastuzumab dilated-footprint residues "
+        f"dropped as outside the scored construct (full-length {tras_dropped})"
+    )
+    print(
+        f"G2b offset audit: {len(pert_dropped)} pertuzumab dilated-footprint residues "
+        f"dropped as outside the scored construct (full-length {pert_dropped})"
+    )
 
 
 def main() -> int:
