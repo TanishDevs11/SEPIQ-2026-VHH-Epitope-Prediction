@@ -7,7 +7,9 @@ Space (`sepiq-2026/SEPIQ-2026-Challenge`, `app.py` as of the same date). See
 `docs/data_inventory.md` for the underlying column-level evidence and
 `docs/g3_verdict.md` for the G3 headline count. **G4 updated 2026-07-26**
 (Phase 0D: assay decoding, sign convention, redundancy analysis) — see
-`docs/assay_dictionary.md` and `docs/supervision_strategy.md`.
+`docs/assay_dictionary.md` and `docs/supervision_strategy.md`. **G2b
+CLOSED 2026-08-16** (organizer email: official HER2 construct and
+numbering) — see `reports/g2b_closure.md`.
 
 The challenge platform itself states repeatedly that submission formats,
 rules, and timeline are still being finalized ("Platform status: The SEPIQ
@@ -39,33 +41,45 @@ evaluation Cryo-EM structures are confirmed private/held-out, as expected.
 
 ## G2b — Submission spec / example file, and its numbering convention
 
-**BLOCKED.** No submission format, template, or example file exists yet.
-The Space states verbatim: *"Exact submission formats, file templates, and
-platform-specific instructions are still being finalized"* (Tracks tab) and
-*"Submission templates: Templates for final prediction submission — To be
-added"* (Data tab), and the FAQ: *"Are submissions open? Not yet."*
+**CLOSED 2026-08-16.** The organizers emailed the exact HER2 antigen
+construct used for the challenge: full-length UniProt P04626 numbering
+(signal peptide INCLUDED), the ECD plus a C-terminal 6xHis purification
+tag. The same email moved the submission deadline out 1-2 months.
 
-This is the single most consequential open item in the whole gate list,
-because G2 is flagged by the roadmap itself as the highest-probability
-catastrophic bug. **I did not fabricate a numbering convention or an offset
-to close this gate** — doing so risks locking in a wrong convention that
-"scores like noise and looks like a modelling failure," which is exactly
-the failure mode G2 exists to prevent.
+**Answer:** the scored residue set is P04626 full-length residues 1-624
+(624 residues; the His tag is excluded — it is a purification handle, not
+HER2 sequence, and replaces rather than extends the native chain, so there
+is no non-arbitrary P04626 index for it). `src/her2_numbering.py`:
+`NUMBERING_SCHEME = "P04626_full_length"`, `get_residue_ids() ==
+range(1, 625)`.
 
-**What IS known:** HER2 UniProt accession P04626 (unchanged from the
-existing stub). The dataset's antigen reagent (used to coat panning beads)
-has no stated vendor, construct, or domain boundary in the README — so even
-the *biological* construct question (full ECD vs. domain fragment) is
-unresolved, separate from the *submission numbering* question.
+**The offset audit (the catastrophic-bug check this gate exists to
+prevent).** 1N8Z and 1S78 — the two co-crystal structures the composite
+HER2 prior is built from — both use MATURE (signal-peptide-removed) author
+numbering, a verified uniform **+22 offset** from P04626 full-length (zero
+mismatches across 1704 checked residue identities against a live UniProt
+fetch; independently cross-validated by the pre-existing
+`her2_alignment.py` finding of the same +22 for the external structure
+9MTE). Before this closure, `src/priors.py` used those PDB author numbers
+directly as the scored index — a silent -22 identity shift on every
+structural artifact this project had built. Recomputed footprints land
+correctly in Domain IV (trastuzumab, full-length 579-624) and
+predominantly Domain II (pertuzumab, full-length 150-337), as required.
 
-**Mitigation:** `src/her2_numbering.py` keeps `NUMBERING_SCHEME =
-"PROVISIONAL"` and the placeholder residue range, but the module now
-documents precisely why (this finding) instead of a generic TODO, so a
-future session can tell at a glance whether it's "not yet investigated" or
-"investigated, still blocked." Re-check the Space's Data/Tracks tabs (and
-any announcement channel) before writing modelling code that depends on
-residue indices, per the roadmap's own rule ("no modelling code until G2,
-G3, G5 are answered").
+Full evidence trail, before/after footprint tables, the downstream
+ripple through the docking/uncertainty/fusion pipeline, and a
+re-verification that no Phase 7/8B/9 ground-truth conclusion changed
+(one exception found and reported: a non-deployed Phase 8B routing
+research finding softened from 3/3 to 2/3 correct, driven by rerunning
+the stochastic docking sampler, not by the numbering fix — the actually
+*deployed* routing rule is unaffected): **`reports/g2b_closure.md`**.
+
+**What this closes:** both the "is a numbering convention published" and
+the "what does it mean, exactly" halves of G2/G2b. The submission file
+*format* itself (columns, delimiter, file naming beyond `residue_index`)
+remains separately unpublished — see the note in `src/submit.py`'s module
+docstring — but that is no longer the catastrophic-risk item; the residue
+identity question is resolved.
 
 ---
 
@@ -301,7 +315,7 @@ assumption explicitly in `reports/` rather than treating it as confirmed.
 | Gate | Status | One-line answer |
 |---|---|---|
 | G1 | CLOSED | Not provided; use public PDB structures as planned, Cryo-EM ground truth is hidden |
-| G2 / G2b | **BLOCKED** | No submission spec/example exists yet; numbering kept provisional, not fabricated |
+| G2 / G2b | **CLOSED** (2026-08-16) | Organizer email: P04626 full-length numbering (signal peptide included), residues 1-624, His tag excluded; offset audit confirmed footprints land in the right domains — see `reports/g2b_closure.md` |
 | G3 | CLOSED | 3,746 / 7,316 labeled binders (51.2%) usable → PROCEED SIMPLIFIED (see `g3_verdict.md`) |
 | G4 | PARTIAL (narrower) | 3 competitors, per-column mapping + sign convention resolved (Phase 0D); only the numeric threshold remains open |
 | G5 | CLOSED | Track A = PR AUC (rank-based); Track B = DockQ/CAPRI-style |
