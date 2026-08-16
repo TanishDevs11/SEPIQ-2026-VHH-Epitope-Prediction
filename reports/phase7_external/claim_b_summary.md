@@ -10,8 +10,8 @@
 
 | route | PR-AUC vs true epitope |
 |---|---:|
-| composite_prior | 0.0433 |
-| bin_to_footprint | 0.0433 |
+| composite_prior | 0.0442 |
+| bin_to_footprint | 0.0442 |
 | docking_A8_unrestrained | 0.0355 |
 | docking_A9_restrained | 0.0396 |
 
@@ -25,10 +25,10 @@
 
 | route | PR-AUC vs true epitope |
 |---|---:|
-| composite_prior | 0.1234 |
-| bin_to_footprint | 0.0577 |
+| composite_prior | 0.1290 |
+| bin_to_footprint | 0.0675 |
 | docking_A8_unrestrained | 0.0217 |
-| docking_A9_restrained | 0.0303 |
+| docking_A9_restrained | 0.0332 |
 
 ## 29E09 (9MTX)
 
@@ -40,8 +40,8 @@
 
 | route | PR-AUC vs true epitope |
 |---|---:|
-| composite_prior | 0.0392 |
-| bin_to_footprint | 0.0392 |
+| composite_prior | 0.0401 |
+| bin_to_footprint | 0.0401 |
 | docking_A8_unrestrained | 0.0553 |
 | docking_A9_restrained | 0.0327 |
 

@@ -121,17 +121,24 @@ def run_one_case(external_id: str, pdb4: str, antigen_chain: str, vhh_chain: str
     receptor_ids_list = receptor_ids.tolist()
     true_mask = np.isin(receptor_ids, list(true_epitope_1n8z))
 
+    # receptor_ids is 1N8Z's native MATURE numbering; prior["residue_id"] is
+    # P04626 full-length (G2b). Shift at this lookup boundary, and use
+    # reindex (not .loc) since a handful of mature residues (603-607, just
+    # past the construct's His-tag truncation at full-length 624) have no
+    # full-length prior row - those come back NaN, filled to 0.0.
+    full_length_ids = [rid + dock_module.PDB_AUTHOR_TO_P04626_OFFSET for rid in receptor_ids_list]
+    prior_by_id = prior.set_index("residue_id").reindex(full_length_ids)
+
     # Route 1: composite prior (VHH-agnostic).
-    prior_by_id = prior.set_index("residue_id")
-    composite_scores = prior_by_id.loc[receptor_ids_list, "composite_prior_static"].to_numpy()
+    composite_scores = prior_by_id["composite_prior_static"].fillna(0.0).to_numpy()
 
     # Route 2: bin classifier -> footprint (frozen checkpoints).
     p_compete = score_external_target_from_checkpoints(external_id, cplx.vhh_sequence)
     background_fallback = prior["background_prior"].mean()
-    background_filled = prior_by_id.loc[receptor_ids_list, "background_prior"].fillna(background_fallback).to_numpy()
-    exposure_mask = prior_by_id.loc[receptor_ids_list, "exposure_mask"].to_numpy()
-    tras_footprint = prior_by_id.loc[receptor_ids_list, "trastuzumab_footprint"].to_numpy()
-    pert_footprint = prior_by_id.loc[receptor_ids_list, "pertuzumab_footprint"].to_numpy()
+    background_filled = prior_by_id["background_prior"].fillna(background_fallback).to_numpy()
+    exposure_mask = prior_by_id["exposure_mask"].fillna(0.0).to_numpy()
+    tras_footprint = prior_by_id["trastuzumab_footprint"].fillna(0.0).to_numpy()
+    pert_footprint = prior_by_id["pertuzumab_footprint"].fillna(0.0).to_numpy()
     bin_footprint_raw = (
         FOOTPRINT_WEIGHT_TRASTUZUMAB * p_compete["p_compete_Trastuzumab"] * tras_footprint
         + FOOTPRINT_WEIGHT_PERTUZUMAB * p_compete["p_compete_Pertuzumab"] * pert_footprint
@@ -176,8 +183,19 @@ def run_one_case(external_id: str, pdb4: str, antigen_chain: str, vhh_chain: str
         pred_rows.append(row)
 
     true_domains = sorted({literature_domain_for_residue(rid) for rid in true_epitope_1n8z})
-    tras_overlap = len(true_epitope_1n8z & set(prior.loc[prior["trastuzumab_contact"], "residue_id"]))
-    pert_overlap = len(true_epitope_1n8z & set(prior.loc[prior["pertuzumab_contact"], "residue_id"]))
+    # prior["residue_id"] is P04626 full-length (G2b); true_epitope_1n8z is
+    # 1N8Z-mature (this module's established reference frame) - shift the
+    # prior's contact sets back to mature before intersecting.
+    tras_contacts_1n8z = {
+        rid - dock_module.PDB_AUTHOR_TO_P04626_OFFSET
+        for rid in prior.loc[prior["trastuzumab_contact"], "residue_id"]
+    }
+    pert_contacts_1n8z = {
+        rid - dock_module.PDB_AUTHOR_TO_P04626_OFFSET
+        for rid in prior.loc[prior["pertuzumab_contact"], "residue_id"]
+    }
+    tras_overlap = len(true_epitope_1n8z & tras_contacts_1n8z)
+    pert_overlap = len(true_epitope_1n8z & pert_contacts_1n8z)
 
     summary = {
         "external_id": external_id,

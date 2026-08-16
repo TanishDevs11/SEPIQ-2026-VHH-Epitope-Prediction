@@ -99,6 +99,7 @@ from src.clustering import ID_COLUMN, RAW_DATA_PATH, SEQUENCE_COLUMN, strip_vect
 from src.generalization_probe import nearest_neighbor_identity
 from src.her2_numbering import get_residue_ids
 from src.numbering import REGIONS
+from src.priors import PDB_AUTHOR_TO_P04626_OFFSET
 from src.structure import fold as fold_module
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -155,7 +156,20 @@ def random_rotation_about_axis(axis: np.ndarray, rng: np.random.Generator) -> np
 # --------------------------------------------------------------------------
 
 def load_receptor_ca() -> Tuple[np.ndarray, np.ndarray]:
-    """Returns (residue_ids, ca_coords Nx3) for the 1N8Z HER2 chain."""
+    """Returns (residue_ids, ca_coords Nx3) for the 1N8Z HER2 chain.
+
+    residue_ids are 1N8Z's own native MATURE (signal-peptide-removed)
+    author numbering, UNCHANGED by the G2b closure - this is the shared
+    internal reference frame every route builder, the docking geometry, and
+    `src/external_validation/her2_alignment.py`'s ground-truth mapping are
+    already validated against (Phase 7/8B). Keeping it as-is preserves that
+    internal self-consistency. Callers that need to cross-reference the
+    (now P04626-full-length-keyed) `her2_residue_prior.parquet` must shift
+    by `src.priors.PDB_AUTHOR_TO_P04626_OFFSET` at the point of lookup - see
+    `build_anchor_probabilities()` and `evaluate_thesis_test()` below - and
+    the final submission boundary (`src/fusion.py::build_final_submission`)
+    must do the same when emitting `residue_index`.
+    """
     structure = PDBParser(QUIET=True).get_structure("1N8Z", str(RECEPTOR_PDB))
     chain = structure[0][RECEPTOR_CHAIN]
     residue_ids, coords = [], []
@@ -374,15 +388,22 @@ def build_anchor_probabilities(
 ) -> np.ndarray:
     """Per-residue A9 anchor-selection probability: the same footprint-weighted
     score `src/submit.py` uses for the bin-to-footprint submission, renormalized
-    into a probability distribution over receptor CA anchors."""
+    into a probability distribution over receptor CA anchors.
+
+    `receptor_ids` are 1N8Z's native MATURE numbering (`load_receptor_ca()`);
+    `prior`'s `residue_id` column is P04626 FULL-LENGTH (G2b). Shift by
+    `PDB_AUTHOR_TO_P04626_OFFSET` at this lookup boundary - a handful of
+    mature residues (603-607, just past the construct's His-tag truncation
+    at full-length 624) have no full-length prior row at all; `reindex`
+    leaves those NaN, filled to 0.0 footprint contribution rather than
+    raising, since they are still valid (if unscored) docking anchors.
+    """
     prior_by_id = prior.set_index("residue_id")
-    weights = np.array(
-        [
-            FOOTPRINT_WEIGHT_TRASTUZUMAB * p_tras * prior_by_id.loc[int(rid), "trastuzumab_footprint"]
-            + FOOTPRINT_WEIGHT_PERTUZUMAB * p_pert * prior_by_id.loc[int(rid), "pertuzumab_footprint"]
-            for rid in receptor_ids
-        ]
-    )
+    full_length_ids = receptor_ids + PDB_AUTHOR_TO_P04626_OFFSET
+    rows = prior_by_id.reindex(full_length_ids)
+    tras = rows["trastuzumab_footprint"].fillna(0.0).to_numpy()
+    pert = rows["pertuzumab_footprint"].fillna(0.0).to_numpy()
+    weights = FOOTPRINT_WEIGHT_TRASTUZUMAB * p_tras * tras + FOOTPRINT_WEIGHT_PERTUZUMAB * p_pert * pert
     weights = weights + 1e-6  # every residue keeps nonzero probability (ambiguous, not absolute, restraint)
     return weights / weights.sum()
 
@@ -458,9 +479,12 @@ def evaluate_thesis_test(contact_freq: pd.DataFrame, training_sequences: pd.Seri
     prior = pd.read_parquet(PRIOR_PATH)
     receptor_ids, _receptor_coords = load_receptor_ca()
     # Evaluate only over residues the docking receptor actually resolved
-    # (581/630) - the prior's full provisional range includes ~49 residues
-    # 1N8Z never resolved, which docking has no coordinates for at all.
-    prior_on_receptor = prior.set_index("residue_id").reindex(receptor_ids)
+    # (a subset of the 624 scored residues) - the prior's full scored range
+    # includes residues 1N8Z never resolved, which docking has no
+    # coordinates for at all. receptor_ids is 1N8Z's native MATURE
+    # numbering; prior["residue_id"] is P04626 full-length (G2b) - shift at
+    # this lookup boundary, same as build_anchor_probabilities().
+    prior_on_receptor = prior.set_index("residue_id").reindex(receptor_ids + PDB_AUTHOR_TO_P04626_OFFSET)
 
     target_ids = fold_module.load_target_ids()
     heldout_ids = fold_module.load_heldout_validation_ids()

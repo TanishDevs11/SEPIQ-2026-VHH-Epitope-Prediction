@@ -86,7 +86,14 @@ EXPOSED_PROB_CEILING = submit_module.EXPOSED_PROB_CEILING
 def load_receptor_and_prior() -> Tuple[np.ndarray, pd.DataFrame]:
     """(receptor_ids [581], prior indexed by residue_id) - the same 581
     1N8Z-resolved residues every route in this module is aligned to,
-    matching `claim_b.py`'s own alignment choice."""
+    matching `claim_b.py`'s own alignment choice.
+
+    NOTE (G2b): receptor_ids is 1N8Z's native MATURE numbering; prior's
+    `residue_id` column is P04626 full-length. Every lookup that crosses
+    between them (`build_blind_routes` below) shifts by
+    `dock_module.PDB_AUTHOR_TO_P04626_OFFSET` at the point of use - the two
+    are NOT the same numbering space despite sharing this loader.
+    """
     receptor_ids, _receptor_coords = dock_module.load_receptor_ca()
     prior = pd.read_parquet(PRIOR_PATH)
     return receptor_ids, prior
@@ -113,15 +120,24 @@ def blind_target_sequences() -> Dict[str, str]:
 # --------------------------------------------------------------------------
 
 def build_blind_routes(receptor_ids: np.ndarray, prior: pd.DataFrame) -> Dict[str, Dict[str, np.ndarray]]:
-    """4 per-residue routes for each blind target, from FROZEN checkpoints."""
+    """4 per-residue routes for each blind target, from FROZEN checkpoints.
+
+    `receptor_ids` is 1N8Z's native MATURE numbering; `prior`'s `residue_id`
+    column is P04626 full-length (G2b). Shift at this lookup boundary and
+    use `reindex` (not `.loc`) since a handful of mature residues (603-607,
+    just past the construct's His-tag truncation at full-length 624) have
+    no full-length prior row at all - those come back NaN, filled to 0.0
+    (no scorable prior signal), not raised as a missing-key error.
+    """
     receptor_ids_list = receptor_ids.tolist()
-    prior_by_id = prior.set_index("residue_id")
-    composite = prior_by_id.loc[receptor_ids_list, "composite_prior_static"].to_numpy()
+    full_length_ids = [rid + dock_module.PDB_AUTHOR_TO_P04626_OFFSET for rid in receptor_ids_list]
+    prior_by_id = prior.set_index("residue_id").reindex(full_length_ids)
+    composite = prior_by_id["composite_prior_static"].fillna(0.0).to_numpy()
     background_fallback = prior["background_prior"].mean()
-    background_filled = prior_by_id.loc[receptor_ids_list, "background_prior"].fillna(background_fallback).to_numpy()
-    exposure_mask = prior_by_id.loc[receptor_ids_list, "exposure_mask"].to_numpy()
-    tras_footprint = prior_by_id.loc[receptor_ids_list, "trastuzumab_footprint"].to_numpy()
-    pert_footprint = prior_by_id.loc[receptor_ids_list, "pertuzumab_footprint"].to_numpy()
+    background_filled = prior_by_id["background_prior"].fillna(background_fallback).to_numpy()
+    exposure_mask = prior_by_id["exposure_mask"].fillna(0.0).to_numpy()
+    tras_footprint = prior_by_id["trastuzumab_footprint"].fillna(0.0).to_numpy()
+    pert_footprint = prior_by_id["pertuzumab_footprint"].fillna(0.0).to_numpy()
 
     p_compete = bc.score_targets_from_checkpoints(target_ids=BLIND_TARGETS).set_index(ID_COLUMN)
 

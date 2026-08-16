@@ -86,7 +86,7 @@ def plot_contact_frequency_profile(
     clone_id: str = REPRESENTATIVE_CLONE,
     out_path: Path = FIGURES_DIR / "contact_frequency_profile.png",
 ) -> Path:
-    from src.structure.dock import PRIOR_PATH
+    from src.structure.dock import PDB_AUTHOR_TO_P04626_OFFSET, PRIOR_PATH
 
     freq = pd.read_csv(CONTACT_FREQ_PATH)
     clone_freq = freq[freq["clone_id"] == clone_id]
@@ -95,10 +95,14 @@ def plot_contact_frequency_profile(
 
     a8 = clone_freq[clone_freq["arm"] == "A8_unrestrained"].set_index("residue_id")["contact_frequency"]
     a9 = clone_freq[clone_freq["arm"] == "A9_restrained"].set_index("residue_id")["contact_frequency"]
-    residue_ids = sorted(a8.index)
+    residue_ids = sorted(a8.index)  # docking_contact_frequencies.csv is 1N8Z-mature numbering
 
     fig, ax = plt.subplots(figsize=(10, 4.6))
-    footprint_mask = (footprint.reindex(residue_ids).fillna(0) > 0).to_numpy()
+    # footprint (prior["residue_id"]) is P04626 full-length (G2b); residue_ids
+    # here is 1N8Z-mature - shift at this lookup boundary, same offset used
+    # throughout src/structure/dock.py, src/uncertainty.py, src/fusion.py.
+    full_length_residue_ids = [rid + PDB_AUTHOR_TO_P04626_OFFSET for rid in residue_ids]
+    footprint_mask = (footprint.reindex(full_length_residue_ids).fillna(0) > 0).to_numpy()
     if footprint_mask.any():
         spans = np.where(footprint_mask)[0]
         ax.axvspan(
@@ -109,7 +113,7 @@ def plot_contact_frequency_profile(
     ax.plot(residue_ids, a8.reindex(residue_ids), color=A8_COLOR, lw=1.6, label="A8 (unrestrained)")
     ax.plot(residue_ids, a9.reindex(residue_ids), color=A9_COLOR, lw=1.6, label="A9 (restrained)")
 
-    ax.set_xlabel("HER2 residue (provisional numbering)")
+    ax.set_xlabel("HER2 residue (1N8Z mature numbering)")
     ax.set_ylabel("Docked-ensemble contact frequency")
     ax.set_title(f"Per-residue contact frequency along HER2 - {clone_id}")
     ax.legend(fontsize=9)

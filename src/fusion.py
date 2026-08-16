@@ -244,9 +244,14 @@ def build_final_submission(
     routing_by_target: Dict[str, str],
     exposure_mask: np.ndarray,
 ) -> pd.DataFrame:
+    # receptor_ids is 1N8Z's native MATURE numbering (load_receptor_ca());
+    # the emitted residue_index must be P04626 full-length (G2b) - shift at
+    # this final output boundary, same offset as every other lookup that
+    # crosses between the two numbering spaces (src/structure/dock.py,
+    # src/uncertainty.py, src/external_validation/claim_b.py).
     receptor_ids, _receptor_coords = dock_module.load_receptor_ca()
-    receptor_ids_list = receptor_ids.tolist()
-    full_residue_ids = get_residue_ids()  # G2b PROVISIONAL - see submit.py module docstring
+    receptor_ids_list = [int(rid) + dock_module.PDB_AUTHOR_TO_P04626_OFFSET for rid in receptor_ids]
+    full_residue_ids = get_residue_ids()  # G2b RESOLVED 2026-08-16 - see src/her2_numbering.py
 
     rows = []
     for target_id in BLIND_TARGETS:
@@ -256,10 +261,11 @@ def build_final_submission(
         final_score = apply_spread_discipline(raw_score, exposure_mask, hedged=(decision == "HEDGE"))
         score_by_residue = dict(zip(receptor_ids_list, final_score))
         for residue_id in full_residue_ids:
-            # Residues 1N8Z never resolved (49/630) have no docking/prior
+            # Residues 1N8Z never resolved (or that fell outside the scored
+            # construct after the G2b offset remap) have no docking/prior
             # coordinate at all - fall back to the deliberately-uninformative
             # null probability rather than silently omitting the row
-            # (submit.py's residue-coverage check requires every provisional
+            # (submit.py's residue-coverage check requires every scored
             # residue present).
             prob = score_by_residue.get(int(residue_id), submit_module.NULL_PROB)
             rows.append({"vhh_id": target_id, "residue_index": int(residue_id), "epitope_prob": float(prob)})
@@ -272,7 +278,12 @@ def main() -> int:
     print("Building per-target routes (Phase 8B builders, frozen artifacts)...")
     routes_by_target = unc.build_all_routes()
     receptor_ids, prior = unc.load_receptor_and_prior()
-    exposure_mask = prior.set_index("residue_id").loc[receptor_ids.tolist(), "exposure_mask"].to_numpy()
+    # receptor_ids (1N8Z mature numbering) vs prior["residue_id"] (P04626
+    # full-length, G2b) - shift + reindex (not .loc) at this lookup
+    # boundary; a handful of mature residues (603-607) have no full-length
+    # prior row and fall back to exposure_mask=0.0 (unscored, not buried).
+    full_length_ids = [int(rid) + dock_module.PDB_AUTHOR_TO_P04626_OFFSET for rid in receptor_ids]
+    exposure_mask = prior.set_index("residue_id").reindex(full_length_ids)["exposure_mask"].fillna(0.0).to_numpy()
     for routes in routes_by_target.values():
         add_uniform_floor(routes, exposure_mask)
 
