@@ -1,0 +1,6 @@
+external_id,pdb4,antigen_chain,vhh_chain,source_species,deposit_date,clean_status,true_epitope_full_length_residues,n_epitope_residues,epitope_domains,n_true_epitope_native,n_mapped_full_length,n_dropped_unmapped,alignment_identity_to_1n8z
+27A05,9MTE,C,A,Lama glama,2025-01-11,CLEAN,"[35, 37, 39, 40, 66, 67, 90, 378, 382, 413, 414, 417, 446, 447, 448, 449, 469, 470, 472, 473, 497, 498, 500]",23,"['Domain I', 'Domain III']",23,23,0,1.0
+47D05,9MTE,C,B,Lama glama,2025-01-11,CLEAN,"[105, 107, 110, 111, 149, 150, 174, 176, 177, 178, 179, 180, 256, 257]",14,"['Domain I', 'Domain II']",14,14,0,1.0
+29E09,9MTX,B,A,Lama glama,2025-01-12,CLEAN,"[35, 36, 37, 39, 40, 66, 67, 90, 378, 382, 413, 417, 446, 447, 470, 472, 473, 497, 498]",19,"['Domain I', 'Domain III']",19,19,0,0.9974747474747475
+NM-02,7QVK,AAA,BBB,Camelus bactrianus,2022-01-21,MEMORIZED,"[170, 200, 203, 213, 214, 215, 217, 218, 219, 220, 221, 222, 227, 228, 229, 230, 231, 232]",18,"['Domain I', 'Domain II']",18,18,0,1.0
+2Rs15d,5MY6,A,B,Camelus dromedarius,2017-01-25,MEMORIZED,"[109, 110, 111, 112, 156, 157, 170, 173, 174, 175, 177, 178, 179, 180, 181, 182, 183, 217]",18,['Domain I'],18,18,0,0.9981785063752276

@@ -9,7 +9,9 @@ Space (`sepiq-2026/SEPIQ-2026-Challenge`, `app.py` as of the same date). See
 (Phase 0D: assay decoding, sign convention, redundancy analysis) — see
 `docs/assay_dictionary.md` and `docs/supervision_strategy.md`. **G2b
 CLOSED 2026-08-16** (organizer email: official HER2 construct and
-numbering) — see `reports/g2b_closure.md`.
+numbering) — see `reports/g2b_closure.md`. **G10 strengthened 2026-08-17**
+(Phase 10, Task 10.4: read the AVIDa-hIL6 paper directly for immunogen
+construct precedent) — see `reports/phase10_domain_coverage/README.md`.
 
 The challenge platform itself states repeatedly that submission formats,
 rules, and timeline are still being finalized ("Platform status: The SEPIQ
@@ -285,28 +287,63 @@ two when citing "the license" in a report.
 
 ## G10 — Immunisation host species and immunogen construct
 
-**PARTIAL.** Host species: **CLOSED.** Every VHH in this release comes from
-a **single named alpaca, "Marin"** (the `Marin-*` column prefix is stated
-in the README to be the source animal's name) — not a multi-animal cohort.
-This is more specific than the roadmap assumed and worth remembering: any
-camelid-divergence prior (Section 3.3 of the plan) only needs to model one
-animal's immune background, which simplifies that analysis if it's ever
-built.
+**PARTIAL, strengthened 2026-08-17 (Phase 10, Task 10.4) — still not CLOSED.**
+Host species: **CLOSED.** Every VHH in this release comes from a **single
+named alpaca, "Marin"** (the `Marin-*` column prefix is stated in the
+README to be the source animal's name) — not a multi-animal cohort. This is
+more specific than the roadmap assumed and worth remembering: any
+camelid-divergence prior (Phase 11E of the post-Phase-9 extension) only
+needs to model one animal's immune background, which simplifies that
+analysis if it's ever built.
 
-Immunogen construct: **BLOCKED.** The README's "Materials" section names
+Immunogen construct: **still BLOCKED as a stated fact**, but with a new,
+more specific supporting inference. The README's "Materials" section names
 vendors/clones for the three antibody reagents but **not** for the HER2
 antigen itself — no construct, no domain boundaries, no vendor/catalog
-number for the protein used to coat panning beads. AVIDa-hIL6 (the sister
-dataset the roadmap already flagged as the highest-value reading) likely
-documents the general panning protocol and may state a comparable HER2
-reagent choice by analogy, but that is inference from a different paper
-about a different antigen, not a stated fact about this dataset — flagging
-it as BLOCKED rather than asserting it.
+number for the protein used to coat panning beads. That has not changed.
 
-**Mitigation:** if the camelid-divergence prior (Phase 3) is ever built,
-default to assuming full HER2 ECD as the immunogen (the panning description
-says "HER2 proteins," not a named domain construct) but label that
-assumption explicitly in `reports/` rather than treating it as confirmed.
+**New this session:** read the actual AVIDa-hIL6 paper (Tsuruta et al.,
+NeurIPS 2023, `arxiv.org/abs/2306.03329`) and its COGNANO blog
+introduction directly, rather than citing it by title only. Neither
+mentions HER2, ERBB2, or SEPIQ at all — confirming the BLOCKED status
+cannot be upgraded to CLOSED from this source. But the paper does describe
+its own immunogen construct precisely: **a single alpaca immunized with
+full-length, codon-optimized recombinant human IL-6, C-terminal-tagged and
+expressed from a standard mammalian vector** (not a truncated domain or
+epitope-focused construct), applied "at intervals of three to six amino
+acids" for the paper's separate alanine-scanning mutants but with the
+*base* immunogen being the whole protein. This is a real methodological
+parallel worth recording: **the now-known official SEPIQ HER2 construct
+(`docs/gates.md` G2b, `reports/g2b_closure.md`) has exactly this same
+shape** — full ECD (P04626 residues 1-624, signal peptide included) plus a
+C-terminal 6xHis purification tag, not a domain-specific truncation. That
+the challenge's own revealed scoring construct matches COGNANO's general
+immunogen-design pattern from their one other published dataset is
+evidence *for* (not proof of) the working assumption that the same
+full-ECD-plus-His-tag protein was also the immunogen presented to alpaca
+Marin, since organizations publishing one method paper typically reuse
+their own construct-design conventions across datasets. Still explicitly
+**INFERRED, not STATED** — the organizer email that closed G2b described
+the construct as "used for the challenge" (i.e. for scoring), not
+explicitly as "used for immunization," and the two need not be identical
+antigen preps even though they usually would be in a panning-based
+discovery campaign.
+
+**Verdict for Phase 11E (camelid-divergence prior) gating, per the
+post-Phase-9 extension's plan:** **CONDITIONAL GO**, not a clean CLOSE and
+not a cut. The mitigation below (already on record before this session) is
+now corroborated rather than merely assumed, so Phase 11E may proceed under
+the explicit, labelled assumption that the immunogen was the full HER2 ECD
+(matching the official P04626 1-624 construct) — cite this gate entry, do
+not treat it as confirmed fact, and cut cleanly if any future organizer
+communication contradicts it.
+
+**Mitigation (retained, now corroborated by the AVIDa-hIL6 methodology
+parallel above):** if the camelid-divergence prior (Phase 11E) is ever
+built, default to assuming full HER2 ECD as the immunogen (the panning
+description says "HER2 proteins," not a named domain construct) but label
+that assumption explicitly in `reports/` rather than treating it as
+confirmed.
 
 ---
 
@@ -323,4 +360,4 @@ assumption explicitly in `reports/` rather than treating it as confirmed.
 | G7 | PARTIAL | Paratope explicitly named as a goal; scored-output scope unconfirmed |
 | G8 | BLOCKED | Not finalized; assume conservative single/few-attempt case |
 | G9 | CLOSED | Non-commercial, no redistribution of data/substantial subsets; code and aggregate stats are publishable, checkpoints are a judgment call |
-| G10 | PARTIAL | Species = alpaca, single animal ("Marin"); immunogen construct not stated |
+| G10 | PARTIAL (strengthened 2026-08-17) | Species = alpaca, single animal ("Marin", CLOSED); immunogen construct not stated but now INFERRED full-ECD-plus-His-tag by analogy to AVIDa-hIL6's own construct design — CONDITIONAL GO for Phase 11E (camelid-divergence) under that labelled assumption |
