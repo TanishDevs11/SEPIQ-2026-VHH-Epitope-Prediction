@@ -1,5 +1,17 @@
 # Phase 12 (post-Phase-9 extension, E12): improved whole-surface prior
 
+**Update 2026-08-17 (Phase 13 / E13):** the pooled-residue PR-AUC check in
+§3 below (0.1542 vs. 0.1553, reported as "essentially a tie") is
+**superseded by Phase 13's per-case metric** — the framing this project's
+actual deployment decisions have been made on since Phase 9. Scored
+per-case instead of pooled, v2 is WORSE than v1 on real HER2 ground truth
+(mean PR-AUC 0.0715 vs. 0.0605, driven by two real losses) and the
+blending recipe itself does not clear significance over simpler
+alternatives on the n=234 corpus. **Composite Prior v2 was NOT deployed.**
+See `reports/phase13_reevaluation/README.md` for the full re-evaluation
+and verdict. The rest of this document is left as originally written,
+for an accurate record of what Phase 12 found and reasoned at the time.
+
 **Date:** 2026-08-17. The one primary improvement bet (SCOPE LIMIT) of the
 post-Phase-9 extension. Read-only w.r.t. every frozen artifact — writes to
 a NEW file, `data/reference/her2_residue_prior_v2.parquet`, and never
