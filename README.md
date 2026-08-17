@@ -297,6 +297,39 @@ Update as phases complete.
 
 **Post-Phase-9 extension, two standing rules (stated here and in §4):** DO-NO-HARM — the current frozen validated submission (`submissions/latest.csv`, Phase 9) stays the fallback; no improvement replaces it unless it beats it on the 232-cluster Phase 7 set, not just on the 3 real HER2 cases. SCOPE LIMIT — one primary improvement bet (12E); 11E is conditional on G10; 10E/13E are bounded evaluation bookends, not open-ended threads run in parallel.
 
+### Post-Phase-9 extension headline: the Domain I/III gap, visualized on the real structure
+
+Same visual language as the Phase 7 docking renders below (dark theme, dual
+3D panel on the real 1N8Z HER2 coordinates, shared/labelled color scale) —
+these two figures come from the extension's own evaluation code, not from
+re-running docking, since Phase 13 deliberately did not re-dock anything.
+
+<p align="center">
+  <img src="reports/phase10_domain_coverage/figures/real_epitope_structural_render.png" alt="HER2 receptor colored by the current structural prior (left) vs. how many of Phase 10's 5 real VHH poses contact each residue (right)" width="720">
+</p>
+
+Left: the current footprint-based prior's signal (blue) concentrates in
+two dense patches — trastuzumab's Domain IV tip and pertuzumab's Domain II
+band. Right: the real epitope catalog's touch count (orange) — where
+actual camelid nanobodies were observed binding, across all 5 known
+real HER2-VHH poses — sits substantially to the left/upper region of the
+same structure, in Domain I, largely outside where the current prior has
+any signal at all. This is Phase 10's 80%-in-Domain-I/III finding, seen
+directly on the molecule rather than as a table.
+
+<p align="center">
+  <img src="reports/phase12_improved_prior/figures/composite_prior_v1_vs_v2_structural_render.png" alt="HER2 receptor colored by Composite Prior v1 vs. v2, same shared color scale" width="720">
+</p>
+
+Composite Prior v2 (Phase 12) does add some diffuse signal across the rest
+of the structure — the ablation-earned accessibility/protrusion/propensity
+terms are not zero anywhere solvent-exposed, unlike v1's two sharp
+footprint patches. But side by side at the same scale, the difference is
+subtle, matching Phase 13's finding: v2's blending recipe did not clear
+significance on the properly-powered corpus and lost on average on real
+HER2 ground truth, so it was **not deployed** — this figure is shown for
+illustration, not as evidence of an improvement.
+
 ### Phase 1 headline result: the split's identity threshold reverses the original plan
 
 The plan below (§4, Phase 1) proposed 50% identity as "the honest estimate of
