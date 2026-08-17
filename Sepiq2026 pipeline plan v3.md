@@ -684,3 +684,74 @@ Independent of leaderboard position:
 7. A research log dense enough to sustain an hour of technical conversation.
 
 The 7-target evaluation makes final rank substantially luck. Items 2 through 7 are not.
+
+---
+
+## Post-Phase-9 Extension: Domain I/III Coverage
+
+**Added 2026-08-17, status: PLAN.** Phase 9 (fusion and calibration) finished and is frozen (`reports/phase9/README.md`, `submissions/latest.csv`). The organizer email that closed gate G2b (official HER2 residue numbering, `docs/gates.md`) also moved the submission deadline out 1-2 months. That gave room for a scoped improvement effort before the official Track A submission format is released, and this section is that plan.
+
+**Numbering collision, handled explicitly.** §4 above already has a "Phase 10 — Submission and packaging." The five phases below are labelled **E10 through E14** (extension phases 1 through 5) specifically to avoid colliding with that number. §4's Phase 10 is not renumbered in place — its content is unchanged — but its execution slot now runs last, after E14, since it is blocked on an external dependency (the submission format) that this extension cannot resolve. Nowhere in this section does "Phase 10" mean §4's phase; every reference here is spelled E10.
+
+### Why the ordering was corrected from the initial draft
+
+An earlier draft of this extension made three mistakes worth naming, because avoiding them is most of the value of writing this section out as a plan rather than jumping straight to code:
+
+1. **It scored improvement work against the 3 real HER2 cases before expanding ground truth.** That is backwards. With n=3, and 2 of those 3 cases already sitting at chance under every current route (Phase 7 external validation, CLAIM B), a change to the prior can look like an improvement purely from sampling noise, in either direction. The correct order is to establish a properly-powered evaluation set first, then measure improvement against it — which is exactly the "validation before improvement" principle this project has already applied once, in Phase 7 external validation, where the n=232 non-HER2 cluster set (CLAIM A) is what actually carries statistical weight, and the n=3 HER2 case study (CLAIM B) is explicitly the qualitative anchor, not the headline number. Applying that same discipline here means external ground-truth expansion has to be E10, not the last step.
+2. **The camelid-divergence phase drifted off its own thesis.** The original idea (§4, A2b, §13 item 4) is a specific, testable claim: does human-versus-camelid ERBB2 sequence divergence predict where a camelid-raised nanobody's paratope lands on HER2. That claim is conditional on a fact this project has never confirmed on its own data — the immunogen construct used to raise the VHHs (gate G10, `docs/gates.md`, currently PARTIAL: host species is CLOSED at a single alpaca, "Marin," but the immunogen construct is BLOCKED). A version of this phase that proceeds anyway by substituting generic surface features (protrusion, accessibility) for the divergence signal and still calling the result "camelid-divergence" would misrepresent what was actually tested. The corrected plan makes the phase explicitly conditional on G10 and states the cut condition up front, rather than letting scope quietly drift once the blocker is hit mid-phase.
+3. **Two prior-building phases overlapped.** An earlier pass at this plan had a separate "coverage" phase and a separate "enhanced prior" phase, both proposing to add largely the same features (conservation, accessibility, protrusion) to the composite prior for largely the same reason (Domain I/III has zero probability mass right now). Splitting them invited exactly the failure mode this plan's own §12 already warns about — "the most likely failure is not a wrong hypothesis; it is an over-engineered plan that never ships" — by turning one improvement bet into two sequential ones with no clear boundary between them. They are merged into a single phase (E12) here, with the camelid term folded in as one candidate feature among several rather than a phase of its own, so there is exactly one thing being decided: does the improved prior, taken as a whole, put defensible nonzero mass on Domains I/III, and does it help.
+
+### E10 — External HER2 ground-truth expansion
+
+**Goal.** Establish the real *n* every later extension phase is scored against, and answer whether that *n* is large enough to support anything beyond a qualitative check.
+
+**Tasks.**
+1. Search RCSB and SAbDab-nano (the working API route recovered during the Phase 7 external-validation audit, `src/external_validation/structures.py`) for HER2/ERBB2-nanobody co-complexes beyond 9MTE/9MTX, any deposition date. Record PDB ID, deposition date, resolution, chain IDs, and CLEAN-vs-MEMORIZED status against this project's existing pre/post-2022 cutoff convention (Phase 7 external validation, `reports/phase7_external/task1_clean_set_count.md`). Lightly scan recent preprints and patents for candidate structures not yet in the PDB; do not chase these hard if they are not readily resolvable.
+2. For every real HER2-nanobody complex found (9MTE/9MTX included, for a consistent catalog), compute the true epitope as 4.5 A heavy-atom contacts (`src/priors.py::compute_contact_residues`, the same function used throughout this project) and map it onto a HER2 domain (I/II/III/IV) using the now-official P04626 full-length numbering (`src/her2_numbering.py`, G2b). Build a catalog of every known real HER2-nanobody epitope this project has access to.
+3. Quantify domain coverage: how much of each HER2 domain do the current structural priors (trastuzumab/pertuzumab footprints, Domain IV and Domain II respectively) actually cover, against how much of the real epitope catalog's mass falls in Domains I and III, which the current prior does not touch at all.
+4. Resolve gate G10 as far as the literature allows: the AVIDa-hIL6 paper (the dataset's own stated methodology source, `data/raw/README.md` reference [1]) and any COGNANO-published methods or dataset-card material, for the immunization host species (already CLOSED: single alpaca "Marin") and the immunogen construct (still BLOCKED as of this plan). Record the result in `docs/gates.md` as CLOSED, PARTIAL, or BLOCKED, since this is the direct go/no-go gate for E11.
+
+**Success criteria.** A written catalog of every real HER2-nanobody co-structure available, with domain-mapped epitopes, committed to `reports/phase10_domain_coverage/`. A quantified Domain I/III coverage gap (not just an assertion that one exists). An explicit G10 verdict that E11 can be scoped against. If no new structures are found beyond 9MTE/9MTX, this phase says so plainly and states that E11-E13 remain n=3-qualitative rather than statistically powered — a scope limitation stated up front, not discovered midway through E12 or E13.
+
+**Gate.** None upstream; this phase is read-only with respect to every frozen artifact (splits, labels, the Phase 9 prior and submission) and can run at any time.
+
+### E11 — Camelid-divergence prior (A2b), CONDITIONAL on G10
+
+**Goal.** Test whether human-versus-camelid ERBB2 sequence divergence predicts nanobody epitope location on HER2 — the original §4/A2b thesis, tested properly rather than assumed.
+
+**Tasks.** Map human P04626 against the camelid (alpaca, *Vicugna pacos* or nearest available camelid ERBB2 ortholog) sequence; identify divergent surface positions. Test two things against the E10 catalog: do the known trastuzumab/pertuzumab footprints preferentially sit in divergent regions, and do the real Domain I/III epitopes from E10 also concentrate there. Score primarily against the Phase 7 n=232 external cluster set (general nanobody-epitope-vs-divergence relationship, not HER2-specific, so it can use the larger n), with the 3 real HER2 cases layered on top as a qualitative sanity check only, exactly as Phase 7 external validation already separates CLAIM A (n=232, statistical) from CLAIM B (n=3, qualitative).
+
+**Success criteria.** A real correlation (or lack of one) between camelid-divergence and epitope location on the n=232 set, reported honestly either way. If run, the feature is precise about what it represents (camelid-versus-human divergence at a specific, cited immunogen construct) rather than a generic surface-property proxy relabelled.
+
+**Gate — the cut condition, stated plainly.** This phase runs only if E10's G10 resolution reaches at least PARTIAL confirmation of the immunogen construct (full ECD versus a specific domain construct), because the divergence calculation needs to know what surface was actually presented to the alpaca's immune system. If G10 stays BLOCKED after E10, this phase is cut cleanly and its budget folds into E12 instead. Building a generic surface-property term and calling it "camelid-divergence" without a confirmed immunogen is exactly the failure mode named in the ordering-correction note above, and this plan explicitly forbids it.
+
+### E12 — Improved whole-surface prior for Domain I/III coverage
+
+**Goal.** The one primary improvement bet this extension makes (see SCOPE LIMIT below): give the composite HER2 prior principled, nonzero probability mass on Domains I and III, where it currently has none, without abandoning the Domain II/IV signal that is already working.
+
+**Tasks.** Extend `src/priors.py`'s composite prior with additional whole-surface features beyond the existing trastuzumab/pertuzumab footprints and SASA exposure mask: sequence conservation (ERBB2 orthologs), surface protrusion (a known correlate of nanobody, as opposed to Fab, epitopes per this plan's own §2.3 biological grounding), general accessibility, aggregate nanobody-epitope statistics from the E10 catalog and the broader Phase 7 n=232 set, and the camelid-divergence term from E11 if it was built and cleared its own gate. Each term is added and ablated individually against the n=232 set — the same ablation-ladder discipline §5 already applies to the fusion weights — so the final report can state which terms actually moved the needle and which did not, rather than shipping a bundle and hoping.
+
+**Success criteria.** Domains I and III carry defensible nonzero prior mass, justified by which ablated term(s) produced it, not by construction. Per-term ablation results on the n=232 set, reported even where a term does not help.
+
+**Gate.** Depends on E10's catalog and coverage-gap quantification as its evaluation target. Independent of E11's outcome (runs either way; E11's term is simply included or omitted).
+
+### E13 — Re-run full evaluation on the improved prior
+
+**Goal.** Confirm whether Composite Prior v2 (from E12) actually beats the deployed Phase 9 configuration, on the same terms Phase 9 itself used to reach its verdict.
+
+**Tasks.** Regenerate the Phase 9 fusion ablation ladder (`reports/phase9/README.md`'s A0-A10 ladder) with Composite Prior v2 substituted for the original. Re-run both the E10 catalog and the Phase 7 n=232 external set as evaluation targets. Re-check whether Phase 9's headline finding — the plain prior alone beats bin-to-footprint and both docking arms on every real HER2 case — still holds, changes, or reverses under the new prior.
+
+**Success criteria, per the DO-NO-HARM rule below.** Composite Prior v2 replaces the deployed `submissions/latest.csv` only if it beats the current frozen submission on the n=232 set. A result that only improves the 3 HER2 cases, or improves neither, is reported honestly as a negative or null result, exactly as Phase 6 (embedding comparison) and Phase 7 (A8-vs-A9 docking thesis) both already did in this project when the evidence did not support the hoped-for improvement.
+
+**Gate.** Depends on E12's output prior.
+
+### E14 — Final submission package (was §4 Phase 10)
+
+Unchanged from §4's "Phase 10 — Submission and packaging" above: re-validate the submission writer against the final spec, assert on every write, freeze the environment, confirm clean-clone execution, write the technical report and its non-negotiable limitations section. Runs last because it is blocked on the official Track A submission format, which is not yet released as of this writing — the E10-E13 phases above are scoped to fill that waiting time with evaluated, DO-NO-HARM-gated improvement work rather than idling.
+
+### Two standing rules for this extension
+
+1. **DO-NO-HARM.** The current frozen, validated submission (`submissions/latest.csv`, produced by Phase 9) is the fallback at every step of E10-E13. No improvement candidate replaces it unless it beats it on the Phase 7 n=232 external cluster set — the only evaluation target in this whole extension with real statistical power. Beating it only on the 3 real HER2 cases is not sufficient grounds for replacement, per the ordering-correction reasoning above.
+2. **SCOPE LIMIT.** Exactly one primary improvement bet (E12). E11 is conditional on G10 and is cut cleanly, not quietly descoped, if that gate cannot be confirmed. E10 and E13 are bounded evaluation bookends — they measure, they do not build competing improvement ideas of their own. This project's own risk register (§10) already names an over-engineered plan that never ships as a top risk; running every improvement idea in parallel here would be exactly that mistake, applied to this extension instead of the original ten-phase plan.
+
+**Success criteria across the whole extension.** The PRIMARY bar is the Phase 7 n=232 external cluster set, because it is the only piece of this evaluation with real statistical power. The 3 real HER2 cases (9MTE/9MTX) are a qualitative check, never the bar for a go/no-go call — 2 of the 3 sit in Domain I/III where every current route is already at chance, so almost any change "beats" them trivially, which would make them a meaningless threshold if used as one.
