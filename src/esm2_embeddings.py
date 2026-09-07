@@ -1,4 +1,11 @@
-"""ESM-2 embedding backend for Phase 5 PLM benchmarking."""
+"""ESM-2 embedding backend for Phase 5 PLM benchmarking.
+
+Model tiering (README.md P1): the 150M checkpoint is mandatory for sweeps
+and ablations; the 650M checkpoint is reserved for the final selected
+configuration only. ``DEFAULT_MODEL_ID`` therefore points at the 150M
+checkpoint - callers that need the 650M "final config" checkpoint must pass
+``model_id=FINAL_MODEL_ID`` explicitly, never by default.
+"""
 
 from __future__ import annotations
 
@@ -12,8 +19,10 @@ from tqdm.auto import tqdm
 
 MODEL_NAME = "esm2"
 MODEL_DISPLAY_NAME = "ESM-2"
-DEFAULT_MODEL_ID = "facebook/esm2_t33_650M_UR50D"
-EXPECTED_EMBEDDING_DIMENSION = 1280
+DEFAULT_MODEL_ID = "facebook/esm2_t30_150M_UR50D"
+FINAL_MODEL_ID = "facebook/esm2_t33_650M_UR50D"
+EXPECTED_EMBEDDING_DIMENSION = 640
+FINAL_EMBEDDING_DIMENSION = 1280
 
 
 @dataclass
@@ -33,9 +42,11 @@ def model_name() -> str:
     return MODEL_NAME
 
 
-def embedding_dimension() -> int:
-    """Return the expected per-sequence embedding dimension."""
+def embedding_dimension(model_id: str = DEFAULT_MODEL_ID) -> int:
+    """Return the expected per-sequence embedding dimension for one checkpoint."""
 
+    if model_id == FINAL_MODEL_ID:
+        return FINAL_EMBEDDING_DIMENSION
     return EXPECTED_EMBEDDING_DIMENSION
 
 

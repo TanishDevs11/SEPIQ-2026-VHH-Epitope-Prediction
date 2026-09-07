@@ -1,9 +1,10 @@
-"""Tests for the provisional submission schema and its assertion suite.
+"""Tests for the submission schema and its assertion suite.
 
 These tests validate structural properties of the CSV (columns, coverage,
-duplicates, probability range) against the PROVISIONAL schema defined in
-src/submit.py and src/her2_numbering.py. They intentionally do not assume
-anything about the real challenge format.
+duplicates, probability range) against the PROVISIONAL column schema
+defined in src/submit.py and the RESOLVED residue numbering (G2b, 2026-08-16)
+in src/her2_numbering.py. They intentionally do not assume anything about
+the real challenge file format/columns, which remains unpublished.
 """
 
 import numpy as np

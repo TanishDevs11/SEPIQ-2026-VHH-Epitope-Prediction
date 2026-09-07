@@ -1,0 +1,908 @@
+PDB,pdb4,antigen_name,seq_len
+pdb_000010zo,10ZO,Nucleoprotein,106
+pdb_000011ol,11OL,Omi32 light chain,216
+pdb_000011oo,11OO,Omi32 germline light chain,216
+pdb_000011oq,11OQ,Omi32 germline light chain,216
+pdb_000011or,11OR,Omi32 light chain,211
+pdb_000011ou,11OU,Omi32 germline light chain,214
+pdb_000011zw,11ZW,PD3 Fab fragment light chain,238
+pdb_000012oz,12OZ,"Mitochondrial carrier homolog 2,Mitochondrial brown fat uncoupling protein 1",304
+pdb_000012pb,12PB,"Mitochondrial carrier homolog 2,Mitochondrial brown fat uncoupling protein 1",304
+pdb_000021du,21DU,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_000021tw,21TW,Tumor necrosis factor,158
+pdb_000024kr,24KR,Hemagglutinin|2-acetamido-2-deoxy-beta-D-glucopyranose,567
+pdb_000024ti,24TI,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_000024xy,24XY,"Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,miniGsqi|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",323
+pdb_000025nv,25NV,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_000025nx,25NX,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_000026ap,26AP,Activity-regulated cytoskeleton-associated protein,81
+pdb_000026xh,26XH,G protein subunit q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_000027uh,27UH,Protein S100-A4,102
+pdb_000027xk,27XK,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_000029on,29ON,Antiseptic resistance protein,520
+pdb_000030us,30US,UDP-Gal::undecaprenolphosphate Gal-1-P transferase WbaP,476
+pdb_000030wc,30WC,Undecaprenyl-phosphate galactose phosphotransferase WbaP,496
+pdb_000031ic,31IC,Excitatory amino acid transporter 3,487
+pdb_00007ydm,7YDM,engineered mini-Gaq|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00007ydp,7YDP,engineered miniGas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00007yfc,7YFC,Engineered G-alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00007yfd,7YFD,Engineered G-alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00007yit,7YIT,Kappa-type opioid receptor,305
+pdb_00007ym8,7YM8,alpha1A adrenergic receptor,480
+pdb_00007ymj,7YMJ,alpha1A-adrenergic receptor,362
+pdb_00007yp7,7YP7,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00007yub,7YUB,Sphingosine-1-phosphate transporter SPNS2,549
+pdb_00007yud,7YUD,NbFab L-chain,216
+pdb_00007yuf,7YUF,NbFab L-chain,216
+pdb_00007yvn,7YVN,Spike glycoprotein|TH281 Fab light chain,1288
+pdb_00008afe,8AFE,Crescentin,460
+pdb_00008aok,8AOK,Programmed cell death 1 ligand 1|DI(HYDROXYETHYL)ETHER|FORMIC ACID|TETRAETHYLENE GLYCOL,117
+pdb_00008aom,8AOM,Programmed cell death 1 ligand 1,222
+pdb_00008apy,8APY,"ER lumen protein-retaining receptor 2|(2R)-2,3-dihydroxypropyl (9Z)-octadec-9-enoate",212
+pdb_00008av2,8AV2,Leptin receptor|SULFATE ION,198
+pdb_00008b01,8B01,"Putative TRAP-type C4-dicarboxylate transport system, small permease component|Putative TRAP-type C4-dicarboxylate transport system, large permease component",170
+pdb_00008b17,8B17,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b18,8B18,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b19,8B19,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1a,8B1A,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1b,8B1B,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1c,8B1C,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1d,8B1D,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1e,8B1E,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1f,8B1F,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1g,8B1G,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1h,8B1H,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1i,8B1I,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1j,8B1J,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008b1k,8B1K,Dipeptide and tripeptide permease B|DODECYL-BETA-D-MALTOSIDE,489
+pdb_00008bb7,8BB7,Plexin-B1|2-acetamido-2-deoxy-beta-D-glucopyranose,523
+pdb_00008be3,8BE3,Isoform 2B of GTPase KRas,190
+pdb_00008be4,8BE4,Isoform 2B of GTPase KRas|Son of sevenless homolog 1,190
+pdb_00008be5,8BE5,Son of sevenless homolog 1|Isoform 2B of GTPase KRas,507
+pdb_00008bf4,8BF4,Plexin-B1|2-acetamido-2-deoxy-beta-D-glucopyranose,523
+pdb_00008bh5,8BH5,Spike protein S1|GLYCEROL,202
+pdb_00008bzy,8BZY,Solute carrier family 40 member 1,580
+pdb_00008c3k,8C3K,Phage repressor protein CI,74
+pdb_00008c3l,8C3L,Phage repressor protein CI|IODIDE ION,66
+pdb_00008c9x,8C9X,Neuronal acetylcholine receptor subunit alpha-7|2-acetamido-2-deoxy-beta-D-glucopyranose,388
+pdb_00008cau,8CAU,Neuronal acetylcholine receptor subunit alpha-7|Nanobody C4|2-acetamido-2-deoxy-beta-D-glucopyranose,492
+pdb_00008cd0,8CD0,Bifunctional heparan sulfate N-deacetylase/N-sulfotransferase 1,882
+pdb_00008ce4,8CE4,Neuronal acetylcholine receptor subunit alpha-7|Nanobody E3|2-acetamido-2-deoxy-beta-D-glucopyranose,388
+pdb_00008chs,8CHS,Bifunctional heparan sulfate N-deacetylase/N-sulfotransferase 1,805
+pdb_00008ci1,8CI1,Neuronal acetylcholine receptor subunit alpha-7|Nanobody E3|2-acetamido-2-deoxy-beta-D-glucopyranose,388
+pdb_00008cii,8CII,Spike protein S2',202
+pdb_00008cni,8CNI,Solute carrier family 15 member 4,581
+pdb_00008dlx,8DLX,Spike glycoprotein,1288
+pdb_00008dly,8DLY,Spike glycoprotein,1288
+pdb_00008dlz,8DLZ,Spike glycoprotein,1288
+pdb_00008dm0,8DM0,Spike glycoprotein,1288
+pdb_00008dp0,8DP0,"Phosphatidylinositol 4,5-bisphosphate 3-kinase catalytic subunit gamma isoform",1102
+pdb_00008dqu,8DQU,Non-structural protein 9,113
+pdb_00008dt8,8DT8,Spike glycoprotein,1280
+pdb_00008dtn,8DTN,B-cell lymphoma/leukemia 11A|Nanobody 6101|MAGNESIUM ION|ZINC ION,30
+pdb_00008dyp,8DYP,Cystinosin,332
+pdb_00008e0e,8E0E,Voltage-dependent L-type calcium channel subunit beta-2,349
+pdb_00008e0g,8E0G,Mu-type opioid receptor,296
+pdb_00008e3x,8E3X,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008e3y,8E3Y,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008e3z,8E3Z,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008ee2,8EE2,CFTR inhibitory factor,301
+pdb_00008eln,8ELN,CFTR inhibitory factor,301
+pdb_00008elo,8ELO,Spike protein S1,205
+pdb_00008elp,8ELP,Spike protein S1,205
+pdb_00008elq,8ELQ,Spike protein S1,205
+pdb_00008emy,8EMY,"GII.4 P domain|1,2-ETHANEDIOL",307
+pdb_00008emz,8EMZ,"GII.17 P domain|1,2-ETHANEDIOL",305
+pdb_00008en0,8EN0,Capsid protein VP1,308
+pdb_00008en1,8EN1,GII.4 P domain,317
+pdb_00008en2,8EN2,GII.10 P domain,315
+pdb_00008en3,8EN3,Capsid protein VP1,308
+pdb_00008en4,8EN4,"VP1|1,2-ETHANEDIOL",308
+pdb_00008en5,8EN5,"GII.4 P domain|1,2-ETHANEDIOL",317
+pdb_00008en6,8EN6,GII.4 P domain,307
+pdb_00008et0,8ET0,Prostaglandin G/H synthase 2,587
+pdb_00008evd,8EVD,CFTR inhibitory factor,301
+pdb_00008ew6,8EW6,T-cell surface glycoprotein CD8 alpha chain,129
+pdb_00008f0j,8F0J,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008f0k,8F0K,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008f2a,8F2A,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008f2b,8F2B,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008f6u,8F6U,CFTR inhibitory factor,301
+pdb_00008f6v,8F6V,CFTR inhibitory factor,301
+pdb_00008f76,8F76,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008f8w,8F8W,afucosylated IgG1 fragment|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-3)-[2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,224
+pdb_00008f8x,8F8X,Uncharacterized protein DKFZp686C11235|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-3)-[2-acetamido-2-deoxy-beta-D-glucopyranose-(1-2)-alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,224
+pdb_00008fif,8FIF,Single Domain Camelid Nanobody VHH A2.3|Microcystin-LR,129
+pdb_00008fis,8FIS,Envelope glycoprotein gp120|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,481
+pdb_00008flq,8FLQ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008flr,8FLR,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008fls,8FLS,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008flt,8FLT,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008flu,8FLU,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008fu6,8FU6,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008fxs,8FXS,Transforming growth factor beta-2 proprotein,393
+pdb_00008fxv,8FXV,Transforming growth factor beta-2 proprotein,393
+pdb_00008g0i,8G0I,Green fluorescent protein|SODIUM ION,253
+pdb_00008g0w,8G0W,VP1,311
+pdb_00008g2y,8G2Y,MiniG alpha s/q chimera|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,423
+pdb_00008g70,8G70,Spike glycoprotein|2-acetamido-2-deoxy-beta-D-glucopyranose,1234
+pdb_00008g73,8G73,Spike glycoprotein,1234
+pdb_00008g74,8G74,Spike glycoprotein,1234
+pdb_00008g75,8G75,Spike glycoprotein,1234
+pdb_00008g77,8G77,Spike glycoprotein,1234
+pdb_00008g78,8G78,Spike glycoprotein,1234
+pdb_00008g7a,8G7A,Spike glycoprotein,1234
+pdb_00008g7b,8G7B,Spike glycoprotein,1234
+pdb_00008gd9,8GD9,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00008gda,8GDA,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008gdb,8GDB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008ghr,8GHR,"Ectonucleotide pyrophosphatase/phosphodiesterase family member 1, secreted form, Immunoglobulin gamma-1 heavy chain fusion|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose",1015
+pdb_00008gjr,8GJR,CFTR inhibitory factor,295
+pdb_00008gq5,8GQ5,NAD(+) hydrolase SARM1,724
+pdb_00008gsi,8GSI,light chain,214
+pdb_00008gw8,8GW8,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,359
+pdb_00008gz3,8GZ3,7D5 Fab heavy chain|7D5 Fab light chain,215
+pdb_00008gz5,8GZ5,"Spike protein S1|1,2-ETHANEDIOL",206
+pdb_00008h3m,8H3M,Spike glycoprotein,1249
+pdb_00008h3x,8H3X,Fragilysin,397
+pdb_00008h3y,8H3Y,Fragilysin,397
+pdb_00008h4i,8H4I,engineered mini Galpha-S subunit|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008h4k,8H4K,engineered mini Galpha-Q subunit|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008h4l,8H4L,engineered mini Galpha-Q subunit|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008h5t,8H5T,Spike protein S1,218
+pdb_00008h5u,8H5U,Spike protein S1,218
+pdb_00008h63,8H63,Internalin A|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID|GLYCEROL,462
+pdb_00008h64,8H64,Internalin A|CHLORIDE ION,462
+pdb_00008h91,8H91,Spike protein S1,194
+pdb_00008ha0,8HA0,Guanine nucleotide-binding protein g(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008haf,8HAF,Guanine nucleotide-binding protein G(s) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008hbi,8HBI,VP1 of capsid protein,211
+pdb_00008hbj,8HBJ,VP3 of capsid protein,221
+pdb_00008hbv,8HBV,Mitochondrial brown fat uncoupling protein 1,363
+pdb_00008hbw,8HBW,Mitochondrial brown fat uncoupling protein 1,363
+pdb_00008hdo,8HDO,Chimeric miniGs|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008hdp,8HDP,Chimeric miniGs|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008heg,8HEG,VP3 of capsid protein,221
+pdb_00008hix,8HIX,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00008hj0,8HJ0,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00008hj1,8HJ1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,259
+pdb_00008hj5,8HJ5,Guanine nucleotide-binding protein G(q) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008hmp,8HMP,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00008hmv,8HMV,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,338
+pdb_00008hn1,8HN1,Alpha-1A adrenergic receptor,346
+pdb_00008hr2,8HR2,Spike protein S1,219
+pdb_00008hti,8HTI,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,393
+pdb_00008hxq,8HXQ,Nanobody1|Tumor necrosis factor receptor superfamily member 17,125
+pdb_00008hxr,8HXR,Nanobody2|Tumor necrosis factor receptor superfamily member 17,124
+pdb_00008i2g,8I2G,chimera of Guanine nucleotide-binding protein G(s) subunit alpha and Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,259
+pdb_00008i4f,8I4F,Spike glycoprotein,1295
+pdb_00008idi,8IDI,Spike protein S1|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-[alpha-D-mannopyranose-(1-3)][alpha-D-mannopyranose-(1-6)]2-acetamido-2-deoxy-beta-D-glucopyranose,229
+pdb_00008ido,8IDO,Spike protein S1|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,229
+pdb_00008iee,8IEE,Spike protein S1,229
+pdb_00008ifn,8IFN,Spike glycoprotein|alpha-D-mannopyranose-(1-3)-beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,1347
+pdb_00008ilx,8ILX,MCherry fluorescent protein,235
+pdb_00008im0,8IM0,MCherry fluorescent protein,235
+pdb_00008im1,8IM1,MCherry fluorescent protein|SULFATE ION,235
+pdb_00008ioc,8IOC,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,HiBiT",361
+pdb_00008iod,8IOD,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,HiBiT",361
+pdb_00008iq4,8IQ4,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00008iq6,8IQ6,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00008irr,8IRR,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008itf,8ITF,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008itl,8ITL,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008itm,8ITM,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008iuk,8IUK,G subunit alpha (q)|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008ium,8IUM,G subunit alpha (q)|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008iw9,8IW9,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008izb,8IZB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008j1n,8J1N,Mitochondrial brown fat uncoupling protein 1,363
+pdb_00008j5j,8J5J,Spike protein S1,219
+pdb_00008j9n,8J9N,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,Guanine nucleotide-binding protein G(q) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",249
+pdb_00008j9o,8J9O,anti-BRIL Fab Light Chain,224
+pdb_00008jh7,8JH7,anti-BRIL Fab Light chain,212
+pdb_00008jhb,8JHB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,270
+pdb_00008jhc,8JHC,anti-BRIL Fab Light chain,212
+pdb_00008jhi,8JHI,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,248
+pdb_00008jip,8JIP,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008jiq,8JIQ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008jir,8JIR,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008jis,8JIS,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,356
+pdb_00008jit,8JIT,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008jiu,8JIU,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008jlz,8JLZ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008jr9,8JR9,Guanine nucleotide-binding protein G(s) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008jru,8JRU,"Beta-arrestin 1 and single-chain fragment variable 30 (scFv30)|HA signal peptide,HPC4 purification tag,Glucagon receptor,C-terminal tail of Vasopressin V2 receptor",627
+pdb_00008jrv,8JRV,"Beta-arrestin 1 and single-chain fragment variable 30 (scFv30)|HA signal peptide,HPC4 purification tag,Glucagon receptor,C-terminal tail of Vasopressin V2 receptor",627
+pdb_00008jsr,8JSR,Engineered G-alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008jtw,8JTW,Solute carrier family 22 member 1,566
+pdb_00008jtx,8JTX,Solute carrier family 22 member 1,566
+pdb_00008jty,8JTY,Solute carrier family 22 member 1,566
+pdb_00008jva,8JVA,Spike protein S2'|2-acetamido-2-deoxy-beta-D-glucopyranose,300
+pdb_00008jxs,8JXS,"D(1A) dopamine receptor|Maltose/maltodextrin-binding periplasmic protein,Immunoglobulin G-binding protein A,Immunoglobulin G-binding protein G",352
+pdb_00008k33,8K33,Superoxide dismutase [Cu-Zn],153
+pdb_00008k3a,8K3A,Superoxide dismutase [Cu-Zn],153
+pdb_00008k3k,8K3K,Spike protein S1,248
+pdb_00008k3l,8K3L,Superoxide dismutase [Cu-Zn],153
+pdb_00008k46,8K46,Spike glycoprotein,1288
+pdb_00008k4q,8K4Q,Interleukin-4 receptor subunit alpha,214
+pdb_00008k8j,8K8J,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,263
+pdb_00008kae,8KAE,NbFab chain L,216
+pdb_00008kgk,8KGK,"Guanine nucleotide-binding protein G(olf) subunit alpha,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",249
+pdb_00008kh4,8KH4,"Guanine nucleotide-binding protein G(olf) subunit alpha,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",249
+pdb_00008kh5,8KH5,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00008oi2,8OI2,Albumin,581
+pdb_00008omu,8OMU,Solute carrier family 22 member 6,547
+pdb_00008omz,8OMZ,Uracil permease|nonyl beta-D-glucopyranoside|PENTAETHYLENE GLYCOL,437
+pdb_00008opr,8OPR,S-layer protein EA1|SULFATE ION,665
+pdb_00008oq3,8OQ3,Complement C3|nanobody hC3Nb1 with mutation,1641
+pdb_00008oud,8OUD,Neutral amino acid transporter B(0)|Nanobody 469,541
+pdb_00008owt,8OWT,Spike protein S1,210
+pdb_00008oww,8OWW,"Spike protein S2'|1,2-ETHANEDIOL|GLYCEROL|NITRATE ION",202
+pdb_00008ozb,8OZB,Nucleoporin NUP35,76
+pdb_00008p7w,8P7W,ATP-binding cassette sub-family G member 2,655
+pdb_00008p8a,8P8A,ATP-binding cassette sub-family G member 2,655
+pdb_00008p8j,8P8J,ATP-binding cassette sub-family G member 2,655
+pdb_00008pe1,8PE1,"1,3-beta-glucanosyltransferase|2-acetamido-2-deoxy-beta-D-glucopyranose",458
+pdb_00008pe2,8PE2,"1,3-beta-glucanosyltransferase|PHOSPHATE ION",451
+pdb_00008pet,8PET,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,490
+pdb_00008pih,8PIH,Phospholipase A2,133
+pdb_00008pij,8PIJ,"Pilin|SN-GLYCEROL-3-PHOSPHATE|(2~{R})-~{N}-[(2~{R},3~{S},4~{S},5~{R},6~{R})-5-acetamido-2-methyl-4,6-bis(oxidanyl)oxan-3-yl]-2,3-bis(oxidanyl)propanamide",161
+pdb_00008piz,8PIZ,"Pilin|SN-GLYCEROL-3-PHOSPHATE|2,4-bisacetamido-2,4,6-trideoxy-beta-D-glucopyranose",161
+pdb_00008pjp,8PJP,"Pilin|(2~{R})-~{N}-[(2~{R},3~{S},4~{S},5~{R},6~{R})-5-acetamido-2-methyl-4,6-bis(oxidanyl)oxan-3-yl]-2,3-bis(oxidanyl)propanamide",161
+pdb_00008pm2,8PM2,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00008pnl,8PNL,Putative triacylglyceride transporter,543
+pdb_00008pnu,8PNU,Styrene oxide isomerase|Nanobody,183
+pdb_00008pnv,8PNV,Styrene oxide isomerase|Nanobody,183
+pdb_00008pok,8POK,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008pyr,8PYR,"Cyclin-dependent kinase 7|1,2-ETHANEDIOL",346
+pdb_00008q6k,8Q6K,"Human IgD Fab heavy chain|Human IgD Fab light chain|1,2-ETHANEDIOL",227
+pdb_00008q6r,8Q6R,Properdin|beta-D-glucopyranose-(1-3)-alpha-L-fucopyranose,221
+pdb_00008q7o,8Q7O,Frizzled-3|DIMETHYL SULFOXIDE|SULFATE ION,124
+pdb_00008q7s,8Q7S,Spike protein S1,196
+pdb_00008q93,8Q93,Spike protein S1,196
+pdb_00008q94,8Q94,Spike protein S1,187
+pdb_00008q95,8Q95,Spike protein S1,187
+pdb_00008qf3,8QF3,Nanobody H11,128
+pdb_00008qf4,8QF4,Activity-regulated cytoskeleton-associated protein|PHOSPHATE ION,75
+pdb_00008qf5,8QF5,Activity-regulated cytoskeleton-associated protein,75
+pdb_00008qgx,8QGX,Neutrophil elastase,218
+pdb_00008qj2,8QJ2,"Soluble cytochrome b562,Melanocortin receptor 4,Red fluorescent protein drFP583",729
+pdb_00008qot,8QOT,Mu-type opioid receptor,482
+pdb_00008qrg,8QRG,Spike protein S1|GLYCEROL,202
+pdb_00008qw4,8QW4,Frizzled-3,525
+pdb_00008qz2,8QZ2,Potassium channel subfamily K member 10,274
+pdb_00008qz3,8QZ3,Potassium channel subfamily K member 10,274
+pdb_00008qz4,8QZ4,Potassium channel subfamily K member 10,282
+pdb_00008qz6,8QZ6,Isoform 2 of Ceramide synthase 6|2-acetamido-2-deoxy-beta-D-glucopyranose,357
+pdb_00008qz7,8QZ7,Isoform 2 of Ceramide synthase 6|2-acetamido-2-deoxy-beta-D-glucopyranose,357
+pdb_00008r61,8R61,HMM5 IgE light chain,217
+pdb_00008rby,8RBY,Spike protein S1,203
+pdb_00008rj7,8RJ7,Spike protein S1,203
+pdb_00008rla,8RLA,ATP-dependent DNA helicase Q5,442
+pdb_00008rmk,8RMK,Calcium homeostasis modulator protein 2,331
+pdb_00008rmm,8RMM,Calcium homeostasis modulator protein 4,322
+pdb_00008rqf,8RQF,Light chain of Fab3,215
+pdb_00008rrs,8RRS,Ryanodine receptor 2,4966
+pdb_00008rrv,8RRV,Ryanodine receptor 1,5037
+pdb_00008rrx,8RRX,Ryanodine receptor 1,5027
+pdb_00008rs0,8RS0,Ryanodine receptor 1,5027
+pdb_00008rtf,8RTF,Pyruvate kinase,514
+pdb_00008rvr,8RVR,Pyruvate kinase|GLYCEROL,514
+pdb_00008rwf,8RWF,S-layer protein sap,177
+pdb_00008s0l,8S0L,Transmembrane protease serine 2,395
+pdb_00008s0n,8S0N,Transmembrane protease serine 2,397
+pdb_00008s2t,8S2T,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008s4u,8S4U,Thiamine transporter 2,535
+pdb_00008s5u,8S5U,Thiamine transporter 2|3-(4-AMINO-2-METHYL-PYRIMIDIN-5-YLMETHYL)-5-(2-HYDROXY-ETHYL)-4-METHYL-THIAZOL-3-IUM,535
+pdb_00008s5w,8S5W,Thiamine transporter 2,535
+pdb_00008s5z,8S5Z,Thiamine transporter 2,535
+pdb_00008s79,8S79,Nod-factor receptor 5|ACETATE ION,288
+pdb_00008sfx,8SFX,Green fluorescent protein|SODIUM ION|PHOSPHATE ION,253
+pdb_00008sfz,8SFZ,Green fluorescent protein|SODIUM ION,253
+pdb_00008sk5,8SK5,Spike protein S1,231
+pdb_00008smv,8SMV,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008snc,8SNC,Hyaluronan synthase,574
+pdb_00008snd,8SND,"Hyaluronan synthase|1,2-Distearoyl-sn-glycerophosphoethanolamine",574
+pdb_00008sne,8SNE,"Hyaluronan synthase|1,2-Distearoyl-sn-glycerophosphoethanolamine",574
+pdb_00008sos,8SOS,Antigen-presenting glycoprotein CD1d,347
+pdb_00008t58,8T58,Fab heavy chain,238
+pdb_00008t60,8T60,Melibiose permease,485
+pdb_00008t7h,8T7H,Metabotropic glutamate receptor 5,881
+pdb_00008t8m,8T8M,Metabotropic glutamate receptor 5,881
+pdb_00008t9y,8T9Y,Fab heavy chain,238
+pdb_00008tao,8TAO,Metabotropic glutamate receptor 5,881
+pdb_00008tb7,8TB7,Fab24 BAK5 light chain,214
+pdb_00008th3,8TH3,"AT118-H nanobody, Type-1 angiotensin II receptor, Soluble cytochrome b562 complex",582
+pdb_00008th4,8TH4,"Type-1 angiotensin II receptor Soluble cytochrome b562 complex|[2-butyl-5-chloranyl-3-[[4-[2-(2H-1,2,3,4-tetrazol-5-yl)phenyl]phenyl]methyl]imidazol-4-yl]methanol",433
+pdb_00008tii,8TII,Fab7 light chain,215
+pdb_00008tnh,8TNH,HIV-1 BG505 DS-SOSIP gp120|2-acetamido-2-deoxy-beta-D-glucopyranose,481
+pdb_00008tq1,8TQ1,HIV-1 Envelope Glycoprotein BG505 SOSIP.664 gp120|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|alpha-D-mannopyranose-(1-3)-beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,516
+pdb_00008tw3,8TW3,Fusion glycoprotein,542
+pdb_00008tyw,8TYW,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,350
+pdb_00008tzu,8TZU,Spike protein S1|GLYCEROL,275
+pdb_00008u26,8U26,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00008u3s,8U3S,Tudor-interacting repair regulator protein,207
+pdb_00008u4v,8U4V,COP-1 sFab Light Chain,215
+pdb_00008ug9,8UG9,Spike glycoprotein|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,1230
+pdb_00008uhb,8UHB,"Soluble cytochrome b562,Beta-2 adrenergic receptor,Trace amine-associated receptor 1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short",524
+pdb_00008ukv,8UKV,Epidermal growth factor receptor,357
+pdb_00008uo9,8UO9,Synaptic vesicle glycoprotein 2A,680
+pdb_00008uvy,8UVY,RAC-alpha serine/threonine-protein kinase,438
+pdb_00008uw2,8UW2,RAC-alpha serine/threonine-protein kinase,438
+pdb_00008uw7,8UW7,"RAC-alpha serine/threonine-protein kinase|1,2-ETHANEDIOL",438
+pdb_00008uw9,8UW9,RAC-alpha serine/threonine-protein kinase,438
+pdb_00008uxv,8UXV,miniGs399|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008uxy,8UXY,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008uy0,8UY0,miniGs399|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008uy6,8UY6,Aquaporin Z,258
+pdb_00008uyq,8UYQ,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008v5a,8V5A,Fusion glycoprotein F0,491
+pdb_00008v5k,8V5K,Fusion glycoprotein F0,498
+pdb_00008v62,8V62,Fusion glycoprotein F0,516
+pdb_00008vyl,8VYL,Hemoglobin subunit alpha|Hemoglobin subunit beta,142
+pdb_00008w1v,8W1V,"Beta-2 adrenergic receptor,Endolysin",549
+pdb_00008w87,8W87,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008w88,8W88,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008w89,8W89,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008w8a,8W8A,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008w8q,8W8Q,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008w8w,8W8W,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008w8x,8W8X,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008w8y,8W8Y,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00008w90,8W90,T-cell surface glycoprotein CD4,178
+pdb_00008wa3,8WA3,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,O-antigen polymerase",394
+pdb_00008wc6,8WC6,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00008wcg,8WCG,Spike protein S1|aSR347 nanobody,197
+pdb_00008weo,8WEO,Fragilysin|ZINC ION,186
+pdb_00008wg7,8WG7,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008wg8,8WG8,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008wjx,8WJX,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,265
+pdb_00008wnp,8WNP,VL Chains,215
+pdb_00008wo4,8WO4,VL,215
+pdb_00008wst,8WST,Guanine nucleotide-binding protein G(q) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00008ww2,8WW2,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,387
+pdb_00008wyj,8WYJ,Spike glycoprotein,1123
+pdb_00008x79,8X79,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,GNAS complex locus,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",249
+pdb_00008x7a,8X7A,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",249
+pdb_00008xfp,8XFP,Leucine-rich repeat-containing G-protein coupled receptor 4,951
+pdb_00008xfs,8XFS,Leucine-rich repeat-containing G-protein coupled receptor 4,791
+pdb_00008xft,8XFT,Leucine-rich repeat-containing G-protein coupled receptor 4,951
+pdb_00008xgr,8XGR,"Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,eGt-alpha",374
+pdb_00008xio,8XIO,G-alpha-i|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008xip,8XIP,G-alpha i|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008xiq,8XIQ,G-alpha i|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008xir,8XIR,G-alpha i|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008xk2,8XK2,Spike protein S1,219
+pdb_00008xki,8XKI,Spike glycoprotein,1288
+pdb_00008xld,8XLD,Fluorescent protein,217
+pdb_00008xof,8XOF,G protein subunit q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008xps,8XPS,Nipah virus Bangladesh string G protein,602
+pdb_00008xqj,8XQJ,"Soluble cytochrome b562,Apelin receptor",477
+pdb_00008xql,8XQL,Guanine nucleotide-binding protein G(t) subunit alpha-3|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,264
+pdb_00008xqr,8XQR,Guanine nucleotide-binding protein G(t) subunit alpha-3|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,264
+pdb_00008xt9,8XT9,Leucine-rich repeat-containing G-protein coupled receptor 4,951
+pdb_00008xum,8XUM,Leucine-rich repeat-containing G-protein coupled receptor 4,951
+pdb_00008xve,8XVE,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008xvh,8XVH,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008xvi,8XVI,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00008xvj,8XVJ,anti-BRIL Fab Light chain,235
+pdb_00008xvk,8XVK,anti-BRIL Fab Light chain,235
+pdb_00008xvl,8XVL,anti-BRIL Fab Light chain,235
+pdb_00008y4w,8Y4W,N-acetylneuraminate transporter small subunit,664
+pdb_00008y4x,8Y4X,N-acetylneuraminate transporter small subunit,664
+pdb_00008y53,8Y53,Guanine nucleotide-binding protein G(q) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008y69,8Y69,Leucine-rich repeat-containing G-protein coupled receptor 4,788
+pdb_00008y9s,8Y9S,Albumin,591
+pdb_00008y9t,8Y9T,Albumin,591
+pdb_00008y9u,8Y9U,Albumin,591
+pdb_00008y9z,8Y9Z,Protein translocase subunit SecE|Protein translocase subunit SecY,70
+pdb_00008ya0,8YA0,Protein translocase subunit SecA|Green fluorescent protein,765
+pdb_00008yaf,8YAF,Superoxide dismutase [Cu-Zn]|NB2,153
+pdb_00008ybl,8YBL,Enterotoxin type B,240
+pdb_00008ybm,8YBM,Enterotoxin type B,240
+pdb_00008ybn,8YBN,Enterotoxin type B,240
+pdb_00008ybo,8YBO,Enterotoxin type B,240
+pdb_00008ybp,8YBP,Enterotoxin type B,240
+pdb_00008yfo,8YFO,Guanine nucleotide-binding protein G(s) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008yg4,8YG4,Guanine nucleotide-binding protein G(s) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008yj8,8YJ8,Iron ABC transporter substrate-binding lipoprotein MtsA,280
+pdb_00008ykd,8YKD,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008yn3,8YN3,"Engineered guanine nucleotide,binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",246
+pdb_00008yns,8YNS,Antibody 1B3 Fab light chain,220
+pdb_00008ynt,8YNT,Antibody 1B3 Fab light chain,220
+pdb_00008yot,8YOT,LILRB3,476
+pdb_00008ysf,8YSF,Spike glycoprotein,212
+pdb_00008ysh,8YSH,Spike glycoprotein,209
+pdb_00008yut,8YUT,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,378
+pdb_00008yvj,8YVJ,"Toxin A|1,2-ETHANEDIOL|PHOSPHATE ION",121
+pdb_00008yvo,8YVO,"Toxin A|1,2-ETHANEDIOL",69
+pdb_00008yw3,8YW3,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008yw4,8YW4,Mini-Gs|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008yw5,8YW5,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008yw6,8YW6,Mitochondrial pyruvate carrier 2,151
+pdb_00008yw8,8YW8,Mitochondrial pyruvate carrier 2,151
+pdb_00008yw9,8YW9,Mitochondrial pyruvate carrier 1|Mitochondrial pyruvate carrier 2,120
+pdb_00008ywf,8YWF,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",361
+pdb_00008yy8,8YY8,minGas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00008z74,8Z74,"Soluble cytochrome b562,Apelin receptor",477
+pdb_00008z7j,8Z7J,"Soluble cytochrome b562,Apelin receptor",477
+pdb_00008z8m,8Z8M,Tumor necrosis factor,157
+pdb_00008z8v,8Z8V,Serum albumin,585
+pdb_00008z9o,8Z9O,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,338
+pdb_00008zbb,8ZBB,anti-BRIL Fab Light chain,212
+pdb_00008zce,8ZCE,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,402
+pdb_00008zcf,8ZCF,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,402
+pdb_00008zer,8ZER,Spike protein S1,235
+pdb_00008zf9,8ZF9,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00008zh8,8ZH8,"Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,Guanine nucleotide-binding protein G(i) subunit alpha-2,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",326
+pdb_00008zoy,8ZOY,Sodium-dependent noradrenaline transporter,571
+pdb_00008zp1,8ZP1,Sodium-dependent noradrenaline transporter,571
+pdb_00008zp2,8ZP2,Sodium-dependent noradrenaline transporter,571
+pdb_00008zpb,8ZPB,Sodium-dependent noradrenaline transporter,571
+pdb_00008zr5,8ZR5,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008zrd,8ZRD,Spike protein S1,220
+pdb_00008zrk,8ZRK,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008zsj,8ZSJ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00008zsp,8ZSP,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00008zss,8ZSS,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00008zsv,8ZSV,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00008zvz,8ZVZ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00008zw0,8ZW0,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009ato,9ATO,Spike glycoprotein,1230
+pdb_00009atp,9ATP,Spike glycoprotein,1230
+pdb_00009au0,9AU0,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009auc,9AUC,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009axf,9AXF,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Adenylate cyclase-stimulating G alpha protein|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",246
+pdb_00009b2c,9B2C,PD33 Fab kappa light chain,219
+pdb_00009b70,9B70,Phospho-N-acetylmuramoyl-pentapeptide-transferase,365
+pdb_00009b71,9B71,Phospho-N-acetylmuramoyl-pentapeptide-transferase,365
+pdb_00009b9y,9B9Y,"Cannabinoid receptor 1,Glycogen synthase",535
+pdb_00009b9z,9B9Z,"Cannabinoid receptor 1,Glycogen synthase",535
+pdb_00009ba0,9BA0,"Cannabinoid receptor 1,Glycogen synthase",535
+pdb_00009bhl,9BHL,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00009bhm,9BHM,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00009bi6,9BI6,miniGsq|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009bia,9BIA,Ninjurin-1|Nb538,170
+pdb_00009bip,9BIP,miniGs|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,261
+pdb_00009bir,9BIR,Solute carrier family 15 member 2,738
+pdb_00009bis,9BIS,Solute carrier family 15 member 2,738
+pdb_00009bit,9BIT,Solute carrier family 15 member 2,738
+pdb_00009biu,9BIU,Solute carrier family 15 member 2,738
+pdb_00009bjk,9BJK,Mu-type opioid receptor,426
+pdb_00009blb,9BLB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009blc,9BLC,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009blw,9BLW,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009bp3,9BP3,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009bq3,9BQ3,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009bsu,9BSU,Envelope glycoprotein,706
+pdb_00009bsv,9BSV,Envelope glycoprotein|alpha-D-mannopyranose-(1-4)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]alpha-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,706
+pdb_00009bt8,9BT8,Beta-arrestin-1|Vasopressin V2 receptor,392
+pdb_00009btw,9BTW,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009bub,9BUB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009buc,9BUC,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(I)/G(S)/G(O) subunit gamma-2,394
+pdb_00009bud,9BUD,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009byo,9BYO,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009c0k,9C0K,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009cmi,9CMI,COP-1 sFab Light Chain,238
+pdb_00009co6,9CO6,Spike glycoprotein|Nanosota-9,1252
+pdb_00009co7,9CO7,Spike glycoprotein|Nanosota-9,1229
+pdb_00009co8,9CO8,Spike glycoprotein|Nanosota-9,1253
+pdb_00009co9,9CO9,Spike glycoprotein|Nanosota-9,1243
+pdb_00009con,9CON,"Potassium voltage-gated channel subfamily A member 3/mVenus fusion protein,Green fluorescent protein|A0194009G09 nanobody",856
+pdb_00009cty,9CTY,"Potassium voltage-gated channel subfamily A member 3/mVenus fusion protein,Green fluorescent protein",856
+pdb_00009cx3,9CX3,Beta-arrestin-1|Vasopressin V2 receptor,392
+pdb_00009cy1,9CY1,Solute carrier organic anion transporter family member 1B1,717
+pdb_00009cy3,9CY3,Solute carrier organic anion transporter family member 1B1,717
+pdb_00009cy4,9CY4,Solute carrier organic anion transporter family member 1B1,717
+pdb_00009d3e,9D3E,anti-BRIL Fab Light chain,233
+pdb_00009d3g,9D3G,anti-BRIL Fab Light chain,233
+pdb_00009det,9DET,V-type proton ATPase 116 kDa subunit a 4,863
+pdb_00009dvq,9DVQ,"Antiplasmin-cleaving enzyme FAP, soluble form",747
+pdb_00009dvr,9DVR,"Antiplasmin-cleaving enzyme FAP, soluble form",747
+pdb_00009e2a,9E2A,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009e76,9E76,V-type proton ATPase subunit c,160
+pdb_00009e7k,9E7K,Isoform 3 of Ubiquitin carboxyl-terminal hydrolase isozyme L5|Proteasomal ubiquitin receptor ADRM1,328
+pdb_00009e7l,9E7L,V-type proton ATPase subunit c'|V-type proton ATPase subunit c|Nanobody 2WVA7,164
+pdb_00009e7n,9E7N,Gametocyte surface protein P230,288
+pdb_00009e7o,9E7O,"Gametocyte surface protein P230|1,2-ETHANEDIOL",288
+pdb_00009e7p,9E7P,Gametocyte surface protein P230|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|CITRIC ACID,288
+pdb_00009e9s,9E9S,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009ea9,9EA9,Botulinum neurotoxin type A,1296
+pdb_00009eah,9EAH,"Nanobody AT209,Type-1 angiotensin II receptor,Soluble cytochrome b562|Olmesartan",580
+pdb_00009eai,9EAI,"Nanobody AT206,Type-1 angiotensin II receptor,Soluble cytochrome b562|[2-butyl-5-chloranyl-3-[[4-[2-(2H-1,2,3,4-tetrazol-5-yl)phenyl]phenyl]methyl]imidazol-4-yl]methanol",583
+pdb_00009eaj,9EAJ,"Nanobody AT206,Type-1 angiotensin II receptor,Soluble cytochrome b562",583
+pdb_00009eb9,9EB9,Mucolipin-1,580
+pdb_00009eba,9EBA,Mucolipin-1,580
+pdb_00009ebn,9EBN,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009ebo,9EBO,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009ebq,9EBQ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009ee5,9EE5,anti-BRIL Fab Light Chain,214
+pdb_00009ee8,9EE8,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,345
+pdb_00009ee9,9EE9,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,345
+pdb_00009eea,9EEA,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,345
+pdb_00009ehs,9EHS,BAG2 Anti-BRIL Fab Light Chain,215
+pdb_00009ei0,9EI0,"Potassium voltage-gated channel subfamily A member 3,Green fluorescent protein",856
+pdb_00009ei5,9EI5,anti-BRIL Fab Light Chain,214
+pdb_00009ejz,9EJZ,Guanine nucleotide-binding protein Gq chimera|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009ekh,9EKH,anti-BRIL Fab Light Chain,214
+pdb_00009emy,9EMY,non-specific serine/threonine protein kinase|Nanobody 2G9,413
+pdb_00009en2,9EN2,Procollagen C-endopeptidase enhancer 1|GLYCEROL,302
+pdb_00009ena,9ENA,Glucosylceramidase|SULFATE ION,497
+pdb_00009eot,9EOT,Isoform 2 of Ceramide synthase 6,357
+pdb_00009ert,9ERT,"2',3'-cyclic-nucleotide 3'-phosphodiesterase",220
+pdb_00009eru,9ERU,"2',3'-cyclic-nucleotide 3'-phosphodiesterase",220
+pdb_00009erw,9ERW,"2',3'-cyclic-nucleotide 3'-phosphodiesterase",220
+pdb_00009etj,9ETJ,"2',3'-cyclic-nucleotide 3'-phosphodiesterase|CALCIUM ION",220
+pdb_00009etl,9ETL,"2',3'-cyclic-nucleotide 3'-phosphodiesterase",220
+pdb_00009ew2,9EW2,"GNAS complex locus,Isoform 4 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",248
+pdb_00009ezh,9EZH,V-set and immunoglobulin domain-containing protein 4|GLYCEROL,118
+pdb_00009ezi,9EZI,V-set and immunoglobulin domain-containing protein 4,118
+pdb_00009ezu,9EZU,V-set and immunoglobulin domain-containing protein 4,127
+pdb_00009ezv,9EZV,"V-set and immunoglobulin domain-containing protein 4|1,2-ETHANEDIOL",127
+pdb_00009ezw,9EZW,"V-set and immunoglobulin domain-containing protein 4|1,2-ETHANEDIOL",127
+pdb_00009faj,9FAJ,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,413
+pdb_00009fak,9FAK,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,413
+pdb_00009fam,9FAM,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,413
+pdb_00009fap,9FAP,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,405
+pdb_00009faq,9FAQ,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,405
+pdb_00009fau,9FAU,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,439
+pdb_00009fav,9FAV,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,439
+pdb_00009faw,9FAW,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID,443
+pdb_00009fax,9FAX,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,439
+pdb_00009fc2,9FC2,Spike protein S1|ACETATE ION,207
+pdb_00009ffl,9FFL,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffm,9FFM,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffn,9FFN,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffo,9FFO,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffp,9FFP,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffq,9FFQ,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffr,9FFR,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffs,9FFS,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009fft,9FFT,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffu,9FFU,Gamma-aminobutyric acid receptor subunit beta-3|alpha-D-mannopyranose-(1-3)-[alpha-D-mannopyranose-(1-6)]beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,395
+pdb_00009ffv,9FFV,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009ffw,9FFW,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009ffy,9FFY,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009ffz,9FFZ,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009fg1,9FG1,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009fg2,9FG2,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009fg3,9FG3,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,411
+pdb_00009fga,9FGA,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,464
+pdb_00009fgc,9FGC,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,464
+pdb_00009fgd,9FGD,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,464
+pdb_00009fgg,9FGG,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,464
+pdb_00009fgh,9FGH,Gamma-aminobutyric acid receptor subunit alpha-1|Gamma-aminobutyric acid receptor subunit beta-3,464
+pdb_00009fkn,9FKN,Monocarboxylate transporter 8,521
+pdb_00009fm1,9FM1,Hemagglutinin,601
+pdb_00009fot,9FOT,Monocarboxylate transporter 8,521
+pdb_00009fr3,9FR3,Spike glycoprotein,1275
+pdb_00009fr4,9FR4,Spike glycoprotein,1275
+pdb_00009fvb,9FVB,Sialic acid-binding periplasmic protein SiaP,303
+pdb_00009fvc,9FVC,Sialic acid-binding periplasmic protein SiaP,299
+pdb_00009fve,9FVE,Sialic acid-binding periplasmic protein SiaP,303
+pdb_00009fww,9FWW,Natural cytotoxicity triggering receptor 3,112
+pdb_00009fxt,9FXT,L2A5 Fab Light Chain,215
+pdb_00009fy8,9FY8,L2A5 Fab Heavy chain|L2A5 Fab Light Chain,216
+pdb_00009fyq,9FYQ,Synaptic vesicle glycoprotein 2A,742
+pdb_00009fzc,9FZC,Outer membrane protein A,173
+pdb_00009fzd,9FZD,Outer membrane protein A,177
+pdb_00009fzq,9FZQ,Mitochondrial brown fat uncoupling protein 1,310
+pdb_00009g13,9G13,Isoform Tau-F of Microtubule-associated protein tau|VHH H3-2,13
+pdb_00009g1y,9G1Y,Endoribonuclease MazF,133
+pdb_00009g2a,9G2A,Endoribonuclease MazF|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID|3[N-MORPHOLINO]PROPANE SULFONIC ACID,133
+pdb_00009g2g,9G2G,"Endoribonuclease MazF|2-AMINO-2-HYDROXYMETHYL-PROPANE-1,3-DIOL",133
+pdb_00009g3d,9G3D,Peptide antibiotic transporter SbmA,426
+pdb_00009g3e,9G3E,Peptide antibiotic transporter SbmA,426
+pdb_00009g48,9G48,Endoribonuclease MazF,133
+pdb_00009g4g,9G4G,Endoribonuclease MazF,133
+pdb_00009g5k,9G5K,Thiamine transporter 2,535
+pdb_00009g5l,9G5L,Endoribonuclease MazF,133
+pdb_00009g5z,9G5Z,Endoribonuclease MazF,133
+pdb_00009g6v,9G6V,Genome polyprotein,222
+pdb_00009g7k,9G7K,Endoribonuclease MazF|SULFATE ION,133
+pdb_00009g95,9G95,Lipid III flippase,425
+pdb_00009g97,9G97,Lipid III flippase,425
+pdb_00009g9m,9G9M,Lipid III flippase,425
+pdb_00009g9n,9G9N,Lipid III flippase|NB7 Nanobody,425
+pdb_00009g9o,9G9O,Lipid III flippase,425
+pdb_00009g9p,9G9P,Lipid III flippase|NB7 Nanobody,425
+pdb_00009gcn,9GCN,Alpha-cobratoxin,71
+pdb_00009gf8,9GF8,Monocarboxylate transporter 8,521
+pdb_00009glz,9GLZ,GTPase KRas,170
+pdb_00009goe,9GOE,Phosphatidylglycerol lysyltransferase,885
+pdb_00009gv3,9GV3,Fructose-bisphosphate aldolase,387
+pdb_00009gyo,9GYO,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,373
+pdb_00009h1f,9H1F,Cofilin-1,173
+pdb_00009h39,9H39,LysM type receptor kinase|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,227
+pdb_00009h6v,9H6V,"LysM type receptor kinase|Nb-aCERK6-2|2-acetamido-2-deoxy-beta-D-glucopyranose|1,2-ETHANEDIOL",204
+pdb_00009h76,9H76,Putative amino acid/polyamine transport protein,435
+pdb_00009h77,9H77,M-phase phosphoprotein 8,68
+pdb_00009hap,9HAP,"Synthetic antibody, anti-BRIL Fab fragment, Light chain",215
+pdb_00009hb3,9HB3,"Synthetic antibody, anti-BRIL Fab fragment, Light chain",215
+pdb_00009heo,9HEO,Ryanodine receptor 1,5027
+pdb_00009hjd,9HJD,Thiamine transporter 2,535
+pdb_00009hjk,9HJK,"Cationic amino acid transporter 4, vacuolar|CHOLESTEROL|Lauryl Maltose Neopentyl Glycol",562
+pdb_00009hkq,9HKQ,Cancer/testis antigen 1|MHC class I antigen,9
+pdb_00009hll,9HLL,Integrin alpha-M|aCR3 nanobody|SULFATE ION,198
+pdb_00009hls,9HLS,Entry-fusion complex protein OPG094,334
+pdb_00009hlw,9HLW,Glutamate carboxypeptidase 2,750
+pdb_00009hml,9HML,KIR2DL protein,204
+pdb_00009hng,9HNG,Entry-fusion complex protein OPG094,334
+pdb_00009hnr,9HNR,"Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",623
+pdb_00009hns,9HNS,"Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",623
+pdb_00009hnt,9HNT,"Gamma-aminobutyric acid receptor subunit beta-3,Gamma-aminobutyric acid receptor subunit beta-3,Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",623
+pdb_00009ho4,9HO4,Frataxin mature form,114
+pdb_00009ho5,9HO5,Frataxin mature form,122
+pdb_00009ho6,9HO6,Frataxin mature form,122
+pdb_00009hpa,9HPA,Entry-fusion complex protein OPG094|VHH E12,334
+pdb_00009hq5,9HQ5,CD63 antigen|SULFATE ION,108
+pdb_00009hum,9HUM,"Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",623
+pdb_00009hur,9HUR,CD63 antigen|SODIUM ION,108
+pdb_00009hvi,9HVI,Glutamate carboxypeptidase 2|2-acetamido-2-deoxy-beta-D-glucopyranose,695
+pdb_00009hvk,9HVK,Glutamate carboxypeptidase 2,695
+pdb_00009hvl,9HVL,Glutamate carboxypeptidase 2|2-acetamido-2-deoxy-beta-D-glucopyranose,695
+pdb_00009hzj,9HZJ,Circumsporozoite protein|GLYCEROL,91
+pdb_00009hzk,9HZK,Circumsporozoite protein|GLYCEROL|DI(HYDROXYETHYL)ETHER,91
+pdb_00009i3p,9I3P,Protein THEMIS,563
+pdb_00009iar,9IAR,Sodium-independent sulfate anion transporter,583
+pdb_00009ias,9IAS,"Sodium-independent sulfate anion transporter|1,2-dioleoyl-sn-glycero-3-phosphoethanolamine",583
+pdb_00009iaz,9IAZ,Protein THEMIS,641
+pdb_00009ijd,9IJD,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,373
+pdb_00009ije,9IJE,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,373
+pdb_00009imx,9IMX,Secreted protein ORF2,150
+pdb_00009iqp,9IQP,Spike protein S1|SODIUM ION,235
+pdb_00009ish,9ISH,Glycoprotein D|2-acetamido-2-deoxy-beta-D-glucopyranose,275
+pdb_00009itb,9ITB,engineered miniGaq|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00009ivg,9IVG,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",361
+pdb_00009ivm,9IVM,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",361
+pdb_00009ixj,9IXJ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,398
+pdb_00009iya,9IYA,anti-BRIL Fab Light chain,215
+pdb_00009j1p,9J1P,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",361
+pdb_00009j3j,9J3J,"ADP,ATP carrier protein 1, chloroplastic",610
+pdb_00009j3l,9J3L,"ADP,ATP carrier protein 1, chloroplastic",610
+pdb_00009j3m,9J3M,"ADP,ATP carrier protein 1, chloroplastic",610
+pdb_00009j3n,9J3N,"ADP,ATP carrier protein 1",586
+pdb_00009j3o,9J3O,"ADP,ATP carrier protein 1",586
+pdb_00009j7y,9J7Y,Entry-fusion complex associated protein OPG095,191
+pdb_00009j9z,9J9Z,anti-BRIL Fab Light chain,212
+pdb_00009jcl,9JCL,GNAS complex locus|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,253
+pdb_00009jco,9JCO,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009jcp,9JCP,Guanine nucleotide-binding protein G(q) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009jcq,9JCQ,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009jd0,9JD0,Transmembrane protease serine 2 catalytic chain|MALONATE ION,249
+pdb_00009jec,9JEC,Tumor necrosis factor,173
+pdb_00009jfk,9JFK,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|G subunit q (gi2-mini-gq chimeric),345
+pdb_00009jft,9JFT,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00009jfu,9JFU,Anti-bril fab light chain,214
+pdb_00009jfw,9JFW,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,402
+pdb_00009jfx,9JFX,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,262
+pdb_00009jfz,9JFZ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,262
+pdb_00009jg0,9JG0,Anti-BRIL fab light chain,215
+pdb_00009jh5,9JH5,Guanine nucleotide-binding protein G(i) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009jh6,9JH6,Guanine nucleotide-binding protein G(i) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009jkq,9JKQ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009jqt,9JQT,2D4-Light Chain,213
+pdb_00009jro,9JRO,Light chain of Fab fragment,214
+pdb_00009jrt,9JRT,Light chain of Fab fragment,214
+pdb_00009k07,9K07,"Guanine nucleotide-binding protein G(i) subunit alpha-2,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",246
+pdb_00009k0k,9K0K,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,243
+pdb_00009k0x,9K0X,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,243
+pdb_00009k25,9K25,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,243
+pdb_00009k3k,9K3K,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,HiBiT",361
+pdb_00009k3l,9K3L,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,HiBiT",361
+pdb_00009k3p,9K3P,"Guanine nucleotide-binding protein G(i) subunit alpha-1,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,HiBiT",361
+pdb_00009kdb,9KDB,Short transient receptor potential channel 3,921
+pdb_00009kdc,9KDC,Short transient receptor potential channel 3,921
+pdb_00009kgk,9KGK,Leucine-rich repeat-containing G-protein coupled receptor 4,950
+pdb_00009knw,9KNW,Mitochondrial pyruvate carrier 2,151
+pdb_00009kny,9KNY,Mitochondrial pyruvate carrier 2,151
+pdb_00009kpd,9KPD,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,Guanine nucleotide-binding protein G(t) subunit alpha-3|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",264
+pdb_00009l79,9L79,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009l80,9L80,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009l84,9L84,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009l9o,9L9O,anti-BRIL Fab Light Chain,237
+pdb_00009lad,9LAD,Neuronal pentraxin-2|GLYCEROL,219
+pdb_00009lfa,9LFA,"B1 bradykinin receptor,Kappa-type opioid receptor",340
+pdb_00009lgm,9LGM,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00009lh2,9LH2,Spike protein S1,218
+pdb_00009ljj,9LJJ,Heliorhodopsin|nanobody B4,256
+pdb_00009lle,9LLE,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,384
+pdb_00009llf,9LLF,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00009llh,9LLH,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00009llj,9LLJ,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,380
+pdb_00009lm5,9LM5,Fusion glycoprotein F0,569
+pdb_00009lm6,9LM6,Fusion glycoprotein F0,569
+pdb_00009lme,9LME,"CD276 antigen|1,2-ETHANEDIOL|DI(HYDROXYETHYL)ETHER|MAGNESIUM ION",225
+pdb_00009lmo,9LMO,Light chain of anti-Bril Fab,216
+pdb_00009lqu,9LQU,"Apelin receptor|1,2-DIACYL-SN-GLYCERO-3-PHOSHOCHOLINE",380
+pdb_00009lqw,9LQW,Apelin receptor,380
+pdb_00009lqx,9LQX,Apelin receptor,380
+pdb_00009lr1,9LR1,Apelin receptor,380
+pdb_00009lr2,9LR2,Apelin receptor,380
+pdb_00009lrb,9LRB,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,249
+pdb_00009lw5,9LW5,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,384
+pdb_00009lwc,9LWC,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,244
+pdb_00009lyb,9LYB,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,373
+pdb_00009lyc,9LYC,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,339
+pdb_00009m0j,9M0J,Guanine nucleotide-binding protein G(q) subunit alpha-1|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009m0x,9M0X,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m0z,9M0Z,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m1p,9M1P,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m1r,9M1R,fusion protein of Guanine nucleotide-binding protein G(i) subunit alpha-1 and Guanine nucleotide-binding protein G(q) subunit alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009m1s,9M1S,fusion protein of Guanine nucleotide-binding protein G(i) subunit alpha-1 and Guanine nucleotide-binding protein G(q) subunit alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009m1u,9M1U,fusion protein of Guanine nucleotide-binding protein G(i) subunit alpha-1 and Guanine nucleotide-binding protein G(q) subunit alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,361
+pdb_00009m2o,9M2O,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m2s,9M2S,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m3q,9M3Q,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m3s,9M3S,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009m40,9M40,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009m42,9M42,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,262
+pdb_00009m6j,9M6J,Immunoglobulin G-binding protein A,61
+pdb_00009m6o,9M6O,Immunoglobulin G-binding protein A,61
+pdb_00009mfg,9MFG,Interleukin-23 receptor,304
+pdb_00009min,9MIN,Beta-2-microglobulin,101
+pdb_00009mnw,9MNW,Mitochondrial pyruvate carrier 1|MBP-PrA/G,115
+pdb_00009mnx,9MNX,Mitochondrial pyruvate carrier 1|MBP-PrA/G,115
+pdb_00009mny,9MNY,Mitochondrial pyruvate carrier 1|MBP-PrA/G,115
+pdb_00009mnz,9MNZ,Mitochondrial pyruvate carrier 1|MBP-PrA/G,115
+pdb_00009mo0,9MO0,Mitochondrial pyruvate carrier 1|MBP-PrA/G,115
+pdb_00009mqi,9MQI,Mu-type opioid receptor,411
+pdb_00009mqk,9MQK,Kappa-Opioid Receptor,388
+pdb_00009mte,9MTE,Receptor tyrosine-protein kinase erbB-2,630
+pdb_00009mtx,9MTX,receptor protein-tyrosine kinase,630
+pdb_00009mvu,9MVU,Envelope glycoprotein B,727
+pdb_00009mw5,9MW5,Envelope glycoprotein B,727
+pdb_00009mxu,9MXU,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009my8,9MY8,Glycoprotein D,327
+pdb_00009mze,9MZE,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009mzf,9MZF,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009mzg,9MZG,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n04,9N04,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n05,9N05,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n09,9N09,mini-Gs/i chimera|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,257
+pdb_00009n0e,9N0E,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n1p,9N1P,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n1q,9N1Q,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n29,9N29,Guanine nucleotide-binding protein Gi chimera (mGsI)|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009n2i,9N2I,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009n8i,9N8I,"RUPA-39 Kappa chain|1,2-ETHANEDIOL",215
+pdb_00009nh7,9NH7,Hemagglutinin HA1 chain|Hemagglutinin HA2 chain|beta-D-mannopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,321
+pdb_00009nn9,9NN9,Ubiquitin-like protein ISG15,165
+pdb_00009nox,9NOX,miniGs/gust25|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,1128
+pdb_00009noz,9NOZ,Rhodopsin|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,348
+pdb_00009npt,9NPT,Envelope glycoprotein GP1,258
+pdb_00009nrj,9NRJ,M1-specific T cell receptor alpha chain|M1-specific T cell receptor beta chain,199
+pdb_00009nsd,9NSD,"Cysteine-rich small secreted protein CSS, putative",276
+pdb_00009o38,9O38,"Taste receptor type 1 member 3,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1",1128
+pdb_00009o5s,9O5S,Beta-2-microglobulin,99
+pdb_00009obn,9OBN,Gametocyte surface protein P45/48|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID,150
+pdb_00009opr,9OPR,H1H7 antibody light chain,212
+pdb_00009p6x,9P6X,Envelope glycoprotein,509
+pdb_00009p93,9P93,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009p94,9P94,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009pee,9PEE,anti-BRIL Fab Light chain,233
+pdb_00009pi7,9PI7,viral protein 1|viral protein 2|viral protein 3,309
+pdb_00009pi8,9PI8,viral protein 1|viral protein 2|viral protein 3,309
+pdb_00009pkv,9PKV,HU-38 Light Chain,214
+pdb_00009pum,9PUM,Hemagglutinin-neuraminidase,502
+pdb_00009pup,9PUP,Hemagglutinin-neuraminidase,502
+pdb_00009pur,9PUR,Hemagglutinin-neuraminidase|2-acetamido-2-deoxy-beta-D-glucopyranose,505
+pdb_00009pxu,9PXU,"Soluble cytochrome b562,Mu-type opioid receptor",622
+pdb_00009pym,9PYM,Isethionate TRAP transporter permease protein DctMQ,635
+pdb_00009q6h,9Q6H,Serum albumin,585
+pdb_00009q6n,9Q6N,Albumin,584
+pdb_00009q9n,9Q9N,Glycoprotein B,954
+pdb_00009q9s,9Q9S,Envelope glycoprotein B,948
+pdb_00009qbj,9QBJ,"Maltose/maltodextrin-binding periplasmic protein,Immunoglobulin G-binding protein A,Immunoglobulin G-binding protein G",543
+pdb_00009qk2,9QK2,Complement C4-A,1744
+pdb_00009qqs,9QQS,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,477
+pdb_00009qru,9QRU,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,477
+pdb_00009qs6,9QS6,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,477
+pdb_00009qsh,9QSH,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,477
+pdb_00009qt3,9QT3,Light chain of Fab 8M2110,214
+pdb_00009qtn,9QTN,Neuronal acetylcholine receptor subunit alpha-7|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-[alpha-L-fucopyranose-(1-6)]2-acetamido-2-deoxy-beta-D-glucopyranose,479
+pdb_00009qto,9QTO,"Neuronal acetylcholine receptor subunit alpha-7,CHRNA7 (exons 5-10) and FAM7A (exons A-E) fusion|Nanobody E6|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-[alpha-L-fucopyranose-(1-6)]2-acetamido-2-deoxy-beta-D-glucopyranose",375
+pdb_00009qty,9QTY,Isoform 2 of Multiple epidermal growth factor-like domains protein 8,344
+pdb_00009qzq,9QZQ,Sodium/bile acid cotransporter,349
+pdb_00009r09,9R09,Entry-fusion complex protein OPG094|GLYCEROL,334
+pdb_00009r0b,9R0B,Entry-fusion complex protein OPG094|GLYCEROL,334
+pdb_00009r0j,9R0J,Entry-fusion complex protein OPG094|GLYCEROL,334
+pdb_00009r19,9R19,Processed angiotensin-converting enzyme 2,604
+pdb_00009r8o,9R8O,Ryanodine receptor 1,5027
+pdb_00009rcw,9RCW,Ryanodine receptor 1,5027
+pdb_00009rit,9RIT,Cytotoxin 1|ACETATE ION,60
+pdb_00009riu,9RIU,Short neurotoxin 1|NICKEL (II) ION,61
+pdb_00009rl5,9RL5,"Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose",623
+pdb_00009rmk,9RMK,Oligosaccharyltransferase,610
+pdb_00009rn6,9RN6,"Spike protein S2',Chimeric protein mimic of SARS-CoV-2 Spike HR1",241
+pdb_00009rpb,9RPB,"Gamma-aminobutyric acid receptor subunit beta-3,Green fluorescent protein|alpha-D-mannopyranose-(1-3)-alpha-D-mannopyranose-(1-6)-[alpha-D-mannopyranose-(1-3)]beta-D-mannopyranose-(1-3)-2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose|4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",623
+pdb_00009rsj,9RSJ,NabFab LC,215
+pdb_00009rxi,9RXI,Cathepsin D (A01 family),381
+pdb_00009rye,9RYE,Multidrug resistance ABC transporter ATP-binding and permease protein,578
+pdb_00009ryf,9RYF,Multidrug resistance ABC transporter ATP-binding and permease protein,578
+pdb_00009s35,9S35,GDP-mannose transporter,338
+pdb_00009s36,9S36,GDP-mannose transporter,338
+pdb_00009s7s,9S7S,UDP-Gal::undecaprenolphosphate Gal-1-P transferase WbaP,496
+pdb_00009s8l,9S8L,UDP-Gal::undecaprenolphosphate Gal-1-P transferase WbaP,497
+pdb_00009shd,9SHD,Light chain of Fab 10M2146,214
+pdb_00009slq,9SLQ,phosphopyruvate hydratase,444
+pdb_00009t0e,9T0E,RNA-directed RNA polymerase L,3990
+pdb_00009t3y,9T3Y,Isoform 2 of Integrin alpha-M,763
+pdb_00009t5v,9T5V,Isoform 2 of Integrin alpha-M,763
+pdb_00009t9m,9T9M,Light chain of BGB149 antibody,218
+pdb_00009th6,9TH6,Guanine-N7 methyltransferase nsp14,547
+pdb_00009ty2,9TY2,Maltose/maltodextrin-binding periplasmic protein,387
+pdb_00009u5c,9U5C,Short transient receptor potential channel 3,836
+pdb_00009u8g,9U8G,Transmembrane protease serine 2 catalytic chain|GLYCEROL,249
+pdb_00009u9v,9U9V,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009uaq,9UAQ,"H3-PrAC-5350A,2-dehydro-3-deoxyphosphogluconate aldolase/4-hydroxy-2-oxoglutarate aldolase|Green fluorescent protein",320
+pdb_00009ub6,9UB6,Glycoprotein N,318
+pdb_00009ubr,9UBR,"PrAC-5350A,2-dehydro-3-deoxyphosphogluconate aldolase/4-hydroxy-2-oxoglutarate aldolase|Galectin-10",260
+pdb_00009ucl,9UCL,"H3-PrAC-5350A,2-dehydro-3-deoxyphosphogluconate aldolase/4-hydroxy-2-oxoglutarate aldolase|Nectin-4",332
+pdb_00009ucp,9UCP,"M1 muscarinic acetylcholine receptor, de novo design protein",435
+pdb_00009ulm,9ULM,light chain,219
+pdb_00009uln,9ULN,light chain,219
+pdb_00009ulp,9ULP,Iron-hydroxamate ABC transporter substrate-binding protein,283
+pdb_00009uo0,9UO0,Spike glycoprotein,214
+pdb_00009uoc,9UOC,Spike glycoprotein,208
+pdb_00009uoi,9UOI,Spike glycoprotein|2-acetamido-2-deoxy-beta-D-glucopyranose-(1-4)-2-acetamido-2-deoxy-beta-D-glucopyranose,208
+pdb_00009uok,9UOK,Leucine-rich repeat-containing G-protein coupled receptor 4,954
+pdb_00009uy3,9UY3,Engineered G-alpha-q subunit|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00009uyh,9UYH,"Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",376
+pdb_00009uyi,9UYI,"Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",376
+pdb_00009uyj,9UYJ,"Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",376
+pdb_00009uyl,9UYL,"Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",376
+pdb_00009uym,9UYM,"Beta-arrestin-2,Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",369
+pdb_00009uyn,9UYN,"Beta-arrestin-1|Chemerin-like receptor 2,Vasopressin V2 receptor",376
+pdb_00009v0o,9V0O,Spike glycoprotein,211
+pdb_00009v2n,9V2N,Engineered G-alpha-q subunit|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,362
+pdb_00009vh4,9VH4,Hemagglutinin HA1 chain|Hemagglutinin,322
+pdb_00009vh5,9VH5,Hemagglutinin,321
+pdb_00009vmg,9VMG,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,247
+pdb_00009vor,9VOR,Metabotropic glycine receptor,781
+pdb_00009vt4,9VT4,"Envelope glycoprotein|Envelope glycoprotein,GP1",156
+pdb_00009vts,9VTS,"Envelope glycoprotein,GP1|Envelope glycoprotein",315
+pdb_00009vud,9VUD,Envelopment polyprotein,346
+pdb_00009vup,9VUP,Envelopment polyprotein,346
+pdb_00009vwo,9VWO,Oncostatin-M,187
+pdb_00009vxh,9VXH,Envelopment polyprotein,346
+pdb_00009vz2,9VZ2,Engineered miniG(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00009vz3,9VZ3,Engineered miniG(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,246
+pdb_00009w1j,9W1J,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009w2g,9W2G,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009w2h,9W2H,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009w2i,9W2I,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009w2j,9W2J,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,229
+pdb_00009w3f,9W3F,"Beta-2 adrenergic receptor,Endolysin",517
+pdb_00009w3k,9W3K,"G-protein coupled receptor 151|Maltose/maltodextrin-binding periplasmic protein,Immunoglobulin G-binding protein A,Immunoglobulin G-binding protein G",419
+pdb_00009w3l,9W3L,G-protein coupled receptor 151,419
+pdb_00009w45,9W45,Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,250
+pdb_00009wey,9WEY,"Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1, HiBit fusion",393
+pdb_00009wg4,9WG4,mini form Guanine nucleotide-binding protein G(s) subunit alpha|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,248
+pdb_00009wp9,9WP9,Engineered G-alpha-q|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,242
+pdb_00009wpi,9WPI,TGP,232
+pdb_00009wpm,9WPM,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1|Guanine nucleotide-binding protein G(s) subunit alpha isoforms short,345
+pdb_00009xjw,9XJW,Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,394
+pdb_00009xou,9XOU,"H3-PrAC-5350A,2-dehydro-3-deoxyphosphogluconate aldolase/4-hydroxy-2-oxoglutarate aldolase|Lactose permease",332
+pdb_00009xxt,9XXT,Isoform Gnas-2 of Guanine nucleotide-binding protein G(s) subunit alpha isoforms short|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,372
+pdb_00009xzx,9XZX,Enterotoxin type C-2,236
+pdb_00009yc3,9YC3,Male gamete fusion factor HAP2,141
+pdb_00009ydp,9YDP,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009ydq,9YDQ,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009ydr,9YDR,Guanine nucleotide-binding protein G(s) subunit alpha isoforms XLas|Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-1,245
+pdb_00009yfu,9YFU,Fab24 BAK5 light chain,264
+pdb_00009yp2,9YP2,Capsid protein,339
+pdb_00009yq2,9YQ2,Hyaluronan synthase,574
+pdb_00009yq4,9YQ4,Hyaluronan synthase,574
+pdb_00009yq5,9YQ5,Hyaluronan synthase,574
+pdb_00009ytd,9YTD,Beta-2-microglobulin,100
+pdb_00009ytf,9YTF,Beta-2-microglobulin,100
+pdb_00009yxd,9YXD,Fab light chain,220
+pdb_00009z1m,9Z1M,KP.3 spike|Nanosota-9B,1243
+pdb_00009z1n,9Z1N,KP.3 spike,1243
+pdb_00009z3j,9Z3J,H1H7 light chain,214
+pdb_00009z5q,9Z5Q,E3 ubiquitin-protein ligase NEDD4-like,446
+pdb_00009zen,9ZEN,Histone H2A type 1-B/E|Histone H2B type 1-K,111
+pdb_00009zeo,9ZEO,Histone H2A type 1-B/E|Histone H2B type 1-K,111
+pdb_00009zg5,9ZG5,Green fluorescent protein,239
+pdb_00009zzo,9ZZO,"Kappa-type opioid receptor,Vasopressin V2 receptor|Isoform 1B of Beta-arrestin-1",341

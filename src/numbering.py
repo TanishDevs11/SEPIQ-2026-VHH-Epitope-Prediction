@@ -6,15 +6,9 @@ submission-numbering decision) and must never be touched by antibody-side
 logic - the two molecules are numbered independently, for different reasons,
 by different schemes, and conflating them in one module is a category error
 this project's Phase 0B design explicitly avoided by planning this module
-separately (README.md "Repository layout": `src/numbering.py` -
+separately (README.md S"Repository layout": `src/numbering.py` -
 "ANARCI / IMGT for VHHs"). This module governs VHH numbering only and never
 imports from or writes to `her2_numbering.py`.
-
-Phase 3 status was UNVERIFIED-PENDING-ANARCI: the Windows-side `anarci`
-package and HMMER dependency were not installed, so `load_anarci()` returned
-`None` and `main()` degraded to a clear "not installed" message rather than
-crashing. Those direct-import helper functions remain for backward
-compatibility with Phase 3 code.
 
 STATUS: VERIFIED (Phase 4, 2026-08-03). ANARCI's package and its HMMER
 dependency have no native Windows build: bioconda, the only channel that
@@ -30,7 +24,7 @@ rest of this pipeline can never import it directly.
 
 Validated on 511 real tail-stripped sequences from this project's data
 (random sample + all length-tail outliers, see
-`docs/research_log_03_08_26.md` phase4 entry): 510/511 numbered
+`docs/research_log_03_08_26.md`... phase4 entry): 510/511 numbered
 successfully (the one failure was the single shortest sequence in the
 labeled set, 94 aa - too short for a confident domain hit), all 510
 identified as heavy-chain-like (`chain_type == "H"`, expected: VHH has no
@@ -52,7 +46,7 @@ import shutil
 import subprocess
 from collections import Counter
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
@@ -73,7 +67,8 @@ REGIONS = (
 
 # VHH hallmark tetrad (IMGT numbering) - the camelid substitutions at these
 # four framework-2 positions are what let a VHH bind antigen without a light
-# chain.
+# chain (they replace the human VH light-chain interface with a smaller,
+# more hydrophilic surface). See module docstring for observed distributions.
 HALLMARK_POSITIONS = (37, 44, 45, 47)
 
 ANARCI_CONDA_ENV = "anarci"
@@ -186,48 +181,13 @@ def validate_sequences(
     return sequences
 
 
-def load_anarci() -> Optional[Callable[..., Any]]:
-    """Return the direct ANARCI callable if the dependency is installed."""
-    try:
-        from anarci import anarci
-    except ImportError:
-        return None
-    return anarci
-
-
-def extract_numbered_residues(
-    numbering_result: Any,
-) -> List[Tuple[int, str]]:
-    """Extract IMGT residue positions and amino acids from one ANARCI result.
-
-    Args:
-        numbering_result: ANARCI numbering result for a single sequence.
-
-    Returns:
-        Ordered ``(position, residue)`` pairs for the first numbered domain.
-    """
-    if not numbering_result:
-        return []
-
-    first_domain = numbering_result[0]
-    numbered_sequence = first_domain[0]
-    residues: List[Tuple[int, str]] = []
-
-    for position, residue in numbered_sequence:
-        residue_number = position[0]
-        if residue != "-" and isinstance(residue_number, int):
-            residues.append((residue_number, residue))
-
-    return residues
-
-
 def wsl_available() -> bool:
     """Return whether the ``wsl`` launcher is on PATH."""
     return shutil.which("wsl") is not None
 
 
 def _to_wsl_path(windows_path: Path) -> str:
-    """Translate a Windows path to its WSL-mounted equivalent."""
+    """Translate a Windows path to its WSL-mounted equivalent (e.g. ``/mnt/d/...``)."""
     result = subprocess.run(
         ["wsl", "wslpath", "-a", str(windows_path)],
         capture_output=True,
@@ -240,7 +200,7 @@ def _to_wsl_path(windows_path: Path) -> str:
 
 
 def _anarci_conda_command(inner_command: str) -> List[str]:
-    """Build the ``wsl`` argv that activates the ANARCI conda env."""
+    """Build the ``wsl`` argv that activates the ``anarci`` conda env and runs a command."""
     activation = (
         "source \"$HOME/miniforge3/etc/profile.d/conda.sh\" && "
         f"conda activate {ANARCI_CONDA_ENV} && {inner_command}"
@@ -278,15 +238,13 @@ def run_anarci_batch(
         Per-sequence results in input order: ``None`` when ANARCI found no
         domain, otherwise a dict with ``chain_type``, ``e_value``, and
         ``numbering`` (``(position, insertion, residue)`` triples for the
-        first identified domain, in N-to-C order).
+        first identified domain, in N-to-C order, insertion codes included
+        so long CDR3s are not truncated).
 
     Raises:
         RuntimeError: If the WSL subprocess itself fails (non-zero exit).
     """
-    records = [
-        {"id": seq_id, "sequence": sequence}
-        for seq_id, sequence in zip(ids, sequences)
-    ]
+    records = [{"id": seq_id, "sequence": sequence} for seq_id, sequence in zip(ids, sequences)]
     script_path = _to_wsl_path(ANARCI_RUNNER_PATH)
     command = _anarci_conda_command(f"python3 '{script_path}'")
     result = subprocess.run(
@@ -311,12 +269,21 @@ def run_anarci_batch(
     ]
 
 
-def number_sequences_wsl(
+def number_sequences(
     ids: List[str],
     sequences: List[str],
     batch_size: int = DEFAULT_BATCH_SIZE,
 ) -> List[Optional[Dict[str, Any]]]:
-    """Run ANARCI on every input sequence, batching WSL subprocess calls."""
+    """Run ANARCI on every input sequence, batching WSL subprocess calls.
+
+    Args:
+        ids: Stable identifiers, one per sequence.
+        sequences: Normalized VHH sequences, same length and order as ``ids``.
+        batch_size: Sequences per WSL subprocess call.
+
+    Returns:
+        Per-sequence ANARCI results (see ``run_anarci_batch``), in input order.
+    """
     results: List[Optional[Dict[str, Any]]] = []
     for start in range(0, len(sequences), batch_size):
         batch_ids = ids[start : start + batch_size]
@@ -332,7 +299,7 @@ def split_regions(
 
     Args:
         numbered_residues: Ordered IMGT ``(position, residue)`` pairs
-            (insertion-code residues included in sequence order when present).
+            (insertion-code residues included, in sequence order).
 
     Returns:
         Mapping from region names to extracted sequence fragments.
@@ -351,60 +318,20 @@ def split_regions(
     }
 
 
-def number_sequence(
-    sequence: str,
-    sequence_id: str,
-    anarci_fn: Callable[..., Any],
-) -> Optional[Dict[str, str]]:
-    """Attempt direct-import ANARCI numbering for one input sequence.
-
-    This Phase 3 API is kept for backward compatibility. On Windows, prefer
-    the Phase 4 WSL bridge through ``number_sequences(ids, sequences)``.
-    """
-    try:
-        numbering, _, _ = anarci_fn([(sequence_id, sequence)], scheme="imgt")
-        numbered_residues = extract_numbered_residues(numbering[0])
-    except Exception:
-        return None
-
-    if not numbered_residues:
-        return None
-
-    return split_regions(numbered_residues)
-
-
-def number_sequences(
-    ids_or_sequences: List[str],
-    sequences_or_anarci_fn: List[str] | Callable[..., Any],
-    batch_size: int = DEFAULT_BATCH_SIZE,
-) -> List[Optional[Dict[str, Any]]]:
-    """Number sequences using either the Phase 4 or Phase 3 calling convention.
-
-    Phase 4:
-        ``number_sequences(ids, sequences, batch_size=...)`` returns raw
-        ANARCI records from the WSL bridge.
-
-    Phase 3 compatibility:
-        ``number_sequences(sequences, anarci_fn)`` returns region mappings
-        using an in-process ANARCI callable.
-    """
-    if callable(sequences_or_anarci_fn):
-        anarci_fn = sequences_or_anarci_fn
-        sequences = ids_or_sequences
-        results: List[Optional[Dict[str, Any]]] = []
-        for index, sequence in enumerate(sequences):
-            sequence_id = f"sequence_{index}"
-            results.append(number_sequence(sequence, sequence_id, anarci_fn))
-        return results
-
-    return number_sequences_wsl(ids_or_sequences, sequences_or_anarci_fn, batch_size)
-
-
 def hallmark_residues(
     numbered_residues: List[Tuple[int, str]],
     positions: Tuple[int, ...] = HALLMARK_POSITIONS,
 ) -> Dict[int, str]:
-    """Extract the VHH hallmark-tetrad residues at given IMGT positions."""
+    """Extract the VHH hallmark-tetrad residues at given IMGT positions.
+
+    Args:
+        numbered_residues: Ordered IMGT ``(position, residue)`` pairs.
+        positions: IMGT positions to extract (default: the 37/44/45/47 tetrad).
+
+    Returns:
+        Mapping from IMGT position to the residue found there, or ``"?"`` if
+        that position was not numbered for this sequence (e.g. a short loop).
+    """
     at_position = {position: residue for position, residue in numbered_residues}
     return {position: at_position.get(position, "?") for position in positions}
 
@@ -435,11 +362,11 @@ def format_distribution(distribution: "Counter[int]") -> str:
 def print_numbering_report(
     total_sequences: int,
     numbered_regions: List[Dict[str, str]],
+    chain_types: "Counter[str]",
+    hallmarks: List[Dict[int, str]],
     failed_sequences: int,
-    chain_types: "Counter[str] | None" = None,
-    hallmarks: List[Dict[int, str]] | None = None,
 ) -> None:
-    """Print numbering success, chain-type, hallmark, and CDR summaries."""
+    """Print numbering success, chain-type, hallmark, and CDR length summaries."""
     successful_sequences = len(numbered_regions)
     success_percentage = (
         100.0 * successful_sequences / total_sequences
@@ -454,11 +381,10 @@ def print_numbering_report(
     print(f"Failed sequences: {failed_sequences:,}")
     print(f"Success percentage: {success_percentage:.2f}%")
 
-    if chain_types is not None:
-        print("\nChain type distribution")
-        print("-" * 36)
-        for chain_type, count in chain_types.most_common():
-            print(f"{chain_type}: {count:,}")
+    print("\nChain type distribution")
+    print("-" * 36)
+    for chain_type, count in chain_types.most_common():
+        print(f"{chain_type}: {count:,}")
 
     print("\nCDR length distributions")
     print("-" * 36)
@@ -466,15 +392,12 @@ def print_numbering_report(
         distribution = length_distribution(numbered_regions, region_name)
         print(f"{region_name}: {format_distribution(distribution)}")
 
-    if hallmarks is not None:
-        print("\nHallmark tetrad distributions (IMGT 37/44/45/47)")
-        print("-" * 36)
-        for position in HALLMARK_POSITIONS:
-            counts = Counter(entry[position] for entry in hallmarks)
-            top = ", ".join(
-                f"{residue}: {count}" for residue, count in counts.most_common(5)
-            )
-            print(f"{position}: {top}")
+    print("\nHallmark tetrad distributions (IMGT 37/44/45/47)")
+    print("-" * 36)
+    for position in HALLMARK_POSITIONS:
+        counts = Counter(entry[position] for entry in hallmarks)
+        top = ", ".join(f"{residue}: {count}" for residue, count in counts.most_common(5))
+        print(f"{position}: {top}")
 
 
 def main() -> None:
@@ -486,9 +409,7 @@ def main() -> None:
             "Numbering cannot be performed: ANARCI is not reachable via the "
             "WSL bridge in this environment. See module docstring for the "
             "install recipe (WSL Ubuntu + user-space Miniforge + "
-            "`conda create -n anarci -c conda-forge -c bioconda hmmer anarci`). "
-            "The Phase 3 direct-import helpers (`load_anarci`, `number_sequence`) "
-            "remain available for environments where ANARCI is importable."
+            "`conda create -n anarci -c conda-forge -c bioconda hmmer anarci`)."
         )
         return
 
@@ -522,9 +443,9 @@ def main() -> None:
     print_numbering_report(
         total_sequences=len(sequences),
         numbered_regions=numbered_regions,
-        failed_sequences=failed_sequences,
         chain_types=chain_types,
         hallmarks=hallmarks,
+        failed_sequences=failed_sequences,
     )
 
 

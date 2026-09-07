@@ -1,4 +1,12 @@
-"""Phase 5 PLM embedding benchmark against the Phase 4 baseline."""
+"""Phase 5 PLM embedding benchmark against the Phase 4 baseline.
+
+AntiBERTy/AbLang caveat (README.md Phase 6 section, `configs/
+phase5_embeddings.yaml`): those models were trained on conventional paired
+VH/VL antibody sequences, not camelid single-domain VHH sequences. Whatever
+this benchmark measures for the ``antiberty`` arm is one data point in an
+open comparison against ESM-2/ProtT5 (and, later, domain-adapted ESM-2) -
+never treat a benchmark number here as evidence AntiBERTy "works" for VHHs.
+"""
 
 from __future__ import annotations
 
@@ -23,6 +31,7 @@ from sklearn.metrics import (
     roc_curve,
 )
 
+from src.clustering import SEQUENCE_COLUMN
 from src.embedding_cache import EmbeddingCache
 from src.embeddings import DEFAULT_CACHE_ROOT, validate_plm_dependencies
 from src.model_sweep import (
@@ -35,6 +44,15 @@ from src.model_sweep import (
     load_labels_with_features,
 )
 from src.models import build_model
+
+ANTIBERTY_VHH_TRANSFER_CAVEAT = (
+    "AntiBERTy (and AbLang) were trained on conventional paired VH/VL "
+    "antibody sequences, not camelid single-domain VHH sequences. Domain "
+    "transfer to VHH is not assumed to work - this benchmark tests it, and "
+    "a poor or a strong AntiBERTy result is a single data point in an open "
+    "comparison against ESM-2/ProtT5, not evidence AntiBERTy is validated "
+    "for VHHs."
+)
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -83,25 +101,38 @@ def build_benchmark_plan(arms: tuple[str, ...] = planned_benchmark_arms()) -> Be
 def load_embedding_feature_frame(
     cache: EmbeddingCache,
     model_name: str,
-    dataset_id: str = "labels",
+    sequences: list[str],
 ) -> pd.DataFrame:
-    """Load one cached PLM embedding matrix."""
+    """Load one cached PLM embedding matrix, aligned to ``sequences`` by content hash.
 
-    entry = cache.model_entry(model_name, dataset_id)
-    if not entry.embedding_path.exists():
+    Cache rows are keyed by sequence-content SHA-256 hash, never row index
+    (README.md P1) - lookups go through ``resolve_row_indices`` so this stays
+    correct regardless of how the cache or the labels table happen to be
+    ordered.
+    """
+
+    entry = cache.lookup(model_name)
+    if not (entry.exists and entry.manifest_exists):
         raise FileNotFoundError(f"Embedding cache not found: {entry.embedding_path}")
     array = np.load(entry.embedding_path, allow_pickle=False)
     if array.ndim != 2:
         raise ValueError(f"Expected 2D embeddings in {entry.embedding_path}, found {array.shape}.")
-    columns = [f"{model_name}_embedding_{index}" for index in range(array.shape[1])]
-    return pd.DataFrame(array, columns=columns)
+
+    row_indices = cache.resolve_row_indices(model_name, sequences)
+    missing = sorted({sequence for sequence, index in row_indices.items() if index is None})
+    if missing:
+        raise KeyError(
+            f"{len(missing)} sequence(s) missing from '{model_name}' embedding cache."
+        )
+    aligned = np.stack([array[row_indices[sequence]] for sequence in sequences])
+    columns = [f"{model_name}_embedding_{index}" for index in range(aligned.shape[1])]
+    return pd.DataFrame(aligned, columns=columns)
 
 
 def build_phase5_feature_arms(
     labels: pd.DataFrame,
     *,
     cache_root: Path = DEFAULT_CACHE_ROOT,
-    dataset_id: str = "labels",
 ) -> dict[str, pd.DataFrame]:
     """Build handcrafted, PLM, and combined feature arms."""
 
@@ -109,17 +140,13 @@ def build_phase5_feature_arms(
     handcrafted = phase4_arms["whole_sequence_plus_cdr"]
     feature_arms: dict[str, pd.DataFrame] = {HANDCRAFTED_ARM: handcrafted}
     cache = EmbeddingCache(cache_root)
+    sequences = labels[SEQUENCE_COLUMN].astype(str).tolist()
 
     for model_name in PLM_MODELS:
         try:
-            plm = load_embedding_feature_frame(cache, model_name, dataset_id=dataset_id)
-        except FileNotFoundError:
+            plm = load_embedding_feature_frame(cache, model_name, sequences)
+        except (FileNotFoundError, KeyError):
             continue
-        if len(plm) != len(labels):
-            raise ValueError(
-                f"{model_name} embedding row count does not match labels: "
-                f"{len(plm)} vs {len(labels)}."
-            )
         feature_arms[model_name] = plm
         feature_arms[f"{COMBINED_PREFIX}_{model_name}"] = pd.concat(
             [handcrafted.reset_index(drop=True), plm.reset_index(drop=True)],
@@ -166,9 +193,16 @@ def run_benchmark(
     feature_arms: dict[str, pd.DataFrame],
     *,
     competitors: tuple[str, ...] = COMPETITORS,
+    models: tuple[str, ...] = ("random_forest",),
     seed: int = DEFAULT_SEED,
 ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
-    """Run Phase 5 with the same fold protocol used by Phase 4."""
+    """Run Phase 5/6 with the same fold protocol used by Phase 4.
+
+    ``models`` defaults to ``("random_forest",)`` to preserve Phase 5's
+    single-model behavior; Phase 6's noise-aware comparison passes the full
+    Phase 4 model set (logistic_l2, random_forest, lightgbm) instead, since a
+    single-model comparison cannot support a model x competitor sign test.
+    """
 
     rows: list[dict[str, Any]] = []
     curves: list[dict[str, Any]] = []
@@ -178,42 +212,42 @@ def run_benchmark(
         usable_mask = labels[binary_column].notna()
         y_all = labels.loc[usable_mask, binary_column].astype(int)
         fold_all = labels.loc[usable_mask, "fold"].astype(int)
-        model_name = "random_forest"
 
         for arm_name, arm_features in feature_arms.items():
             X_all = arm_features.loc[usable_mask].reset_index(drop=True)
             y_reset = y_all.reset_index(drop=True)
             fold_reset = fold_all.reset_index(drop=True)
 
-            for held_out_fold in CV_POOL_FOLDS:
-                train_mask = fold_reset.isin([fold for fold in CV_POOL_FOLDS if fold != held_out_fold])
-                test_mask = fold_reset == held_out_fold
-                if y_reset[test_mask].nunique() < 2 or y_reset[train_mask].nunique() < 2:
-                    continue
-                metrics = evaluate_fold(
-                    model_name,
-                    X_all[train_mask],
-                    y_reset[train_mask],
-                    X_all[test_mask],
-                    y_reset[test_mask],
-                    seed,
-                )
-                rows.append(_metric_row(competitor, arm_name, model_name, str(held_out_fold), metrics))
-                curves.append(_curve_payload(competitor, arm_name, str(held_out_fold), metrics))
+            for model_name in models:
+                for held_out_fold in CV_POOL_FOLDS:
+                    train_mask = fold_reset.isin([fold for fold in CV_POOL_FOLDS if fold != held_out_fold])
+                    test_mask = fold_reset == held_out_fold
+                    if y_reset[test_mask].nunique() < 2 or y_reset[train_mask].nunique() < 2:
+                        continue
+                    metrics = evaluate_fold(
+                        model_name,
+                        X_all[train_mask],
+                        y_reset[train_mask],
+                        X_all[test_mask],
+                        y_reset[test_mask],
+                        seed,
+                    )
+                    rows.append(_metric_row(competitor, arm_name, model_name, str(held_out_fold), metrics))
+                    curves.append(_curve_payload(competitor, arm_name, str(held_out_fold), metrics))
 
-            train_mask = fold_reset.isin(CV_POOL_FOLDS)
-            test_mask = fold_reset == FROZEN_TEST_FOLD
-            if test_mask.sum() and y_reset[test_mask].nunique() == 2:
-                metrics = evaluate_fold(
-                    model_name,
-                    X_all[train_mask],
-                    y_reset[train_mask],
-                    X_all[test_mask],
-                    y_reset[test_mask],
-                    seed,
-                )
-                rows.append(_metric_row(competitor, arm_name, model_name, "frozen_test", metrics))
-                curves.append(_curve_payload(competitor, arm_name, "frozen_test", metrics))
+                train_mask = fold_reset.isin(CV_POOL_FOLDS)
+                test_mask = fold_reset == FROZEN_TEST_FOLD
+                if test_mask.sum() and y_reset[test_mask].nunique() == 2:
+                    metrics = evaluate_fold(
+                        model_name,
+                        X_all[train_mask],
+                        y_reset[train_mask],
+                        X_all[test_mask],
+                        y_reset[test_mask],
+                        seed,
+                    )
+                    rows.append(_metric_row(competitor, arm_name, model_name, "frozen_test", metrics))
+                    curves.append(_curve_payload(competitor, arm_name, "frozen_test", metrics))
 
     return pd.DataFrame(rows), curves
 
@@ -290,31 +324,36 @@ def write_curve_figures(curves: list[dict[str, Any]], output_dir: Path = REPORT_
 def collect_embedding_statistics(
     *,
     cache_root: Path = DEFAULT_CACHE_ROOT,
-    dataset_id: str = "labels",
 ) -> pd.DataFrame:
     """Collect embedding dimensions, cache hashes, runtime, and memory metadata."""
 
     cache = EmbeddingCache(cache_root)
     rows: list[dict[str, Any]] = []
     for model_name in PLM_MODELS:
-        entry = cache.model_entry(model_name, dataset_id)
+        entry = cache.lookup(model_name)
         row: dict[str, Any] = {
             "model": model_name,
-            "cache_exists": entry.embedding_path.exists(),
-            "metadata_exists": entry.metadata_path.exists(),
+            "cache_exists": entry.exists,
+            "metadata_exists": entry.metadata_exists,
+            "manifest_exists": entry.manifest_exists,
             "embedding_path": str(entry.embedding_path),
         }
-        if entry.embedding_path.exists():
+        if entry.exists:
             array = np.load(entry.embedding_path, mmap_mode="r", allow_pickle=False)
             row["rows"] = int(array.shape[0])
             row["embedding_dimension"] = int(array.shape[1]) if array.ndim == 2 else np.nan
             row["cache_size_mb"] = entry.embedding_path.stat().st_size / (1024 * 1024)
-        if entry.metadata_path.exists():
-            metadata_payload = cache.load_model_metadata(model_name, dataset_id)
+        if entry.metadata_exists:
+            metadata_payload = cache.load_metadata(model_name)
+            row["checkpoint_hash"] = metadata_payload.get("checkpoint_hash")
+            row["pooling"] = metadata_payload.get("pooling")
+            row["dtype"] = metadata_payload.get("dtype")
+            row["generated_date"] = metadata_payload.get("generated_date")
             row["runtime_seconds"] = metadata_payload.get("runtime_seconds")
             row["memory_rss_mb"] = metadata_payload.get("memory_rss_mb")
             row["embedding_sha256"] = metadata_payload.get("embedding_sha256")
             row["cache_version"] = metadata_payload.get("cache_version")
+            row["cdr3_fallback_count"] = metadata_payload.get("cdr3_fallback_count")
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -359,13 +398,20 @@ def write_reports(
         "Phase 5 benchmarks PLM embeddings against the Phase 4 handcrafted feature baseline using the frozen grouped fold protocol.",
         "",
         "## Models",
-        "ESM-2, ProtT5, and AntiBERTy are supported through optional backend modules.",
+        "ESM-2, ProtT5, and AntiBERTy are supported through optional backend modules. "
+        f"{ANTIBERTY_VHH_TRANSFER_CAVEAT}",
         "",
         "## Embedding Generation",
-        "Embeddings are generated deterministically in batches and cached without overwriting existing artifacts unless requested.",
+        "Embeddings are generated deterministically in batches, pooled as CDR3 "
+        "mean-pool concatenated with whole-sequence mean-pool (README.md P1 - never "
+        "whole-sequence pooling alone), and cached without overwriting existing "
+        "artifacts unless requested.",
         "",
         "## Caching",
-        "Expected layout: `data/processed/embeddings/<model>/embeddings.npy`, `metadata.json`, and `ids.csv`.",
+        "Layout: `data/processed/embeddings/<model>.npy` (float16), "
+        "`<model>.metadata.json` (provenance: model name, checkpoint hash, pooling "
+        "scheme, generation date), and `<model>.manifest.json` (sequence-content "
+        "SHA-256 hash to row index - never row position; see `src/embedding_cache.py`).",
         "",
         "## Benchmark Protocol",
         "The protocol reuses Phase 4 folds: folds 1-4 rotate as CV holdouts; fold 0 is the frozen test set.",
@@ -388,7 +434,6 @@ def write_reports(
 def run_and_write(
     *,
     cache_root: Path = DEFAULT_CACHE_ROOT,
-    dataset_id: str = "labels",
 ) -> dict[str, Any]:
     """Run benchmark if artifacts exist and always write reports."""
 
@@ -401,7 +446,7 @@ def run_and_write(
 
     try:
         labels = load_labels_with_features()
-        feature_arms = build_phase5_feature_arms(labels, cache_root=cache_root, dataset_id=dataset_id)
+        feature_arms = build_phase5_feature_arms(labels, cache_root=cache_root)
         if set(feature_arms) == {HANDCRAFTED_ARM}:
             skipped_reason = "Only handcrafted features are available; no PLM embedding caches were found."
         per_fold, curves = run_benchmark(labels, feature_arms)
@@ -414,7 +459,7 @@ def run_and_write(
         PER_FOLD_RESULTS_PATH.write_text("", encoding="utf-8")
         SUMMARY_RESULTS_PATH.write_text("", encoding="utf-8")
 
-    embedding_stats = collect_embedding_statistics(cache_root=cache_root, dataset_id=dataset_id)
+    embedding_stats = collect_embedding_statistics(cache_root=cache_root)
     write_reports(
         summary=summary,
         per_fold=per_fold,
@@ -498,7 +543,10 @@ def _scientific_comparison_lines(summary: pd.DataFrame, skipped_reason: str | No
 
     for question, arm_key in questions:
         lines.append(f"## {question}")
-        lines.append(_answer_question(summary, arm_key))
+        answer = _answer_question(summary, arm_key)
+        if arm_key == "antiberty":
+            answer = f"{answer} {ANTIBERTY_VHH_TRANSFER_CAVEAT}"
+        lines.append(answer)
         lines.append("")
     lines.append("## Which PLM performs best?")
     lines.append(_best_model_text(summary))
@@ -530,16 +578,24 @@ def _best_model_text(summary: pd.DataFrame) -> str:
     if summary.empty:
         return "Not determined; no completed PLM benchmark results are available."
     best = summary.sort_values("pr_auc_mean", ascending=False).iloc[0]
-    return (
+    text = (
         f"{best['feature_arm']} on {best['competitor']} had the highest CV mean "
         f"PR-AUC ({best['pr_auc_mean']:.3f})."
     )
+    if "antiberty" in str(best["feature_arm"]):
+        text = f"{text} {ANTIBERTY_VHH_TRANSFER_CAVEAT}"
+    return text
 
 
 def _limitations_text(summary: pd.DataFrame, skipped_reason: str | None) -> str:
     limitations = [
         "The benchmark uses fixed Phase 4 model defaults and frozen grouped folds; it does not tune classifiers per embedding arm.",
-        "PLM embeddings are mean-pooled sequence representations and do not explicitly model antigen structure.",
+        "PLM embeddings are CDR3+whole-sequence mean-pooled representations and do not explicitly model antigen structure.",
+        ANTIBERTY_VHH_TRANSFER_CAVEAT,
+        "Reported metrics may carry some CV/test optimism from near-duplicate VHH "
+        "framework sequences surviving within the same 90%-identity split (see "
+        "reports/Phase3_Summary.md, Known Limitations) - treat absolute numbers as a "
+        "baseline reference point, not a final generalization estimate.",
     ]
     if skipped_reason:
         limitations.insert(0, f"Local execution was incomplete: {skipped_reason}")
@@ -551,13 +607,12 @@ def _limitations_text(summary: pd.DataFrame, skipped_reason: str | None) -> str:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-root", type=Path, default=DEFAULT_CACHE_ROOT)
-    parser.add_argument("--dataset-id", default="labels")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    result = run_and_write(cache_root=args.cache_root, dataset_id=args.dataset_id)
+    result = run_and_write(cache_root=args.cache_root)
     print(json.dumps(result, indent=2))
 
 

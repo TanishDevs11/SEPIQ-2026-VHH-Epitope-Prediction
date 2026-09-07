@@ -123,9 +123,7 @@ def check_duplicate_sequences(df: pd.DataFrame) -> dict[str, Any]:
     duplicate_count = int(duplicate_mask.sum())
     non_missing_count = len(sequences)
     duplicate_percentage = (
-        (duplicate_count / non_missing_count) * 100
-        if non_missing_count
-        else 0.0
+        (duplicate_count / non_missing_count) * 100 if non_missing_count else 0.0
     )
 
     duplicated_sequences = (

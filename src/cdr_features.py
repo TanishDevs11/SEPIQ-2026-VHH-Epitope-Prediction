@@ -292,9 +292,69 @@ def build_or_load_numbering_cache(force_rebuild: bool = False) -> pd.DataFrame:
     return cache
 
 
+def _build_feature_record(row: Dict, cdr3_vocabulary: List[str]) -> Dict:
+    """Build one CDR feature record from a numbering result, shared by the
+    cache-backed (training corpus) and direct (arbitrary new sequences)
+    paths below so the two can never silently drift apart in schema.
+
+    Args:
+        row: Mapping with ``numbering_success`` and, if True, ``cdr1``/
+            ``cdr2``/``cdr3``, ``hallmark_37/44/45/47``, and
+            ``numbering_positions``/``numbering_residues``.
+        cdr3_vocabulary: Fixed k-mer vocabulary (must come from the TRAINING
+            corpus for any row that will be fed to an already-fit model, so
+            column identity matches - see ``build_cdr_features_for_sequences``).
+    """
+    if not row["numbering_success"]:
+        record = {"numbering_success": False}
+        for name in ("cdr1", "cdr2", "cdr3"):
+            record.update(_physicochemical_aggregates("", name))
+        record["cdr1_length"] = 0
+        record["cdr2_length"] = 0
+        record["cdr3_length"] = 0
+        record.update(_cdr3_composition(""))
+        record.update(hallmark_one_hot({}))
+        record.update(
+            {
+                "total_cysteine_count": 0,
+                "extra_cysteine_count": 0,
+                "cdr_cysteine_count": 0,
+                "has_extra_disulfide_candidate": 0,
+            }
+        )
+        record.update(cdr3_kmer_features("", cdr3_vocabulary))
+        return record
+
+    regions = {"CDR1": row["cdr1"], "CDR2": row["cdr2"], "CDR3": row["cdr3"]}
+    full_pairs = list(zip(row["numbering_positions"], row["numbering_residues"]))
+
+    record = {"numbering_success": True}
+    record["cdr1_length"] = len(row["cdr1"])
+    record["cdr2_length"] = len(row["cdr2"])
+    record["cdr3_length"] = len(row["cdr3"])
+    record.update(_physicochemical_aggregates(row["cdr1"], "cdr1"))
+    record.update(_physicochemical_aggregates(row["cdr2"], "cdr2"))
+    record.update(_physicochemical_aggregates(row["cdr3"], "cdr3"))
+    record.update(_cdr3_composition(row["cdr3"]))
+    record.update(
+        hallmark_one_hot(
+            {
+                37: row["hallmark_37"],
+                44: row["hallmark_44"],
+                45: row["hallmark_45"],
+                47: row["hallmark_47"],
+            }
+        )
+    )
+    record.update(extra_cysteine_features(full_pairs, regions))
+    record.update(cdr3_kmer_features(row["cdr3"], cdr3_vocabulary))
+    return record
+
+
 def build_cdr_feature_dataframe(
     labels: pd.DataFrame,
     numbering_cache: Optional[pd.DataFrame] = None,
+    cdr3_vocabulary: Optional[List[str]] = None,
 ) -> pd.DataFrame:
     """Build the CDR-region feature arm for a labels frame with an ID column.
 
@@ -303,6 +363,12 @@ def build_cdr_feature_dataframe(
             ``sequence`` column - numbering is looked up from the cache).
         numbering_cache: Pre-loaded numbering cache; built/loaded via
             ``build_or_load_numbering_cache()`` if omitted.
+        cdr3_vocabulary: Fixed CDR3 k-mer vocabulary. If omitted (the
+            default, matching prior behavior), it is derived from this
+            call's own numbered rows - correct for building a training
+            arm, but callers scoring new sequences against an already-fit
+            model must pass the TRAINING call's vocabulary explicitly so
+            columns line up (see ``build_cdr_features_for_sequences``).
 
     Returns:
         One row per input row (same order, same index), with a
@@ -323,59 +389,66 @@ def build_cdr_feature_dataframe(
             "cache - rebuild it with build_or_load_numbering_cache(force_rebuild=True)."
         )
 
-    cdr3_vocabulary = top_cdr3_kmers(
-        merged.loc[merged["numbering_success"], "cdr3"].tolist()
-    )
-
-    records = []
-    for _, row in merged.iterrows():
-        if not row["numbering_success"]:
-            record = {"numbering_success": False}
-            for name in ("cdr1", "cdr2", "cdr3"):
-                record.update(_physicochemical_aggregates("", name))
-            record["cdr1_length"] = 0
-            record["cdr2_length"] = 0
-            record["cdr3_length"] = 0
-            record.update(_cdr3_composition(""))
-            record.update(hallmark_one_hot({}))
-            record.update(
-                {
-                    "total_cysteine_count": 0,
-                    "extra_cysteine_count": 0,
-                    "cdr_cysteine_count": 0,
-                    "has_extra_disulfide_candidate": 0,
-                }
-            )
-            record.update(cdr3_kmer_features("", cdr3_vocabulary))
-            records.append(record)
-            continue
-
-        regions = {"CDR1": row["cdr1"], "CDR2": row["cdr2"], "CDR3": row["cdr3"]}
-        full_pairs = list(zip(row["numbering_positions"], row["numbering_residues"]))
-
-        record = {"numbering_success": True}
-        record["cdr1_length"] = len(row["cdr1"])
-        record["cdr2_length"] = len(row["cdr2"])
-        record["cdr3_length"] = len(row["cdr3"])
-        record.update(_physicochemical_aggregates(row["cdr1"], "cdr1"))
-        record.update(_physicochemical_aggregates(row["cdr2"], "cdr2"))
-        record.update(_physicochemical_aggregates(row["cdr3"], "cdr3"))
-        record.update(_cdr3_composition(row["cdr3"]))
-        record.update(
-            hallmark_one_hot(
-                {
-                    37: row["hallmark_37"],
-                    44: row["hallmark_44"],
-                    45: row["hallmark_45"],
-                    47: row["hallmark_47"],
-                }
-            )
+    if cdr3_vocabulary is None:
+        cdr3_vocabulary = top_cdr3_kmers(
+            merged.loc[merged["numbering_success"], "cdr3"].tolist()
         )
-        record.update(extra_cysteine_features(full_pairs, regions))
-        record.update(cdr3_kmer_features(row["cdr3"], cdr3_vocabulary))
-        records.append(record)
 
+    records = [_build_feature_record(row, cdr3_vocabulary) for _, row in merged.iterrows()]
     return pd.DataFrame.from_records(records, index=labels.index)
+
+
+def build_cdr_features_for_sequences(
+    ids: List[str],
+    sequences: List[str],
+    cdr3_vocabulary: List[str],
+) -> pd.DataFrame:
+    """Build CDR features for arbitrary new sequences (not the labeled corpus).
+
+    Runs ANARCI directly via the WSL bridge (``src.numbering.number_sequences``)
+    rather than reading the training-corpus cache, since these sequences (e.g.
+    the blind scored targets) were never added to it. ``cdr3_vocabulary`` MUST
+    be the vocabulary produced when building the TRAINING feature arm, or the
+    returned columns will not align with an already-fit model's expected
+    input - this function never derives its own vocabulary for that reason.
+
+    Args:
+        ids: Stable identifiers, one per sequence (for error messages only).
+        sequences: Normalized VHH amino acid sequences.
+        cdr3_vocabulary: Fixed k-mer vocabulary from the training arm.
+
+    Returns:
+        One row per input sequence, same schema as ``build_cdr_feature_dataframe``.
+    """
+    from src.numbering import number_sequences, numbering_to_pairs
+
+    raw_results = number_sequences(ids, sequences)
+
+    rows = []
+    for result in raw_results:
+        if result is None:
+            rows.append({"numbering_success": False})
+            continue
+        pairs = numbering_to_pairs(result["numbering"])
+        regions = split_regions(pairs)
+        hallmarks = hallmark_residues(pairs)
+        rows.append(
+            {
+                "numbering_success": True,
+                "cdr1": regions["CDR1"],
+                "cdr2": regions["CDR2"],
+                "cdr3": regions["CDR3"],
+                "hallmark_37": hallmarks[37],
+                "hallmark_44": hallmarks[44],
+                "hallmark_45": hallmarks[45],
+                "hallmark_47": hallmarks[47],
+                "numbering_positions": [p for p, _r in pairs],
+                "numbering_residues": [r for _p, r in pairs],
+            }
+        )
+
+    records = [_build_feature_record(row, cdr3_vocabulary) for row in rows]
+    return pd.DataFrame.from_records(records)
 
 
 def print_feature_report(features: pd.DataFrame) -> None:

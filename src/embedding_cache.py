@@ -1,7 +1,16 @@
-"""Read-only cache infrastructure for future PLM embeddings.
+"""Cache infrastructure for PLM embeddings, including Phase 5B writes.
 
-Phase 5 defines paths, metadata, version checks, overwrite protection, lookup,
-and hash verification. It does not generate or write embedding arrays.
+Phase 5A defined paths, hash-keyed lookup, and provenance validation without
+writing embedding arrays. Phase 5B is the inference phase that drives writes
+through this same API (``save_embeddings`` / ``save_metadata``); the
+hash-keying and provenance contract established in Phase 5A is unchanged.
+
+Per README.md P1 (compute discipline): cache entries are keyed by sequence
+content hash, never by row index or position, so a re-sorted or regenerated
+dataframe still finds its cached embedding. Every entry carries a provenance
+record (model name, checkpoint hash, pooling scheme, generation date) so an
+uncatalogued cache does not become unusable within weeks. Embedding arrays
+are stored float16 by default (``DEFAULT_CACHE_DTYPE``).
 """
 
 from __future__ import annotations
@@ -9,43 +18,42 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
+
+import numpy as np
 
 
 SUPPORTED_EMBEDDING_EXTENSIONS = (".parquet", ".npy")
 METADATA_EXTENSION = ".metadata.json"
+MANIFEST_EXTENSION = ".manifest.json"
 DEFAULT_CACHE_VERSION = "phase5-plm-cache-v1"
+DEFAULT_CACHE_DTYPE = "float16"
+REQUIRED_PROVENANCE_FIELDS = (
+    "model_name",
+    "checkpoint_hash",
+    "pooling",
+    "generated_date",
+    "dtype",
+)
 
 
 @dataclass(frozen=True)
 class CacheEntry:
-    """Resolved cache artifact paths for one model/dataset pair."""
+    """Resolved cache artifact paths for one model's embedding cache."""
 
     model_name: str
-    dataset_id: str
     embedding_path: Path
     metadata_path: Path
+    manifest_path: Path
     exists: bool
     metadata_exists: bool
-
-
-@dataclass(frozen=True)
-class ModelCacheEntry:
-    """Resolved model-directory cache artifact paths."""
-
-    model_name: str
-    dataset_id: str
-    model_dir: Path
-    embedding_path: Path
-    metadata_path: Path
-    ids_path: Path
-    exists: bool
-    metadata_exists: bool
+    manifest_exists: bool
 
 
 class EmbeddingCache:
-    """Manage future PLM embedding cache locations and metadata validation."""
+    """Manage future PLM embedding cache locations, hashing, and provenance."""
 
     def __init__(
         self,
@@ -61,135 +69,160 @@ class EmbeddingCache:
         if create:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def sequence_hash(sequence: str) -> str:
+        """Return the content-addressed cache key for one sequence.
+
+        Hash-keyed on the normalized sequence string so cache entries survive
+        dataframe re-sorts, re-splits, or regenerated row ordering; row
+        position is never part of the key (README.md P1).
+        """
+        if not isinstance(sequence, str) or not sequence.strip():
+            raise ValueError("sequence must be a non-empty string.")
+        normalized = sequence.strip().upper()
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
     def embedding_path(
         self,
         model_name: str,
-        dataset_id: str,
         *,
         extension: str = ".npy",
     ) -> Path:
-        """Return the expected embedding cache path."""
+        """Return the expected embedding cache path for a model."""
 
         self._validate_extension(extension)
-        filename = f"{self._sanitize(model_name)}__{self._sanitize(dataset_id)}{extension}"
+        filename = f"{self._sanitize(model_name)}{extension}"
         return self.cache_dir / filename
 
-    def metadata_path(self, model_name: str, dataset_id: str) -> Path:
-        """Return the expected metadata sidecar path."""
+    def metadata_path(self, model_name: str) -> Path:
+        """Return the expected provenance metadata sidecar path."""
 
-        filename = (
-            f"{self._sanitize(model_name)}__{self._sanitize(dataset_id)}"
-            f"{METADATA_EXTENSION}"
-        )
-        return self.cache_dir / filename
+        return self.cache_dir / f"{self._sanitize(model_name)}{METADATA_EXTENSION}"
+
+    def manifest_path(self, model_name: str) -> Path:
+        """Return the expected sequence-hash-to-row-index manifest path."""
+
+        return self.cache_dir / f"{self._sanitize(model_name)}{MANIFEST_EXTENSION}"
 
     def lookup(
         self,
         model_name: str,
-        dataset_id: str,
         *,
         extension: str = ".npy",
     ) -> CacheEntry:
         """Return cache paths and existence flags without loading arrays."""
 
-        embedding_path = self.embedding_path(
-            model_name,
-            dataset_id,
-            extension=extension,
-        )
-        metadata_path = self.metadata_path(model_name, dataset_id)
+        embedding_path = self.embedding_path(model_name, extension=extension)
+        metadata_path = self.metadata_path(model_name)
+        manifest_path = self.manifest_path(model_name)
         return CacheEntry(
             model_name=model_name,
-            dataset_id=dataset_id,
             embedding_path=embedding_path,
             metadata_path=metadata_path,
+            manifest_path=manifest_path,
             exists=embedding_path.exists(),
             metadata_exists=metadata_path.exists(),
+            manifest_exists=manifest_path.exists(),
         )
 
-    def model_entry(
+    def load_manifest(self, model_name: str) -> dict[str, int]:
+        """Load the sequence-hash -> row-index manifest for a model's cache."""
+
+        manifest_path = self.manifest_path(model_name)
+        if not manifest_path.exists():
+            raise FileNotFoundError(f"Embedding manifest not found: {manifest_path}")
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid embedding manifest JSON: {manifest_path}") from exc
+        return {str(key): int(value) for key, value in manifest.items()}
+
+    def resolve_row_indices(
         self,
         model_name: str,
-        dataset_id: str,
-        *,
-        extension: str = ".npy",
-    ) -> ModelCacheEntry:
-        """Return the requested ``<root>/<model>/embeddings.npy`` cache paths."""
+        sequences: Iterable[str],
+    ) -> dict[str, int | None]:
+        """Map each input sequence to its cached row index via content hash.
 
-        self._validate_extension(extension)
-        model_dir = self.cache_dir / self._sanitize(model_name)
-        embedding_path = model_dir / f"embeddings{extension}"
-        metadata_path = model_dir / "metadata.json"
-        ids_path = model_dir / "ids.csv"
-        return ModelCacheEntry(
-            model_name=model_name,
-            dataset_id=dataset_id,
-            model_dir=model_dir,
-            embedding_path=embedding_path,
-            metadata_path=metadata_path,
-            ids_path=ids_path,
-            exists=embedding_path.exists(),
-            metadata_exists=metadata_path.exists(),
-        )
+        Returns ``None`` for sequences absent from the manifest rather than
+        guessing a position - callers must not assume row order matches the
+        embedding array.
+        """
 
-    def save_model_embeddings(
+        manifest = self.load_manifest(model_name)
+        return {
+            sequence: manifest.get(self.sequence_hash(sequence))
+            for sequence in sequences
+        }
+
+    def save_embeddings(
         self,
         model_name: str,
-        dataset_id: str,
         embeddings: Any,
+        sequences: Iterable[str],
         *,
         overwrite: bool = False,
         extension: str = ".npy",
+        dtype: str = DEFAULT_CACHE_DTYPE,
     ) -> Path:
-        """Save embeddings in the model-directory cache layout."""
+        """Write an embedding array and its sequence-hash manifest.
 
-        import numpy as np
+        ``sequences`` must be row-aligned with ``embeddings`` at write time
+        only; every future read goes through ``resolve_row_indices`` (content
+        hash), never this row order, so a duplicate sequence collapses to a
+        single manifest entry (identical content, identical embedding).
+        """
 
-        entry = self.model_entry(model_name, dataset_id, extension=extension)
-        entry.model_dir.mkdir(parents=True, exist_ok=True)
-        self.check_overwrite_allowed(entry.embedding_path, overwrite=overwrite)
+        self._validate_extension(extension)
+        sequence_list = list(sequences)
+        array = np.asarray(embeddings, dtype=dtype)
+        if array.ndim != 2:
+            raise ValueError(f"Embeddings must be 2D, found shape {array.shape}.")
+        if array.shape[0] != len(sequence_list):
+            raise ValueError(
+                f"{array.shape[0]} embedding rows do not match {len(sequence_list)} sequences."
+            )
+
+        embedding_path = self.embedding_path(model_name, extension=extension)
+        manifest_path = self.manifest_path(model_name)
+        self.check_overwrite_allowed(embedding_path, overwrite=overwrite)
+        self.check_overwrite_allowed(manifest_path, overwrite=overwrite)
+
+        embedding_path.parent.mkdir(parents=True, exist_ok=True)
         if extension == ".npy":
-            np.save(entry.embedding_path, np.asarray(embeddings))
-        elif extension == ".parquet":
-            embeddings.to_parquet(entry.embedding_path, index=False)
+            np.save(embedding_path, array)
         else:
-            self._validate_extension(extension)
-        return entry.embedding_path
+            import pandas as pd
 
-    def save_model_metadata(
+            pd.DataFrame(array).to_parquet(embedding_path, index=False)
+
+        manifest = {
+            self.sequence_hash(sequence): row_index
+            for row_index, sequence in enumerate(sequence_list)
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        return embedding_path
+
+    def save_metadata(
         self,
         model_name: str,
-        dataset_id: str,
         metadata: dict[str, Any],
         *,
         overwrite: bool = False,
     ) -> Path:
-        """Save ``metadata.json`` in the model-directory cache layout."""
+        """Write a provenance metadata sidecar, enforcing required fields first."""
 
-        entry = self.model_entry(model_name, dataset_id)
-        entry.model_dir.mkdir(parents=True, exist_ok=True)
-        self.check_overwrite_allowed(entry.metadata_path, overwrite=overwrite)
-        entry.metadata_path.write_text(
-            json.dumps(metadata, indent=2),
-            encoding="utf-8",
-        )
-        return entry.metadata_path
+        self.validate_metadata(metadata, model_name=model_name)
+        metadata_path = self.metadata_path(model_name)
+        self.check_overwrite_allowed(metadata_path, overwrite=overwrite)
+        metadata_path.parent.mkdir(parents=True, exist_ok=True)
+        metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        return metadata_path
 
-    def load_model_metadata(self, model_name: str, dataset_id: str) -> dict[str, Any]:
-        """Load ``metadata.json`` from the model-directory cache layout."""
+    def load_metadata(self, model_name: str) -> dict[str, Any]:
+        """Load a provenance metadata sidecar file."""
 
-        entry = self.model_entry(model_name, dataset_id)
-        if not entry.metadata_path.exists():
-            raise FileNotFoundError(f"Embedding metadata not found: {entry.metadata_path}")
-        try:
-            return json.loads(entry.metadata_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"Invalid embedding metadata JSON: {entry.metadata_path}") from exc
-
-    def load_metadata(self, model_name: str, dataset_id: str) -> dict[str, Any]:
-        """Load a metadata sidecar file."""
-
-        metadata_path = self.metadata_path(model_name, dataset_id)
+        metadata_path = self.metadata_path(model_name)
         if not metadata_path.exists():
             raise FileNotFoundError(f"Embedding metadata not found: {metadata_path}")
         try:
@@ -201,19 +234,31 @@ class EmbeddingCache:
         self,
         *,
         model_name: str,
-        dataset_id: str,
+        checkpoint_hash: str,
+        pooling: str,
         embedding_dimension: int,
         embedding_path: str | Path,
+        dtype: str = DEFAULT_CACHE_DTYPE,
         source_rows: int | None = None,
+        generated_date: str | None = None,
         extra: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Build metadata for a future embedding artifact."""
+        """Build a provenance record for a future embedding artifact.
+
+        Required provenance fields (README.md P1): model name, checkpoint
+        hash, pooling scheme, and generation date, plus dtype/version so a
+        stale or mismatched cache entry is caught before use rather than
+        silently trusted.
+        """
 
         path = Path(embedding_path)
         metadata: dict[str, Any] = {
             "cache_version": self.version,
             "model_name": model_name,
-            "dataset_id": dataset_id,
+            "checkpoint_hash": checkpoint_hash,
+            "pooling": pooling,
+            "dtype": dtype,
+            "generated_date": generated_date or date.today().isoformat(),
             "embedding_dimension": embedding_dimension,
             "embedding_path": str(path),
             "embedding_sha256": self.file_sha256(path) if path.exists() else None,
@@ -228,10 +273,11 @@ class EmbeddingCache:
         metadata: dict[str, Any],
         *,
         model_name: str | None = None,
-        dataset_id: str | None = None,
+        checkpoint_hash: str | None = None,
+        pooling: str | None = None,
         embedding_dimension: int | None = None,
     ) -> None:
-        """Validate cache version and optional model/dataset/dimension fields."""
+        """Validate cache version, required provenance fields, and optional match."""
 
         found_version = metadata.get("cache_version")
         if found_version != self.version:
@@ -239,9 +285,18 @@ class EmbeddingCache:
                 f"Embedding cache version mismatch: expected {self.version}, "
                 f"found {found_version}."
             )
+
+        missing = [field for field in REQUIRED_PROVENANCE_FIELDS if not metadata.get(field)]
+        if missing:
+            raise ValueError(
+                f"Embedding metadata is missing required provenance field(s): "
+                f"{', '.join(missing)}."
+            )
+
         expected = {
             "model_name": model_name,
-            "dataset_id": dataset_id,
+            "checkpoint_hash": checkpoint_hash,
+            "pooling": pooling,
             "embedding_dimension": embedding_dimension,
         }
         for key, value in expected.items():
@@ -289,5 +344,8 @@ class EmbeddingCache:
     def _sanitize(value: str) -> str:
         if not isinstance(value, str) or not value.strip():
             raise ValueError("Cache keys must be non-empty strings.")
-        allowed = [character if character.isalnum() or character in "-_" else "_" for character in value.strip()]
+        allowed = [
+            character if character.isalnum() or character in "-_" else "_"
+            for character in value.strip()
+        ]
         return "".join(allowed).lower()

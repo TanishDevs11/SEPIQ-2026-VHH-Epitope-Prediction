@@ -1,1 +1,37 @@
-models: []
+models:
+- model_id: MDL-bin-trastuzumab
+  exp_id: EXP-phase7-task1
+  type: random_forest_whole_sequence_plus_cdr
+  checkpoint: models/checkpoints/bin_classifier_trastuzumab.joblib
+  checkpoint_sha256: d7140394335ead070f3411aa53742e1c7b04671b6f1c2ecdd7bb75139a16fec8
+  training_data: data/processed/labels.parquet, minus the 5 blind target IDs (leave-target-out)
+  config_snapshot: configs/phase4_best_configs.yaml
+  seed: 42
+  notes: Deployed retrain of Phase 4's Trastuzumab winner (random_forest, whole_sequence_plus_cdr)
+    for Phase 7 Task 1 bin-to-footprint scoring. Blind targets excluded from training
+    so scoring them is genuinely out-of-sample.
+  reproducible: true
+- model_id: MDL-bin-pertuzumab
+  exp_id: EXP-phase7-task1
+  type: random_forest_whole_sequence_plus_cdr
+  checkpoint: models/checkpoints/bin_classifier_pertuzumab.joblib
+  checkpoint_sha256: 9f631b70bed29420117c392f59be0fb232562e8f5d9cbb73bcb69a67cf0fb7b9
+  training_data: data/processed/labels.parquet, minus the 5 blind target IDs (leave-target-out)
+  config_snapshot: configs/phase4_best_configs.yaml
+  seed: 42
+  notes: Deployed retrain of Phase 4's Pertuzumab winner (random_forest, whole_sequence_plus_cdr)
+    for Phase 7 Task 1 bin-to-footprint scoring. Blind targets excluded from training
+    so scoring them is genuinely out-of-sample.
+  reproducible: true
+- model_id: MDL-bin-rabmab
+  exp_id: EXP-phase7-task1
+  type: random_forest_whole_sequence_plus_cdr
+  checkpoint: models/checkpoints/bin_classifier_rabmab.joblib
+  checkpoint_sha256: f22888f6134dc71f1c8b675312277972bc3ade717d42a70e9ecf977cfc95c3ac
+  training_data: data/processed/labels.parquet, minus the 5 blind target IDs (leave-target-out)
+  config_snapshot: configs/phase4_best_configs.yaml
+  seed: 42
+  notes: Deployed retrain of Phase 4's RabMAb winner (random_forest, whole_sequence_plus_cdr)
+    for Phase 7 Task 1 bin-to-footprint scoring. Blind targets excluded from training
+    so scoring them is genuinely out-of-sample.
+  reproducible: true
