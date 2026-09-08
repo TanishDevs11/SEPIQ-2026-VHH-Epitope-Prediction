@@ -189,7 +189,7 @@ def wsl_available() -> bool:
 def _to_wsl_path(windows_path: Path) -> str:
     """Translate a Windows path to its WSL-mounted equivalent (e.g. ``/mnt/d/...``)."""
     result = subprocess.run(
-        ["wsl", "wslpath", "-a", str(windows_path)],
+        ["wsl", "wslpath", "-a", windows_path.as_posix()],
         capture_output=True,
         text=True,
         timeout=30,
