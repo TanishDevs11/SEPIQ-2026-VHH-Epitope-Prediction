@@ -247,3 +247,156 @@ cheap confirming check is: pull one clone's `Marin-*` columns (e.g. ONU11)
 fresh and diff against the cached 2026-07-24 snapshot; identical values
 closes this out completely. Recommended as a fast follow-up, not treated
 as blocking here given how strong the indirect evidence already is.
+
+---
+
+## 3. ONU11/13/23 evidence-based domain inference
+
+**Headline: ONU23 shows the clearest evidence of being a Domain I/III
+binder (fails to compete with both structurally-covered competitors);
+ONU11 is genuinely low-confidence for an independent, non-speculative
+reason (flagged `noise` by the organizers' own labeling algorithm, not
+just by our internal uncertainty heuristic); ONU13 has an unusually clean
+Domain IV signal.**
+
+Blind set confirmed current per the live HF Space: **ONU11, ONU13, ONU23**
+only (`ONU24`, `ONU429` withdrawn — *"problems with the wet experiment"*).
+All three are present in the cached raw corpus
+(`data/raw/AVIDa-hHER2.csv`, sha256-pinned).
+
+### 3.1 Base rate: VHHs skew toward Domain I/III more than therapeutic mAbs do
+
+Before looking at any per-clone evidence: this project's own Phase 7
+external validation already established, on 3 *real, solved* anti-HER2
+VHH structures (independent of the training corpus), that **2 of 3
+(27A05, 29E09) bind Domain I/III** — the domains our composite prior has
+no structural coverage for, because it was built from two *therapeutic
+antibody* co-structures (1N8Z/Trastuzumab -> Domain IV, 1S78/Pertuzumab ->
+Domain II) whose epitope choice reflects antibody-discovery history, not
+VHH epitope preference (`reports/phase7_external/README.md`). So the
+uninformed prior for any blind VHH clone already leans towards Domain
+I/III, before any assay evidence is considered — ONU13's clean Domain IV
+signal (3.3, below) is the case that goes *against* the base rate, not the
+other two.
+
+### 3.2 Per-clone competition-assay evidence
+
+Pulled the frozen `binary_<competitor>`/`diff_<competitor>` columns from
+`data/processed/labels.parquet` for ONU13/ONU23, and (since ONU11 has no
+row there — see 3.3) computed the same baseline-differencing formula
+(`src/labels.py: diff_c = IE(c) - IE(HER2_BASELINE_COL)`) by hand from
+ONU11's raw per-condition columns, read-only, no file written.
+
+| target | vs. Trastuzumab (Domain IV) | vs. Pertuzumab (Domain II) | vs. RabMAb (domain unknown) |
+|---|---|---|---|
+| ONU13 | **Competes** (diff = +17.9, `binary=1`) | Does not compete (diff = -121.5, `binary=0`) | Competes (diff = +6.5, `binary=1`) |
+| ONU23 | Does not compete (diff = -7.8, `binary=0`) | Does not compete (diff = -54.0, `binary=0`) | Competes (diff = +6.5, `binary=1`) |
+| ONU11 | Does not compete (mean diff over 6 sub-conditions = -36.1, **all 6 individually negative**, range -9.4 to -112.9) | Does not compete (mean diff over 2 sub-conditions = -63.0, **both individually strongly negative**) | Weak/inconsistent (37 C sub-condition -0.9; 4 C sub-condition +10.8 — disagree in direction) |
+
+(Sign convention: `diff > 0` = arm scored higher than baseline = less
+enrichment under the block = plausibly competes/blocked;
+`src/labels.py`'s documented convention.)
+
+**ONU13**: an unusually clean signal. Competes strongly and consistently
+with Trastuzumab, clearly does not compete with Pertuzumab. This is a
+textbook Domain IV profile matching 1N8Z's known epitope — high
+confidence, and (per 3.1) the one clone going *against* the VHH base rate.
+
+**ONU23**: does not compete with *either* structurally-localized
+competitor, but does compete with RabMAb — whose epitope is completely
+unlocalized in this project (no co-structure exists;
+`reports/phase4/rabmab_verdict.md` explicitly notes RabMAb's mechanism
+"may be more diffuse... rather than a tight epitope"). This is the
+evidence-based answer to the question the task asked: **a real signal that
+ONU23 sits outside Domain II/IV**, consistent with (not proof of, since
+RabMAb's mechanism itself is undetermined) Domain I or III — exactly where
+3.1's base rate already points and exactly where the composite prior has
+no real structural information.
+
+**ONU11**: same qualitative pattern as ONU23 (rules out both covered
+domains) but the individual replicate values are far larger in magnitude
+than ONU13/ONU23's (tens to over a hundred, vs. single/low-double digits)
+and the RabMAb signal *disagrees in sign* between its two replicate
+conditions — a red flag for a noisy or non-specific measurement, not a
+clean domain call. See 3.3 for the more fundamental reason to discount
+this clone's assay evidence specifically.
+
+### 3.3 ONU11 is flagged `noise` by the organizers' own algorithm — independent of any uncertainty heuristic
+
+ONU11's row in the raw corpus carries `label = noise`, `binary_label =
+NaN` — the organizers' own label-assignment algorithm (section 2.1's
+table, condition 2: background IE-score <= -3) excludes it, because its
+`background_IE_score = -11.38` is itself extreme. **This is why ONU11 has
+no row at all in `data/processed/labels.parquet` or `data/processed/
+splits.parquet`** (confirmed by direct lookup) — it never passed this
+project's own G3 usable-label filter either, consistent with
+`docs/gates.md`'s G6 finding (already on record) that ONU11 is "labeled
+`noise`, not a binder."
+
+The likely mechanism: ONU11's *unblocked* Her2 baseline arm
+(`Marin-Her2_37C-1st-B = -9.32`) is already deeply negative — i.e. this
+clone shows strong enrichment even with no competitor present, and its
+negative-control background shows the same pattern. That is more
+consistent with a highly-abundant, non-specifically-"sticky"/promiscuous
+clone (`total = 7,058` reads, among the higher read counts in this
+3-clone set) than with a clean, specifically-localized epitope signal —
+exactly the failure mode the organizers' own noise flag exists to catch.
+This does not mean ONU11 doesn't bind HER2 (it may well; "noise" describes
+assay-signal quality, not binding status), but it does mean **any
+domain-inference read on its competition pattern deserves less weight than
+ONU13/ONU23's**, independent of and in addition to Phase 8B's uncertainty
+finding below.
+
+### 3.4 Cross-reference: Phase 8B's route-disagreement confidence ranking
+
+`reports/phase8b/README.md`'s per-target ranking (n=8 cohort at the time,
+including the now-withdrawn ONU24/429 — the per-target scores themselves
+don't depend on which other targets are in the cohort, only the
+HEDGE/TRUST median-split cutoff would shift slightly if recomputed on the
+current 3-clone set, not done here per the no-retraining constraint):
+
+| rank (of 8) | target | route_disagreement_score | decision |
+|---:|---|---:|---|
+| 2 | ONU23 | 0.2682 | TRUST |
+| 4 | ONU13 | 0.2849 (borderline — within 0.0007 of the two known out-of-coverage cases) | TRUST |
+| 7 | ONU11 | 0.2878 | **HEDGE** |
+
+**ONU11 was indeed among the least confident** (rank 7/8), corroborating
+3.3 from a completely independent signal (structural-route disagreement,
+not assay-label quality) — two unrelated lines of evidence converge on
+the same clone.
+
+**A genuine tension worth stating plainly, not smoothing over:** Phase 8B
+ranks ONU23 as *confident/TRUST* (low route disagreement — the three
+structural routes agree), which superficially reads as "well-covered,"
+while 3.2's direct assay evidence points the other way (fails to compete
+with both covered-domain competitors). These are not actually
+contradictory once Phase 8B's own documented honest limit is applied: its
+README states plainly that low disagreement is equally consistent with
+"routes agree because they're both genuinely informed" *or* "routes agree
+because they degenerate to the same uninformative background prior when
+none of them has real signal" — and its own hedge-counterfactual section
+found composite_prior and bin_to_footprint were "already nearly identical"
+on both known out-of-coverage real cases. Route disagreement is a
+structural-*route*-agreement signal, not a domain-identity signal; the
+assay evidence in 3.2 is closer to ground truth (it is actual competition
+data on the actual clone) and should be weighted more heavily for the
+specific question this task asks. ONU13's case shows the same pattern in
+reverse: Phase 8B ranked it as a borderline/weak TRUST (essentially tied
+with the two known out-of-coverage real cases), while the direct assay
+evidence in 3.2 is unambiguous — this is a place where the direct
+biological evidence resolves an otherwise-marginal structural-uncertainty
+call.
+
+### 3.5 Bottom line for hedging
+
+- **ONU23**: real evidence for Domain I/III. This is the target where a
+  broader-spread / hedged submission variant (section 5) protects the
+  macro-average most.
+- **ONU11**: doubly low-confidence (organizer noise flag + Phase 8B route
+  disagreement) — hedge here too, but for data-quality reasons more than a
+  specific domain call; the assay pattern is directionally similar to
+  ONU23's but should not be trusted to the same degree.
+- **ONU13**: the one target with a clean, high-confidence, covered-domain
+  (IV) signal — the composite prior's actual structural strength applies
+  here without reservation.
