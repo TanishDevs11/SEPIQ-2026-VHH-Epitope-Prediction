@@ -491,3 +491,75 @@ dataset, providing a token (or downloading the three
 `prediction_template_ONU*.csv` files directly) would let a follow-up
 session close out 4.1's one remaining "UNVERIFIED" row and resolve 4.2's
 open sequence-basis question definitively.
+
+---
+
+## 5. Multiple-submission strategy (5 slots, validated methods only)
+
+No training or fitting below — every variant is an already-built,
+already-checked route (`src/priors.py` composite prior, `src/bin_
+classifier.py`, `src/structure/dock.py`'s two docking arms, `src/
+uncertainty.py`'s hedge routing, `src/fusion.py`'s reasoned fusion,
+`src/submit.py`'s spread-discipline clip/flatten), reused as-is or
+re-routed with a different already-computed input. The camelid-enhanced
+prior is excluded per instruction (Phase 11 underpowered, Phase 13 NO-GO
+on Prior v2 — spending a slot on a method this project's own validation
+rejected would be wrong).
+
+### 5.1 A finding that reshapes the plan: the deployed hedge routing looks backwards on real evidence
+
+Before proposing variants, a discrepancy this audit surfaced needs to be
+on the table, because it changes which targets *should* be hedged.
+`submissions/latest.csv` was built by `reports/phase9/task2_routing.md`'s
+rule (0%/10.5% top-19-residue-overlap between `docking_A8_unrestrained`
+and the prior/classifier routes): **ONU13 = HEDGE, ONU11 = TRUST, ONU23 =
+TRUST** ("Among the blind targets, ONU13 and ONU429 also hedge; ONU24,
+ONU11, and ONU23 trust" — that file's own words). A separate, later
+analysis in `reports/phase8b/README.md` (the continuous
+`route_disagreement_score`, median-split) gives a *different* call: ONU13
+= TRUST (rank 4, borderline), ONU11 = **HEDGE** (rank 7), ONU23 = TRUST
+(rank 2). The two already-built hedge triggers disagree with each other on
+ONU11, and this audit's own section 3 (direct competition-assay evidence,
+gathered fresh, not reused from either prior document) points a third way:
+**ONU13 has the cleanest evidence of being in-coverage (Domain IV) and
+arguably deserves the least hedging of the three, while ONU11 and ONU23
+both show direct evidence of failing to compete with either covered-domain
+antibody** — the opposite of what's currently deployed for ONU13. Flagged
+here as a real, previously-undocumented inconsistency between two of this
+project's own prior analyses, not resolved by picking a winner
+unilaterally — it becomes variant 3 below rather than a silent fix to the
+deployed file (this audit does not modify `submissions/latest.csv`).
+
+### 5.2 The five variants
+
+| # | Variant | Construction (all already-built pieces) | What it protects against |
+|---|---|---|---|
+| 1 | **Deployed Composite Prior v1 (as-is)** | `composite_prior`, routed through Phase 9's top-19-overlap hedge (flattens ONU13 only) + `[0.01,0.95]` clip | The empirically strongest single route on every real HER2 case tested (Phase 9 Task 0: mean PR-AUC 0.0686, never beaten on any of 27A05/47D05/29E09 individually) — the safe default if none of this audit's new findings should move anything |
+| 2 | **Uncertainty-hedged v1 (Phase 8B route-disagreement routing)** | Same `composite_prior`, same flattening mechanism, but hedge trigger = the continuous `route_disagreement_score` median split instead of the top-19-overlap binary — flattens **ONU11** instead of ONU13 | The possibility that the *later*, more refined continuous signal (used in the Phase 8B README, not yet fed back into the deployed submission) is the more trustworthy trigger than the cruder binary one Phase 9 actually shipped with |
+| 3 | **Evidence-corrected hedge (this audit's section 3 finding)** | Same prior, same flattening mechanism, hedge trigger = section 3's direct competition-assay evidence — flattens **ONU11 and ONU23** (both fail to compete with either covered-domain antibody), leaves **ONU13 fully sharp** (clean Domain IV signal) | The specific, evidence-based finding in this audit that neither existing structural-route heuristic agrees with the direct assay data — this is the variant most tailored to what is actually known about these 3 specific clones, not a generic structural-coverage proxy |
+| 4 | **Fully sharp, no hedging (Phase 9's "A2" config)** | `composite_prior` alone, `[0.01,0.95]` clip, **no** flattening pass on any target | The possibility that all three hedge triggers (top-19-overlap, route-disagreement, and this audit's assay-based one) are each too noisy at n=3 to trust, and the single most robust move is the route that "is never beaten on any single [real] case," left at its natural shape everywhere |
+| 5 | **Phase 9 reasoned fusion** | `src/fusion.py`: `0.20*bin_to_footprint + 0.30*docking_A9 + 0.50*composite_prior`, weights set by reasoning before checking (not fit) | The chance that this project's n=3 internal check (which found fusion loses on all 3 real cases, mean 0.0496 vs 0.0686) was itself an unrepresentative sample — the task's own framing (scores don't release until after ranking) means a documented internal loss at n=3 is evidence, not proof, and fusion is the only variant that brings independent docking-derived structural evidence into the score at all |
+
+### 5.3 Why this set, not a plain "sharp vs. broad" pair
+
+The requested "sharper vs. broader spread pair" is really two different
+axes of uncertainty once section 5.1's finding is on the table: *which
+targets* should be hedged (variants 1 vs. 2 vs. 3 disagree on this, using
+three different already-computed signals) and *whether hedging helps at
+all* (variant 4 removes it entirely; Phase 8B's own hedge-counterfactual
+already found ~0 net PR-AUC change from hedging on the 3 known real
+cases). Variant 5 is the one genuinely orthogonal axis (does bringing in
+independent docking evidence help, regardless of hedging). Five slots
+spanning "which trigger," "no trigger," and "different evidence source
+entirely" covers more real approach-uncertainty than a single
+sharp/broad intensity dial on one fixed target-hedge choice would.
+
+### 5.4 Weighted-PR-AUC exposure (uniform across all 5)
+
+Section 1.3's finding — the deployed footprint is proximity-weighted, not
+true-area-weighted — applies identically to every variant above (they all
+build on the same `composite_prior` or a linear combination of routes that
+each share this limitation). No variant differentially benefits or
+suffers on the area-weighted half of the metric relative to the others;
+this is a shared limitation across the whole slate, not a reason to
+prefer one variant over another this round.
