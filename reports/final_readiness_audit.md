@@ -400,3 +400,94 @@ call.
 - **ONU13**: the one target with a clean, high-confidence, covered-domain
   (IV) signal — the composite prior's actual structural strength applies
   here without reservation.
+
+---
+
+## 4. Submission-format validation against the official ONU templates
+
+**Headline: this is a live, structural format blocker — not a numbering
+nuance.** Our current deployed submission (`submissions/latest.csv`) uses
+a different column schema entirely, is a single combined file rather than
+per-clone files, and covers only one of (very possibly) two required
+chains. One item — the exact row set/ordering inside the real template
+files — could not be verified: `sepiq-2026/SEPIQ-2026-training-data` is a
+gated HF dataset and no `HF_TOKEN` is available in this environment (the
+dataset-server public preview API also returns "not accessible without
+authentication" for this repo — confirmed, not assumed). Everything else
+below is verified against the organizers' own public pages
+(`sepiq.uk/detail`, `sepiq.uk/guideline`, the HF Space's `app.py`), not
+guessed.
+
+### 4.1 Checklist
+
+| Item | Required (organizer) | Ours | Status |
+|---|---|---|---|
+| File naming | Per-clone: `prediction_template_ONU11/13/23.csv` | One combined `submissions/latest.csv` | **BLOCKED — needs a split-per-clone rewrite** |
+| Columns | `chain, seqNum, resName, prediction` | `vhh_id, residue_index, epitope_prob` | **BLOCKED — schema mismatch, needs a rename/restructure**, not just a values change |
+| HER2 (chain A) numbering | P04626 full-length, signal peptide included, His-tag excluded | `src/her2_numbering.py`: `P04626_full_length`, range 1-624 (His-tag excluded) | **PASSES**, no change needed (G2b was already closed correctly against this exact rule) |
+| VHH (chain B) numbering | Sequential (organizer, verbatim: *"we are not adopting the Kabat, Chothia, or IMGT schemes"*) | `src/numbering.py` is IMGT-only; no VHH-side predictions exist in the current submission at all | **LIVE BLOCKER** — see 4.2 |
+| Is chain B scored at all? | Section 1.2's 5F7L worked example gives chain B (VHH, "paratope") real nonzero-area ground-truth rows alongside chain A — strong evidence both chains are scored | Not produced | **Very likely yes — needs building, not just remapping** (see 4.2) |
+| Row set / ordering | "submit using the row set exactly as given" (organizer email, per task brief) — presumably the template enumerates the exact rows to fill in | Unknown whether our residue range covers the same set | **UNVERIFIED — gated file, no token** (see 4.3) |
+| Omitted rows | Assumed prediction = 0 | N/A (we currently emit a value for every HER2 residue) | Compatible in principle; moot until the row set is confirmed |
+| Prediction range | `[0, 1]` | `epitope_prob` already validated in `[0, 1]` (`python -m src.submit --validate`) | **PASSES** on values; just needs the column renamed |
+| dtype/schema | CSV, presumably string chain / int seqNum / string resName / float prediction | Matches informally (string/int/float) | Likely fine once columns are renamed |
+
+### 4.2 The VHH-numbering / chain-B-scope blocker, concretely
+
+Two separable problems, not one:
+
+1. **Numbering convention.** `src/numbering.py` is IMGT-only by design (its
+   own module docstring: this is the VHH-side numbering module, ANARCI/
+   IMGT, and — correctly — never touches `her2_numbering.py`). The
+   organizers want **sequential** numbering for chain B this season,
+   explicitly *not* IMGT. This is a new, disjoint numbering scheme this
+   project has never produced; IMGT numbering is not a superset or
+   trivial remap of sequential numbering (IMGT has gaps at every framework/
+   CDR boundary — see `src/numbering.py`'s own `REGIONS` table — so
+   `imgt_number != sequence_position`). A sequential-numbering emitter
+   would be simple to write (it's just 1-indexed position in whichever
+   sequence is authoritative — see the open question below) but does not
+   exist yet and touches no currently-deployed file.
+2. **Scope.** The deployed submission (`submissions/latest.csv`,
+   `src/submit.py`) only ever predicts HER2 (chain A) residues — there is
+   no VHH-side (paratope, chain B) prediction anywhere in this pipeline.
+   Section 1.2's exact reproduction of the organizers' own worked example
+   shows their ground truth explicitly scores both chains (a real,
+   nonzero-area chain-B row, `B1 GLN`, right alongside the chain-A rows).
+   If the real ONU11/13/23 templates likewise carry chain-B rows (very
+   likely, but only the actual template file — gated, see 4.3 — can
+   confirm this with certainty), **omitting chain B entirely does not
+   default to "0 for every omitted row" being a harmless conservative
+   choice — it forfeits the entire paratope side of the PR-AUC score**,
+   which this project's per-target macro-average weighting (section 5)
+   would then average in as a near-zero score for that whole half of each
+   target. This is a bigger risk than a numbering remap: it is a missing
+   capability, not a wrong convention.
+
+**Open question a template would resolve and code alone cannot:**
+sequential numbering over *which* sequence — the raw AVIDa-hHER2 sequence
+as stored (includes a leading Met and a C-terminal `HHHHHH` His-tag; e.g.
+ONU11 raw length 127, ending `...GQGTQVTVSSHHHHHH`) or this project's own
+tail-stripped VHH sequence (`src.clustering.load_labeled_sequences_
+stripped()`, the convention this pipeline already uses everywhere else,
+including for ANARCI numbering)? Getting this wrong by even the His-tag's
+6 residues would misalign every chain-B row. Not guessed at here —
+flagged as needing the real template (or an explicit organizer statement)
+to resolve.
+
+### 4.3 What remains blocked, and why
+
+The one item this audit could not close: whether our (currently
+nonexistent) chain-A/chain-B row sets would match the template's exact row
+set and ordering, because `sepiq-2026/SEPIQ-2026-training-data` requires
+an approved, authenticated HF account and no `HF_TOKEN` is configured in
+this session/environment. Confirmed genuinely blocked, not just
+unattempted: direct `raw/main/README.md` fetch returns HTTP 401, and the
+public `datasets-server.huggingface.co` preview API returns "not
+accessible without authentication" for this specific repo. This audit did
+not attempt to locate or use any locally-cached credential for this (out
+of scope for a read-only audit); if the user has HF access to this
+dataset, providing a token (or downloading the three
+`prediction_template_ONU*.csv` files directly) would let a follow-up
+session close out 4.1's one remaining "UNVERIFIED" row and resolve 4.2's
+open sequence-basis question definitively.
