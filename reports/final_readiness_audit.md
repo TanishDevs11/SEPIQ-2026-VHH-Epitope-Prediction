@@ -94,6 +94,18 @@ fringe of an interface). The missed residues in both cases are exactly
 this: fringe residues immediately adjacent (in 3-D) to core contacts, not
 scattered false negatives elsewhere on the surface.
 
+<p align="center">
+  <img src="final_readiness/figures/contact_definition_structural_render.png" alt="1N8Z HER2 receptor colored by our binary 4.5A contact cutoff (left) vs. the official Voronota-LT area-weighted contact definition (right), Trastuzumab arm" width="720">
+</p>
+
+Visualized directly on the real 1N8Z structure (`src/readiness_
+structural_figure.py`, same dark-theme dual-panel style as the existing
+Phase 7/10/12 structural renders): the blue (ours) and orange (official)
+patches occupy the same location, and the orange patch is visibly a
+slightly larger footprint around the same core — exactly the subset
+relationship the table above states numerically, not scattered elsewhere
+on the receptor.
+
 **Does this affect any conclusion already drawn?** Checked whether the
 missed residues are already covered by the pipeline's actual deployed
 feature — the 6-8 Å spatially-dilated footprint (`dilate_footprint()`),
