@@ -96,7 +96,7 @@ scattered false negatives elsewhere on the surface.
 
 **Does this affect any conclusion already drawn?** Checked whether the
 missed residues are already covered by the pipeline's actual deployed
-feature — the 6–8 Å spatially-dilated footprint (`dilate_footprint()`),
+feature — the 6-8 Å spatially-dilated footprint (`dilate_footprint()`),
 not the raw binary contact flag:
 
 - 1N8Z voronota-only residues {532, 540, 575, 601}: dilated weights
@@ -139,3 +139,111 @@ finding — not previously known, since Voronota-LT had never been used in
 this project before this audit — but it is a *forward-looking* modeling
 nuance (relevant to squeezing out the weighted-PR-AUC variant specifically)
 rather than a correction to anything already concluded.
+
+---
+
+## 2. IE-score log-base correction: impact audit
+
+**Bottom line: confirmed real correction, but the numeric values were
+never regenerated and nothing downstream needs to change — the
+description text was simply wrong, not the numbers.**
+
+### 2.1 The correction is real
+
+Our hash-pinned local snapshot of the organizers' dataset card
+(`data/raw/README.md`, sha256 recorded in
+`data/reference/raw_manifest.yaml`, downloaded 2026-07-24 at dataset
+commit `9ab83abe...`) states, verbatim: *"a chi-square test is performed on
+the change in abundance ratio before and after panning for each VHH
+clone. **The natural logarithm of the p-value is then calculated.**"*
+`docs/data_inventory.md` correctly transcribed this — it is not a
+misreading on our end.
+
+The current, live dataset card (fetched today) instead states: *"The
+common logarithm of the p-value is then calculated"* — i.e. log10. This is
+a real, confirmed change in the organizers' description between our
+snapshot and now.
+
+### 2.2 But the numbers were not regenerated — only the description was fixed
+
+Fetched the current dataset card's full label-assignment threshold table
+and compared it word-for-word against our cached copy. **Identical**:
+positive threshold `1.3`, negative threshold `-1.3`, adjusted negative
+threshold `-3`, difference threshold `2` — unchanged in every digit.
+
+This is the decisive evidence. If the organizers had actually regenerated
+the IE-score *values* under a new log base, every one of these
+significance thresholds would have needed rescaling by the ~2.303
+(`ln(10)`) factor to keep the same label semantics — a threshold
+calibrated for natural-log p-values does not mean the same thing once the
+values it's compared against are suddenly ~2.3x smaller in magnitude. They
+left the thresholds untouched. The only defensible reading: **the CSV's
+numeric IE-score columns were always log10; "natural logarithm" was a
+wording error in the original dataset card, now corrected — the numbers
+underneath never moved.**
+
+Corroborating arithmetic: `1.3 ≈ -log10(0.05)` (the standard p<0.05
+significance level expressed in -log10 units) — not `-ln(0.05) ≈ 2.996`.
+The dataset's own primary threshold has always been dimensionally
+consistent with log10, even while the surrounding prose called it natural
+log.
+
+### 2.3 What our pipeline actually does with these numbers
+
+`src/labels.py` **never recomputes the p-value-to-IE-score transform
+itself** — it only reads the organizers' already-computed `Marin-*`
+columns and subtracts two of them: `diff_c = IE(c) - IE(HER2_BASELINE_COL)`
+(`compute_baseline_differenced()`). A difference of two values on any
+fixed, consistent scale preserves both rank order and sign regardless of
+what log base produced them, so this operation was never exposed to the
+log-base question in the first place — confirmed, not merely assumed, by
+reading the code (it contains no `log()`/`ln()`/`log10()` call anywhere).
+
+The one place an **absolute, non-rank-based magnitude** is used:
+`PRINCIPLED_CUTOFF = 1.3` (`src/labels.py:318`), reused verbatim from the
+dataset's own stated significance threshold (see 2.1's docstring: *"Reused
+from the dataset's own established label-assignment significance
+thresholds... not a rigorously re-derived threshold"*). Since section 2.2
+established that threshold's numeric value and scale never changed, this
+constant needs no adjustment.
+
+### 2.4 Where the binary cutoff is actually consumed (a related, separate finding)
+
+Traced every consumer of `binary_<competitor>` (the cutoff-derived label)
+to gauge how much would ride on this if the threshold *had* been wrong:
+
+- **`src/bin_classifier.py:172-176` trains directly on `binary_<competitor>`**
+  as its target `y` — this is the classifier that produces the deployed
+  Track A submission. This directly **contradicts** `src/labels.py`'s own
+  docstring claim that the binary label is "never trained on directly, per
+  the ranked recommendation... carried for reporting only." That comment
+  is stale relative to what `bin_classifier.py` actually does. Not a
+  log-base issue, but a real documentation/code mismatch surfaced while
+  tracing this audit — worth a follow-up correction to the comment (not
+  done here, per the no-modification constraint on this audit).
+- `src/structure/fold.py:102-103` and `src/structure/dock.py:506-507` use
+  `binary_Trastuzumab`/`binary_Pertuzumab` to select which held-out clones
+  are "confidently Trastuzumab-only" vs "confidently Pertuzumab-only" for
+  Phase 7's structural docking validation cohort.
+
+Both of these matter in principle — if the +/-1.3 cutoff had been
+miscalibrated by a factor of ~2.303, the actual training labels feeding
+the deployed classifier and the Phase 7 validation-clone selection would
+both have been drawn from the wrong population near the boundary. Section
+2.2's finding (the cutoff was never wrong) means neither is actually
+affected — but this is exactly the kind of thing the task asked to
+*confirm, not assume*, and it would not have been safe to assume without
+tracing it.
+
+### 2.5 Residual unknown
+
+This conclusion rests on the organizers not having made a *silent,
+inconsistent* update — regenerating the CSV's values while, by oversight,
+leaving the threshold table stale. I cannot fully rule this out without
+re-downloading the current gated CSV (no `HF_TOKEN` available in this
+session/environment — see section 4 for the same blocker affecting the
+official submission templates). If/when token access is available, the
+cheap confirming check is: pull one clone's `Marin-*` columns (e.g. ONU11)
+fresh and diff against the cached 2026-07-24 snapshot; identical values
+closes this out completely. Recommended as a fast follow-up, not treated
+as blocking here given how strong the indirect evidence already is.
