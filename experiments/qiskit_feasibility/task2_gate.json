@@ -1,0 +1,41 @@
+{
+  "per_centrality": {
+    "degree": {
+      "her2_epitope_pctile": 0.4096949108378838,
+      "her2_correct_sign": false,
+      "external_epitope_pctile": 0.37126130285795417,
+      "external_correct_sign": false,
+      "external_frac_beating_uniform": 0.1574468085106383,
+      "external_sign_test_p": 8.677427488973951e-28,
+      "passes": false
+    },
+    "betweenness": {
+      "her2_epitope_pctile": 0.3352220312758547,
+      "her2_correct_sign": false,
+      "external_epitope_pctile": 0.3766052608274691,
+      "external_correct_sign": false,
+      "external_frac_beating_uniform": 0.2297872340425532,
+      "external_sign_test_p": 3.2554576592101693e-17,
+      "passes": false
+    },
+    "eigenvector": {
+      "her2_epitope_pctile": 0.614338779466783,
+      "her2_correct_sign": true,
+      "external_epitope_pctile": 0.4163221304190131,
+      "external_correct_sign": false,
+      "external_frac_beating_uniform": 0.3659574468085106,
+      "external_sign_test_p": 0.00012544713605318637,
+      "passes": false
+    },
+    "pagerank": {
+      "her2_epitope_pctile": 0.38099456824428224,
+      "her2_correct_sign": false,
+      "external_epitope_pctile": 0.39156125738291747,
+      "external_correct_sign": false,
+      "external_frac_beating_uniform": 0.22127659574468084,
+      "external_sign_test_p": 2.7436232185279208e-18,
+      "passes": false
+    }
+  },
+  "gate_passed": false
+}
