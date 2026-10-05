@@ -1,0 +1,11 @@
+{
+  "verdict": "NO-GO",
+  "gate2_passed": false,
+  "qiskit_installed": false,
+  "tasks_3_to_6": "SKIPPED (Gate 2 early exit)",
+  "criterion_1_primary_metric_n235": "FAIL",
+  "criterion_2_domain_I_III_coverage": "FAIL",
+  "criterion_3_beats_composite_prior_v1": "FAIL",
+  "best_centrality_mean_pr_auc_her2": 0.04483955862993498,
+  "composite_prior_v1_mean_pr_auc_her2": 0.07340433528523933
+}
