@@ -1,0 +1,34 @@
+[
+  {
+    "graph": "ca8",
+    "n_nodes": 576,
+    "n_edges": 2974,
+    "n_components": 1,
+    "largest_component": 576,
+    "component_sizes": [
+      576
+    ],
+    "degree_min": 2,
+    "degree_max": 20,
+    "degree_mean": 10.32638888888889,
+    "degree_median": 10.0,
+    "n_isolated": 0,
+    "density": 0.017958937198067633
+  },
+  {
+    "graph": "heavy5",
+    "n_nodes": 576,
+    "n_edges": 2971,
+    "n_components": 1,
+    "largest_component": 576,
+    "component_sizes": [
+      576
+    ],
+    "degree_min": 2,
+    "degree_max": 21,
+    "degree_mean": 10.315972222222221,
+    "degree_median": 10.0,
+    "n_isolated": 0,
+    "density": 0.017940821256038648
+  }
+]
