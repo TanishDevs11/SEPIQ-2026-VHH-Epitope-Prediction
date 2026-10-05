@@ -295,6 +295,7 @@ Update as phases complete.
 | 13E | Extension: re-run full evaluation on Composite Prior v2 | **done — NO-GO** (2026-08-17) | Primary (n=234 corpus): v2's blending recipe does not clear significance over the single best solo term (p=0.266) or a naive average (p=0.647). Qualitative (5 real HER2 poses, scored with Phase 9's own per-case metric, not Phase 12's pooled-residue framing): v2 is WORSE than v1 on average (mean PR-AUC 0.0715 vs 0.0605) — 2 real losses outweigh 3 small wins. **`submissions/latest.csv` and the deployed prior are unchanged** — DO-NO-HARM held. Closes the E10-E13 improvement-bet arc with an honest null result. Full detail: [`reports/phase13_reevaluation/README.md`](reports/phase13_reevaluation/README.md). |
 | 14E | Final submission package (was §4 Phase 10) | **blocked** (format released, real blocker found) | Track A opened 2026-09-01 and the official format is now public — but the endgame readiness audit (2026-09-12) found the deployed submission uses a different column schema entirely, one combined file instead of per-clone, and covers only the HER2 side: the organizers' own worked example scores VHH (paratope) residues too, which this pipeline has never produced. Not a numbering remap — a missing capability. G2b's numbering (P04626 full-length) is independently confirmed still correct. See the readiness-audit headline below and [`reports/final_readiness_audit.md`](reports/final_readiness_audit.md). |
 | — | **Endgame readiness audit** | **done** (2026-09-12) | Reproduced the organizers' 5F7L Voronota-LT worked example exactly (installed the tool, matched published contact-area values bit-for-bit), then ran it for real against 1N8Z/1S78: our binary 4.5A contact cutoff is a strict subset of the official area-weighted definition, but 11/12 missed residues already carry >=0.77 weight in the deployed spatial-dilation footprint — no past conclusion is materially affected. Confirmed the IE-score log-base correction (ln -> log10) changed only the dataset-card wording, not the numeric values (unchanged significance thresholds prove it) — nothing downstream needed fixing. Direct competition-assay evidence on the current 3-clone blind set (ONU11/13/23) found ONU23 (and, with lower confidence, ONU11) show real evidence of binding HER2 Domain I/III, where the prior has no coverage, while ONU13 has an unusually clean Domain IV signal — the opposite of what the deployed submission's own hedge routing currently assumes. Full detail: [`reports/final_readiness_audit.md`](reports/final_readiness_audit.md). |
+| 15E | Extension: quantum signal feasibility study | **done (NO-GO)** (2026-10-05) | Classical graph topology anti-correlates with nanobody epitopes (centrality = burial); no signal for a quantum method to extract; Qiskit never installed (Gate 2 early-exit). Branch-only, nothing deployed changed. All three GO criteria failed, including the properly-powered external one (n=235), which fired in the wrong direction. Full detail: [`reports/qiskit_feasibility.md`](https://github.com/TanishDevs11/SEPIQ-2026-VHH-Epitope-Prediction/blob/phase15e-qiskit-feasibility/reports/qiskit_feasibility.md) (on the unmerged `phase15e-qiskit-feasibility` branch). |
 
 **Post-Phase-9 extension, two standing rules (stated here and in §4):** DO-NO-HARM — the current frozen validated submission (`submissions/latest.csv`, Phase 9) stays the fallback; no improvement replaces it unless it beats it on the 232-cluster Phase 7 set, not just on the 3 real HER2 cases. SCOPE LIMIT — one primary improvement bet (12E); 11E is conditional on G10; 10E/13E are bounded evaluation bookends, not open-ended threads run in parallel.
 
@@ -815,7 +816,7 @@ Fit `w1, w2, w3` and a temperature by logistic regression on held-out VHHs with 
 
 ---
 
-### Post-Phase-9 Extension (Phases 10E-14E)
+### Post-Phase-9 Extension (Phases 10E-15E)
 
 **Added 2026-08-17.** Phase 9 (fusion and calibration) is done and frozen. The same organizer email that closed G2b also moved the submission deadline out 1-2 months, opening room for a scoped improvement effort before the (still-unreleased) official Track A submission format arrives. The target is the Domain I/III coverage gap Phase 7 external validation exposed: the structural prior is built only from trastuzumab (Domain IV) and pertuzumab (Domain II) footprints, and 2 of the 3 real HER2-nanobody ground-truth cases (CLAIM B, `reports/phase7_external/`) bind Domain I/III, a region the prior has zero information about.
 
@@ -835,6 +836,55 @@ Fit `w1, w2, w3` and a temperature by logistic regression on held-out VHHs with 
 2. **SCOPE LIMIT.** One primary improvement bet only (Phase 12E). Phase 11E is conditional on G10 and gets cut cleanly if that gate stays unconfirmable. Phases 10E and 13E are bounded evaluation bookends, not open research threads. Do not run all improvement ideas in parallel — this project's own risk register already names "over-engineered plan that never ships" as the top risk (§9), and that applies here as much as it did to the original ten-phase plan.
 
 **Success criterion across the whole extension:** the PRIMARY bar is the 232-cluster Phase 7 external set, because it is the only piece of this evaluation with real statistical power. The 3 real HER2 cases are a qualitative check, never the bar — 2 of the 3 are in Domain I/III where every current route sits at chance, so almost anything "beats" them trivially, which makes them useless as a go/no-go threshold on their own.
+
+#### Phase 15E: quantum signal feasibility study (addendum, 2026-10-05)
+
+**The question asked.** Is there a quantum-computable signal in HER2's residue contact graph
+that this pipeline is leaving on the table? Concretely: if the contact topology carried
+epitope information, a quantum walk or a quantum PageRank over the residue adjacency
+structure could rank surface residues in a way the handcrafted Composite Prior does not
+already contain. The experiment was gated so that Qiskit would only be installed after
+classical graph topology was shown to carry usable signal at all (Gate 2).
+
+**Verdict: NO-GO, reached at Gate 2.** All four classical centralities (degree, PageRank,
+betweenness, eigenvector) failed the gate, so Tasks 3-6 never ran and **Qiskit was never
+installed**. A quantum walk and a quantum PageRank are both functions of the same
+adjacency/Laplacian that these centralities summarize, so the question is answered at the
+classical level rather than deferred: there is no epitope signal in the topology for a
+quantum method to extract. Measured: every centrality is negatively correlated with
+Composite Prior v1 (Spearman -0.48 to -0.76), and top-decile overlap with v1 is near zero by
+Jaccard, so the ranking is genuinely independent, but that independent ranking is
+*anti*-enriched for real epitope (1.8% to 7.1% against an 11.3% base rate). All three GO
+criteria failed: the external metric fired in the wrong direction (n=235, every centrality
+below 0.5 mean epitope percentile; degree 37 wins / 198 losses against per-case uniform,
+p=8.7e-28, significant the wrong way), Domain I/III recall 0.096 against v1's 0.173, and
+per-case HER2 PR-AUC 0.0448 against v1's 0.0734 with 0/5 poses improved.
+
+**Two findings worth keeping.** A closed door is the main result, but it is not the only one.
+
+1. **Composite Prior v1 is confirmed to encode the correct physics, from an independent
+   direction.** The mechanism behind the anti-correlation is burial: the centralities run
+   Spearman -0.53 to -0.83 against relative SASA, while v1 runs **+0.882** with it, and
+   eigenvector's top decile is 89.7% buried against a 51.4% structure-wide baseline. Graph
+   centrality measures how deep inside the fold a residue sits; epitopes are on the outside.
+   So v1 already captures the exposure term that centrality inverts, and this is the first
+   check of that property to come from outside the prior's own construction, which is worth
+   more than the same check from inside it.
+2. **A documented small-n false positive, caught rather than banked.** Eigenvector centrality
+   looked correctly signed on the n=5 real HER2 poses, and its top decile landed entirely in
+   Domains I and III, exactly the under-covered region this whole extension targets. It was
+   an artifact: 0/5 poses actually beat v1, Domains I/III are simply the densest cores of this
+   structure, and the n=235 corpus contradicted it outright. This is a concrete instance of
+   the risk the extension's own success criterion was written to guard against (the 232/235
+   cluster set as the primary bar, the 3-5 HER2 poses as a qualitative check only), and the
+   clearest example this project has of that rule paying for itself.
+
+**Deliverable:** [`reports/qiskit_feasibility.md`](https://github.com/TanishDevs11/SEPIQ-2026-VHH-Epitope-Prediction/blob/phase15e-qiskit-feasibility/reports/qiskit_feasibility.md), with its artifacts in
+`experiments/qiskit_feasibility/`. Both live on the **`phase15e-qiskit-feasibility` branch
+and are deliberately not merged**: GO was the stated condition for merging the experiment to
+main, and GO was never reached. Nothing deployed changed, so the prior, the frozen splits and
+labels, and `submissions/latest.csv` are untouched by this phase. Only this README entry
+lands on main.
 
 ---
 
