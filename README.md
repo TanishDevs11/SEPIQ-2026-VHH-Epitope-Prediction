@@ -883,8 +883,9 @@ per-case HER2 PR-AUC 0.0448 against v1's 0.0734 with 0/5 poses improved.
 `experiments/qiskit_feasibility/`. Both live on the **`phase15e-qiskit-feasibility` branch
 and are deliberately not merged**: GO was the stated condition for merging the experiment to
 main, and GO was never reached. Nothing deployed changed, so the prior, the frozen splits and
-labels, and `submissions/latest.csv` are untouched by this phase. Only this README entry
-lands on main.
+labels, and `submissions/latest.csv` are untouched by this phase. The session narrative is
+logged at [`docs/research_log_05_10_26_phase15e.md`](docs/research_log_05_10_26_phase15e.md);
+on main, that log and this README entry are the whole footprint of the phase.
 
 ---
 
@@ -942,7 +943,7 @@ If A9 does not beat A8, the thesis is wrong. Report it. That is a real finding, 
 
 ## 7. Research log
 
-`reports/experiments.csv` holds one row per experiment; `docs/research_log_DD_MM_YY.md` (one dated file per session — most recent: `docs/research_log_30_07_26.md`) holds one narrative entry per week.
+`reports/experiments.csv` holds one row per experiment; `docs/research_log_DD_MM_YY.md` (one dated file per session, most recent: [`docs/research_log_05_10_26_phase15e.md`](docs/research_log_05_10_26_phase15e.md)) holds one narrative entry per week.
 
 | Field | Example |
 |---|---|
