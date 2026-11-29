@@ -72,6 +72,28 @@ labels:
   noise: "noise"
   non_significant: "non-sig."
 
+# Thresholds for re-deriving `Label` from the two aggregated IE-score columns.
+# Transcribed from the dataset card's label table; the rules are applied in the
+# card's own order, which IS the precedence order (see labels.py and SPEC.md
+# section 3). G2 re-derives Label with these and reports the agreement rate
+# against the provided Label -- if real data disagrees, FIX THESE NUMBERS
+# rather than loosening the gate.
+label_rules:
+  # Rule 1: Target IE >= 1.3 -> Not
+  not_target_ie_min: 1.3
+  # Rule 2: Background IE <= -3 -> noise
+  noise_background_ie_max: -3.0
+  # Rule 3: Background IE negative and (Background - Target) > 2 -> Yes
+  yes_background_target_delta_min: 2.0
+  # Rule 5: Background IE positive and Target IE <= -1.3 -> Yes
+  yes_target_ie_max: -1.3
+  # The card says "negative"/"positive" without stating which side 0.0 falls
+  # on. Treating 0.0 as non-negative (so it takes the rule-5 branch) is a
+  # choice, not a sourced fact; G2's agreement rate is what tests it, and
+  # flipping this flag is the first thing to try if agreement is just short
+  # of 100%.
+  zero_background_is_positive: true
+
 # Labels used for supervised training. The card states Binary Label is only
 # assigned for Yes/Not; noise and non-sig. are "treated as pending". Training
 # on Yes/Not only is therefore the honest default, not a convenience.

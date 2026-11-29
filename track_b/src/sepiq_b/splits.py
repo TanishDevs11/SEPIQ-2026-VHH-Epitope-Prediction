@@ -1,0 +1,422 @@
+"""Cluster-grouped cross-validation splits, and the checks that prove they hold.
+
+The corpus is clustered at **93% sequence identity**. That single fact
+determines the splitting strategy: a random split puts near-identical
+sequences on both sides of the train/validation line, the model recognises a
+neighbour rather than generalising, and every metric comes out inflated. On
+this corpus the effect is large, because cluster members are generated (and in
+reality selected) as close variants of one founder.
+
+So: groups are always the cluster id, and the splitter is
+``StratifiedGroupKFold`` -- grouped so a cluster never straddles the line,
+stratified so a rare positive class (~3.5%) does not vanish from a fold.
+
+This mirrors Track A's own decision (``../src/splitting.py``), which measured a
+5x reduction in cross-partition near-duplicate leakage from clustered vs.
+random splitting on the real corpus. The conclusion is reused, not re-derived.
+
+Three families of check live here, all used by the G3 gate:
+
+1. **Exact**: zero shared clusters, zero shared sequences across folds.
+2. **Distributional**: per-fold positive rate within tolerance of global.
+3. **Approximate identity**: a MinHash/k-mer Jaccard proxy for the maximum
+   identity between a validation sequence and the training set. Exact pairwise
+   alignment over 1.8M sequences is not affordable; the proxy on a sample is,
+   and it answers the question that matters -- is anything in validation more
+   similar to training than the 93% clustering threshold should permit?
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any, Iterator, Sequence
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import StratifiedGroupKFold
+
+from . import SchemaConfig, load_pipeline_config, load_schema
+
+# K-mer width for the identity proxy. 5 is short enough that two 93%-identical
+# ~120-aa sequences still share many k-mers, and long enough that unrelated
+# sequences share almost none.
+PROXY_K = 5
+
+
+@dataclass
+class FoldAssignment:
+    """Which fold each row belongs to, plus everything needed to audit it."""
+
+    fold_of_row: np.ndarray
+    n_splits: int
+    group_column: str
+    label_column: str
+    holdout_fold: int
+
+    @property
+    def n_rows(self) -> int:
+        return int(len(self.fold_of_row))
+
+    def train_indices(self, fold: int, exclude_holdout: bool = True) -> np.ndarray:
+        mask = self.fold_of_row != fold
+        if exclude_holdout and self.holdout_fold != fold:
+            mask &= self.fold_of_row != self.holdout_fold
+        return np.flatnonzero(mask)
+
+    def valid_indices(self, fold: int) -> np.ndarray:
+        return np.flatnonzero(self.fold_of_row == fold)
+
+    def cv_folds(self, exclude_holdout: bool = True) -> Iterator[tuple[int, np.ndarray, np.ndarray]]:
+        """Yield ``(fold, train_idx, valid_idx)`` for the modelling folds.
+
+        The hold-out fold is skipped by default: it is reserved as a frozen
+        test set and must not be scored during development, or it stops being
+        a hold-out.
+        """
+        for fold in range(self.n_splits):
+            if exclude_holdout and fold == self.holdout_fold:
+                continue
+            yield fold, self.train_indices(fold), self.valid_indices(fold)
+
+
+def make_grouped_folds(
+    frame: pd.DataFrame,
+    labels: "pd.Series | np.ndarray",
+    schema: SchemaConfig | None = None,
+    config: dict[str, Any] | None = None,
+    n_splits: int | None = None,
+    seed: int | None = None,
+) -> FoldAssignment:
+    """Assign every row a fold, grouped by cluster and stratified by label.
+
+    ``labels`` must be the binary target (1 binder / 0 non-binder) for the rows
+    of ``frame``. Rows are not reordered; the returned array is positional and
+    aligned to ``frame``.
+    """
+    schema = schema or load_schema()
+    config = config or load_pipeline_config()
+    cv_config = config["cv"]
+    n_splits = n_splits or int(cv_config["n_splits"])
+    seed = int(config["seed"] if seed is None else seed)
+
+    group_column = schema.column("cluster")
+    groups = frame[group_column].to_numpy()
+    y = np.asarray(labels).astype(int)
+
+    if len(groups) != len(y):
+        raise ValueError(f"labels length {len(y)} != frame length {len(groups)}")
+
+    n_groups = len(np.unique(groups))
+    if n_groups < n_splits:
+        raise ValueError(
+            f"only {n_groups} cluster(s) for {n_splits} folds; a grouped split "
+            "is impossible. Reduce cv.n_splits or widen the data."
+        )
+
+    splitter = StratifiedGroupKFold(
+        n_splits=n_splits,
+        shuffle=bool(cv_config.get("shuffle", True)),
+        random_state=seed,
+    )
+    fold_of_row = np.full(len(y), -1, dtype=int)
+    for fold, (_, valid_idx) in enumerate(splitter.split(np.zeros(len(y)), y, groups=groups)):
+        fold_of_row[valid_idx] = fold
+
+    if (fold_of_row < 0).any():
+        raise RuntimeError("StratifiedGroupKFold left rows unassigned; this is a bug.")
+
+    return FoldAssignment(
+        fold_of_row=fold_of_row,
+        n_splits=n_splits,
+        group_column=group_column,
+        label_column=schema.column("binary_label"),
+        holdout_fold=int(cv_config["holdout_fold"]),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Integrity checks
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class SplitIntegrityReport:
+    n_rows: int
+    n_splits: int
+    n_groups: int
+    shared_clusters: int
+    shared_sequences: int
+    global_positive_rate: float
+    fold_positive_rates: dict[int, float]
+    max_class_ratio_deviation: float
+    fold_sizes: dict[int, int]
+    empty_class_folds: list[int]
+    identity_proxy: dict[str, Any] = field(default_factory=dict)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "n_rows": self.n_rows,
+            "n_splits": self.n_splits,
+            "n_groups": self.n_groups,
+            "shared_clusters": self.shared_clusters,
+            "shared_sequences": self.shared_sequences,
+            "global_positive_rate": self.global_positive_rate,
+            "fold_positive_rates": self.fold_positive_rates,
+            "max_class_ratio_deviation": self.max_class_ratio_deviation,
+            "fold_sizes": self.fold_sizes,
+            "empty_class_folds": self.empty_class_folds,
+            "identity_proxy": self.identity_proxy,
+        }
+
+
+def check_split_integrity(
+    frame: pd.DataFrame,
+    labels: "pd.Series | np.ndarray",
+    assignment: FoldAssignment,
+    schema: SchemaConfig | None = None,
+) -> SplitIntegrityReport:
+    """Measure cluster/sequence overlap and per-fold class balance.
+
+    "Shared clusters" counts clusters appearing in more than one fold -- the
+    thing grouping is supposed to make impossible, so the expected answer is
+    exactly 0 and anything else is a bug, not a tolerance to widen.
+    """
+    schema = schema or load_schema()
+    sequence_column = schema.column("sequence")
+    groups = frame[assignment.group_column].to_numpy()
+    sequences = frame[sequence_column].to_numpy()
+    y = np.asarray(labels).astype(int)
+    folds = assignment.fold_of_row
+
+    cluster_folds = pd.DataFrame({"group": groups, "fold": folds})
+    per_cluster = cluster_folds.groupby("group")["fold"].nunique()
+    shared_clusters = int((per_cluster > 1).sum())
+
+    sequence_folds = pd.DataFrame({"sequence": sequences, "fold": folds})
+    per_sequence = sequence_folds.groupby("sequence")["fold"].nunique()
+    shared_sequences = int((per_sequence > 1).sum())
+
+    global_rate = float(y.mean()) if len(y) else 0.0
+    fold_rates: dict[int, float] = {}
+    fold_sizes: dict[int, int] = {}
+    empty_class_folds: list[int] = []
+    for fold in range(assignment.n_splits):
+        mask = folds == fold
+        fold_sizes[fold] = int(mask.sum())
+        rate = float(y[mask].mean()) if mask.any() else 0.0
+        fold_rates[fold] = rate
+        if mask.any() and len(np.unique(y[mask])) < 2:
+            empty_class_folds.append(fold)
+
+    max_deviation = max(
+        (abs(rate - global_rate) for rate in fold_rates.values()), default=0.0
+    )
+
+    return SplitIntegrityReport(
+        n_rows=int(len(frame)),
+        n_splits=assignment.n_splits,
+        n_groups=int(len(np.unique(groups))),
+        shared_clusters=shared_clusters,
+        shared_sequences=shared_sequences,
+        global_positive_rate=global_rate,
+        fold_positive_rates=fold_rates,
+        max_class_ratio_deviation=float(max_deviation),
+        fold_sizes=fold_sizes,
+        empty_class_folds=empty_class_folds,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Identity proxy
+# ---------------------------------------------------------------------------
+
+
+def _kmer_set(sequence: str, k: int = PROXY_K) -> set[str]:
+    if len(sequence) < k:
+        return {sequence}
+    return {sequence[i : i + k] for i in range(len(sequence) - k + 1)}
+
+
+@lru_cache(maxsize=1 << 18)
+def _stable_hash(kmer: str) -> int:
+    """Deterministic 63-bit hash of a k-mer.
+
+    Deliberately NOT Python's builtin ``hash``: string hashing is salted per
+    process (PYTHONHASHSEED), so using it would make this sketch -- and
+    therefore the G3 report and anything downstream of it -- differ between
+    runs, which G9's bit-for-bit reproducibility check would rightly fail.
+    blake2b with an 8-byte digest is stable across processes and platforms.
+
+    Cached because the same k-mers recur across thousands of sequences from a
+    shared framework.
+    """
+    digest = hashlib.blake2b(kmer.encode("ascii"), digest_size=8).digest()
+    return int.from_bytes(digest, "big") >> 1  # >>1 keeps it inside int64
+
+
+def _minhash(kmers: set[str], n_perm: int, seed: int) -> np.ndarray:
+    """A tiny MinHash sketch, implemented here rather than pulled in as a dep.
+
+    Hashes each k-mer once, XORs with a per-permutation salt to get ``n_perm``
+    independent-ish orderings, and keeps the minimum of each. The sketches
+    approximate Jaccard similarity to within roughly ``1/sqrt(n_perm)``, which
+    at 128 permutations is ~0.09 -- coarse, and adequate for answering "is
+    anything far above 0.93".
+    """
+    rng = np.random.default_rng(seed)
+    salts = rng.integers(1, 2**61 - 1, size=n_perm, dtype=np.int64)
+    if not kmers:
+        return np.full(n_perm, np.iinfo(np.int64).max, dtype=np.int64)
+    base = np.array([_stable_hash(kmer) for kmer in sorted(kmers)], dtype=np.int64)
+    return np.min(base[None, :] ^ salts[:, None], axis=1)
+
+
+def estimate_max_identity_proxy(
+    frame: pd.DataFrame,
+    assignment: FoldAssignment,
+    fold: int,
+    schema: SchemaConfig | None = None,
+    sample_size: int = 2000,
+    n_perm: int = 128,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Distribution of max train-set k-mer similarity per validation sequence.
+
+    Samples ``sample_size`` validation and ``sample_size`` training sequences,
+    sketches both, and for each sampled validation sequence reports its highest
+    similarity to any sampled training sequence.
+
+    This is a **proxy, not an identity**. It is k-mer Jaccard on a MinHash
+    sketch of a sample, which systematically under-reports true sequence
+    identity (two 95%-identical sequences share well under 95% of their
+    5-mers). So a high proxy value is strong evidence of a near-duplicate,
+    while a low one is weaker evidence of its absence. The returned dict says
+    so via ``is_proxy`` and reports the sample sizes, so a reader cannot mistake
+    it for an alignment result.
+    """
+    schema = schema or load_schema()
+    sequence_column = schema.column("sequence")
+    rng = np.random.default_rng(seed)
+
+    valid_idx = assignment.valid_indices(fold)
+    train_idx = assignment.train_indices(fold, exclude_holdout=False)
+    if len(valid_idx) == 0 or len(train_idx) == 0:
+        return {"is_proxy": True, "n_valid_sampled": 0, "n_train_sampled": 0}
+
+    valid_sample = rng.choice(valid_idx, size=min(sample_size, len(valid_idx)), replace=False)
+    train_sample = rng.choice(train_idx, size=min(sample_size, len(train_idx)), replace=False)
+
+    sequences = frame[sequence_column].to_numpy()
+    valid_sketches = np.stack(
+        [_minhash(_kmer_set(str(sequences[i])), n_perm, seed) for i in valid_sample]
+    )
+    train_sketches = np.stack(
+        [_minhash(_kmer_set(str(sequences[i])), n_perm, seed) for i in train_sample]
+    )
+
+    # Jaccard estimate = fraction of permutations where the two sketches agree.
+    # Chunked so a 2000x2000x128 boolean array is never materialised at once.
+    max_similarity = np.zeros(len(valid_sketches), dtype=float)
+    chunk = 128
+    for start in range(0, len(valid_sketches), chunk):
+        block = valid_sketches[start : start + chunk]
+        agree = (block[:, None, :] == train_sketches[None, :, :]).mean(axis=2)
+        max_similarity[start : start + chunk] = agree.max(axis=1)
+
+    return {
+        "is_proxy": True,
+        "proxy_method": f"MinHash({n_perm} perm) Jaccard on {PROXY_K}-mers",
+        "caveat": (
+            "k-mer Jaccard under-reports true sequence identity; a high value "
+            "is strong evidence of a near-duplicate, a low value is weaker "
+            "evidence of its absence"
+        ),
+        "fold": fold,
+        "n_valid_sampled": int(len(valid_sample)),
+        "n_train_sampled": int(len(train_sample)),
+        "max": float(max_similarity.max()),
+        "mean": float(max_similarity.mean()),
+        "median": float(np.median(max_similarity)),
+        "p95": float(np.percentile(max_similarity, 95)),
+        "p99": float(np.percentile(max_similarity, 99)),
+    }
+
+
+def find_organizer_split(frame: pd.DataFrame) -> str | None:
+    """Detect an organiser-provided split column, which would take priority.
+
+    The dataset card lists no split column, but a real file may carry one. If
+    it does, using it beats inventing our own, so G3 looks for it and reports
+    what it found. Returns the column name or ``None``.
+    """
+    candidates = ("split", "Split", "fold", "Fold", "partition", "Partition", "set", "Set")
+    for name in candidates:
+        if name in frame.columns:
+            return name
+    return None
+
+
+def label_to_binary(
+    frame: pd.DataFrame,
+    schema: SchemaConfig | None = None,
+    include_non_sig: bool = False,
+) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """Reduce the corpus to the supervised subset and its binary target.
+
+    Returns ``(subset_frame, y, weights)``.
+
+    Default: keep only ``Yes``/``Not``. The card assigns ``Binary Label`` to
+    exactly those two and calls the rest "pending", so treating ``noise`` or
+    ``non-sig.`` as negatives would be a modelling assumption dressed up as a
+    data fact.
+
+    With ``include_non_sig=True`` the ``non-sig.`` rows join as **weighted soft
+    negatives** (weight from ``training.soft_negative_weight``). ``noise`` rows
+    are never included: the card defines them as clones enriched in the negative
+    controls, i.e. assay artifacts, which carry no information about binding.
+    """
+    schema = schema or load_schema()
+    config = load_pipeline_config()
+    label_column = schema.column("label")
+
+    binder = schema.label("binder")
+    non_binder = schema.label("non_binder")
+    non_sig = schema.label("non_significant")
+
+    keep_labels = [binder, non_binder]
+    if include_non_sig:
+        keep_labels.append(non_sig)
+
+    mask = frame[label_column].isin(keep_labels)
+    subset = frame.loc[mask].reset_index(drop=True)
+
+    y = (subset[label_column] == binder).to_numpy().astype(int)
+    weights = np.ones(len(subset), dtype=float)
+    if include_non_sig:
+        soft = float(config["training"]["soft_negative_weight"])
+        weights[(subset[label_column] == non_sig).to_numpy()] = soft
+
+    return subset, y, weights
+
+
+def summarise_label_counts(
+    frame: pd.DataFrame, schema: SchemaConfig | None = None
+) -> dict[str, int]:
+    schema = schema or load_schema()
+    counts = frame[schema.column("label")].value_counts(dropna=False)
+    return {str(k): int(v) for k, v in counts.items()}
+
+
+def fold_summary_table(report: SplitIntegrityReport) -> Sequence[dict[str, Any]]:
+    """Per-fold rows for the human-readable gate report."""
+    return [
+        {
+            "fold": fold,
+            "n_rows": report.fold_sizes[fold],
+            "positive_rate": report.fold_positive_rates[fold],
+            "deviation": report.fold_positive_rates[fold] - report.global_positive_rate,
+        }
+        for fold in sorted(report.fold_sizes)
+    ]

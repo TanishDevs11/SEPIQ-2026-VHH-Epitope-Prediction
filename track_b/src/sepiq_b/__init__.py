@@ -125,6 +125,10 @@ class SchemaConfig:
         return str(self._raw["labels"][key])
 
     @property
+    def label_rules(self) -> dict[str, Any]:
+        return dict(self._raw["label_rules"])
+
+    @property
     def training_labels(self) -> list[str]:
         return [str(x) for x in self._raw["training_labels"]]
 

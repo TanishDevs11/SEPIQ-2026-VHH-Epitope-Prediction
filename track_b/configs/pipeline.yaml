@@ -18,17 +18,26 @@ cv:
 
 mock:
   # Mock-mode corpus size. Small enough that `make mock` finishes inside the
-  # G4 five-minute budget on a laptop CPU, large enough that grouped CV has
-  # multiple clusters per fold per class.
-  n_clusters: 900
+  # G4 five-minute budget on a laptop CPU (generation itself is ~2 s), large
+  # enough that grouped CV has multiple clusters per fold per class. At 2500
+  # clusters the corpus is ~5.4k clones with ~190 binders, so each of 5 folds
+  # sees ~38 positives -- thin, but enough for AUPRC to be meaningful. 900
+  # clusters gave only 68 positives, which made fold variance dominate.
+  n_clusters: 2500
   mean_cluster_size: 2.2
   # Fraction of clones that end up in each label class. Deliberately
   # imbalanced to match the real corpus's shape (binders are rare).
+  #
+  # THE QUOTES ARE LOAD-BEARING. YAML 1.1 resolves a bare `Yes`, `No`, `On`
+  # and `Off` to a boolean, so an unquoted `Yes:` key arrives in Python as
+  # `True` and silently stops matching the label string. This dataset's
+  # positive class is literally named "Yes", so quote it everywhere it
+  # appears as a key or a value, here and in schema.yaml.
   label_target_fractions:
-    Yes: 0.035
-    Not: 0.40
-    noise: 0.10
-    non-sig.: 0.465
+    "Yes": 0.035
+    "Not": 0.40
+    "noise": 0.10
+    "non-sig.": 0.465
   # Strength of the planted sequence signal. 0 would make the task impossible
   # and G5 would correctly fail; 1.0 would make it trivial. 0.45 leaves a task
   # a real model beats a composition baseline on, but not by a landslide.
