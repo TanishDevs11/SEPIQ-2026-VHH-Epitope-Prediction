@@ -1,0 +1,45 @@
+# Track B is a self-contained package inside the SEPIQ 2026 repository. It
+# shares the repo's single .venv (created and pinned by the root
+# requirements.txt / pyproject.toml) and adds no dependency Track A does not
+# already have -- numpy, pandas, scipy, scikit-learn, lightgbm, pyarrow,
+# pyyaml, huggingface_hub and pytest are all already pinned at the root.
+#
+# Run from the repository root:
+#   .venv/Scripts/python.exe -m pytest track_b/tests -q          (Windows)
+#   .venv/bin/python -m pytest track_b/tests -q                  (POSIX)
+
+[project]
+name = "sepiq-track-b"
+version = "0.1.0"
+description = "SEPIQ 2026 Track B: VHH binder modelling on AVIDa-hHER2, gated pipeline."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "lightgbm",
+    "pyarrow",
+    "pyyaml",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pre-commit"]
+# Stage 2 only, and only after the cost/gain report. Nothing here is imported
+# unless configs/pipeline.yaml sets features.plm.enabled or models.cnn.enabled.
+plm = ["torch", "transformers"]
+# CDR annotation. ANARCI is already pinned at the repo root; abnumber is an
+# optional convenience wrapper. features/cdr.py works without either.
+anarci = ["anarci"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

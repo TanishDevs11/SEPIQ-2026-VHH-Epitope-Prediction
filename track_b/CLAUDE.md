@@ -1,0 +1,116 @@
+# Track B — rules for any session working in `track_b/`
+
+These are hard constraints, not preferences. They override convenience,
+override "it would be faster if", and override a request to skip them made
+without an explicit, specific override from Tanish.
+
+## 1. The dataset is gated and must never be redistributed
+
+Source: `sepiq-2026/SEPIQ-2026-training-data-Track-B` on Hugging Face. The
+card's data-use terms require that you:
+
+- "use the dataset only for SEPIQ Challenge participation and related approved
+  non-commercial research"
+- "not redistribute, rehost, sell, publish, or share the dataset or
+  substantial subsets of it"
+- "cite or acknowledge SEPIQ/COGNANO where applicable in reports,
+  publications, or challenge submissions"
+
+Concretely, **never commit**:
+
+- real data, in any format, at any size;
+- derived *row-level* data (per-clone predictions, per-clone features, filtered
+  subsets);
+- embeddings of real sequences;
+- model outputs that contain sequences;
+- anything under `track_b/data/`, `track_b/artifacts/`, `track_b/cache/` —
+  these are gitignored, and that is load-bearing.
+
+Aggregate statistics (counts per label, mean metrics, fold std) *are* fine to
+commit, and `track_b/reports/` is tracked for exactly that reason.
+
+Enforcement, which you should not disable: `sepiq_b/hygiene.py` →
+the pre-commit hook (`scripts/pre_commit_guard.py`), the G8 gate, and
+`tests/test_hygiene.py`. It refuses files over 5 MB under `track_b/`, any
+`.parquet/.csv/.tsv/.npy/.pt/.pkl` under `track_b/`, and any
+Hugging-Face-token-shaped string.
+
+## 2. No hidden-label inference
+
+The challenge holds out cryo-EM structures and derived test labels. Do not
+write code that probes, scrapes, or reverse-engineers the organisers'
+evaluation, and do not attempt to reconstruct hidden labels or ground truth.
+Only the training data we have been granted is in scope.
+
+## 3. Secrets
+
+Read the Hugging Face token **only** from the `HF_TOKEN` environment variable
+or the `huggingface-cli login` cache. Never print it, log it, write it to a
+file, or interpolate it into a URL or an error message.
+
+## 4. Do not invent the task spec
+
+`SPEC.md` is the single source of truth for the task definition, metric,
+submission format and deadlines, and every line in it carries a source URL or
+the literal value `UNKNOWN`. If something is `UNKNOWN`:
+
+- do the parts that do not depend on it;
+- make the dependent code a clearly marked, pluggable stub;
+- **fail loudly rather than guessing** — this is why the G7 submission gate
+  FAILS instead of emitting a file when the format is unknown.
+
+Never silently substitute a different task for the real one. In particular:
+the SEPIQ Track B deliverable is **atomic complex structures assessed by
+CAPRI**, *not* per-sequence binder classification. The binder model in this
+folder is Tier-2 supervision (see the root README's three-tier table), and
+`SPEC.md` §1 says so explicitly. Do not relabel it as "the Track B
+submission".
+
+## 5. No fabricated results
+
+Never report a metric you did not compute in the current session. Every number
+produced from `make mock` is labelled `MOCK` everywhere it appears — in
+stdout, in `reports/gates.md`, and in `reports/cv_metrics.md`. A MOCK number
+is a pipeline smoke test, never evidence about the real task.
+
+## 6. Do not touch Track A
+
+Everything outside `track_b/` is Track A and is frozen. Read it for
+conventions; do not edit it. The only two exceptions, both additive, are the
+root `README.md` Track B pointer section and the `.gitignore` rules. The G8
+gate asserts this with
+`git diff --name-only main -- . ':!track_b' ':!README.md' ':!.gitignore'`.
+
+## 7. Leakage is the main modelling risk
+
+The dataset card's label rules make `Label` a **deterministic function** of
+`Background IE-score` and `Target IE-score`. Those are assay readouts that
+cannot exist for a held-out sequence. `Total` and the sublibrary read counts
+are enrichment signal from the same experiment, and `#ONU ID` is *ordered by
+descending read count*, so the ID encodes the read count.
+
+All of them are in `configs/schema.yaml: forbidden_features`. Features come
+from `Sequence` alone, and every model gets its matrix through
+`features/matrix.py::build_feature_matrix`, which asserts the forbidden set is
+absent. Do not add a second path into a model.
+
+## 8. Splits are grouped by cluster, always
+
+The corpus is clustered at 93% identity. A random split puts near-identical
+sequences on both sides and inflates every metric. Use
+`splits.py::make_grouped_folds` (StratifiedGroupKFold, groups = cluster id).
+The G3 gate asserts zero shared clusters and zero shared sequences across
+folds.
+
+## 9. Memory discipline on the real data
+
+`AVIDa-hHER2.csv` is 499 MB with wide string columns. Never `read_csv` it
+naively. Convert once to Parquet with categorical dtypes
+(`io.py::csv_to_parquet`, chunked at `training.csv_chunk_rows`) and process in
+chunks thereafter.
+
+## 10. Working style
+
+Gates before models. `pytest -q` and `make mock` must both pass before any
+step is called done. Commit after each step with a message that says what
+changed and why.

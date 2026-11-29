@@ -1,0 +1,124 @@
+# Column schema for the SEPIQ 2026 Track B training table (AVIDa-hHER2).
+#
+# PROVENANCE: every column name and label rule below is transcribed from the
+# PUBLIC dataset card at
+#   https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B
+# (read 2026-11-29). The data files themselves are gated and have NOT been
+# inspected, so this file is a *hypothesis about the schema*, not a verified
+# fact. The G1 gate's job is to confront it with the real file on first
+# access; when it disagrees, fix THIS FILE rather than loosening the gate.
+#
+# verified_against_real_data: false   <- flip to true only after G1 passes on
+#                                        --data-source hf
+verified_against_real_data: false
+source_url: https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B
+card_read_date: "2026-11-29"
+
+files:
+  # Sizes from the public Files tab (2026-11-29). Used by io.py to sanity-check
+  # a download and by the G1 gate to report what it actually got.
+  main_table:
+    name: AVIDa-hHER2.csv
+    approx_bytes: 499000000
+  read_counts:
+    name: NGS_read_count_table.csv
+    approx_bytes: 126000000
+
+columns:
+  id: "#ONU ID"
+  sequence: "Sequence"
+  total_reads: "Total"
+  label: "Label"
+  binary_label: "Binary Label"
+  cluster: "Cluster"
+  cluster_number: "#Cluster"
+  cluster_size: "Cluster size"
+  background_ie: "Background IE-score"
+  target_ie: "Target IE-score"
+
+# Columns that must exist for the pipeline to run at all. A missing one is a
+# hard G1 FAIL, not a warning.
+required_columns:
+  - "#ONU ID"
+  - "Sequence"
+  - "Label"
+  - "Background IE-score"
+  - "Target IE-score"
+
+# Sublibrary columns are not enumerable from the card (it describes a naming
+# scheme, not a list). They are detected by prefix and ALL of them are
+# forbidden as features. `Marin` is the alpaca's name; the suffix encodes the
+# mother library (B or C), the experiment phase (1st/2nd) and the temperature
+# (4 or 37 degrees C).
+sublibrary_column_prefix: "Marin"
+
+# Control and target library group names from the card's "Target and control
+# information" table. Any column whose name contains one of these is also
+# treated as a sublibrary column (belt and braces, in case the real headers
+# drop the Marin prefix).
+library_group_names:
+  - NC1
+  - NC2
+  - NC3
+  - Comparator
+  - Her2
+  - Her2_Trastuzumab
+  - Her2_Pertuzumab
+  - Her2_RabMAb
+
+labels:
+  binder: "Yes"
+  non_binder: "Not"
+  noise: "noise"
+  non_significant: "non-sig."
+
+# Labels used for supervised training. The card states Binary Label is only
+# assigned for Yes/Not; noise and non-sig. are "treated as pending". Training
+# on Yes/Not only is therefore the honest default, not a convenience.
+training_labels: ["Yes", "Not"]
+
+# ---------------------------------------------------------------------------
+# FORBIDDEN AS MODEL FEATURES.
+#
+# This is the most important block in the file. The dataset card's own label
+# rules make `Label` a DETERMINISTIC FUNCTION of `Background IE-score` and
+# `Target IE-score`. Those two columns are assay readouts that cannot exist
+# for a held-out sequence, so feeding them to a model is pure target leakage:
+# it would produce a near-perfect CV score and a worthless predictor.
+#
+# `Total` and the sublibrary read counts are enrichment signal from the same
+# panning experiment and are forbidden for the same reason. `#ONU ID` is
+# ordered by descending read count, so the ID itself encodes `Total` -- it is
+# forbidden too, and this is easy to miss.
+#
+# Cluster columns are forbidden by default because they are the CV grouping
+# variable; using them as a feature lets the model memorise group identity.
+# `Cluster size` is additionally a corpus-level statistic unavailable at
+# inference time for a novel sequence.
+#
+# Enforcement lives in features/matrix.py::build_feature_matrix, which every
+# model must go through. See tests/test_forbidden_features.py.
+# ---------------------------------------------------------------------------
+forbidden_features:
+  - "#ONU ID"
+  - "Total"
+  - "Label"
+  - "Binary Label"
+  - "Background IE-score"
+  - "Target IE-score"
+  - "Cluster"
+  - "#Cluster"
+  - "Cluster size"
+
+# Columns that are permitted as model inputs. Deliberately a one-item list:
+# features must be derived from the sequence alone (plus, if the spec ever
+# allows it, antigen-side information, which is not a column of this table).
+allowed_feature_source_columns:
+  - "Sequence"
+
+sequence:
+  alphabet: "ACDEFGHIKLMNPQRSTVWY"
+  # VHH domains are ~110-135 aa. These bounds flag outliers for quarantine and
+  # reporting; they do not silently drop rows.
+  min_length: 90
+  max_length: 160
