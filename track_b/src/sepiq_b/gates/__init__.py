@@ -1,1 +1,51 @@
-"""gates subpackage for the SEPIQ Track B pipeline."""
+"""Gate registry.
+
+``GATE_SEQUENCE`` is the authoritative order. The runner executes gates in
+this order and halts on the first FAIL, so the order encodes the real
+dependency structure: there is no point measuring model performance (G5) on a
+split that has not been proven leak-free (G3), on labels that have not been
+proven self-consistent (G2), in a schema that has not been validated (G1).
+
+Gates are registered here as they are implemented. ``scripts/run_gates.py``
+reports any gate named in a ``--only`` selection that is not registered, rather
+than skipping it quietly.
+"""
+
+from __future__ import annotations
+
+from .base import (  # noqa: F401
+    Gate,
+    GateContext,
+    GateResult,
+    GateStatus,
+    Measurement,
+    StaleGateError,
+    load_gate_results,
+    render_markdown,
+    require_fresh_gates,
+    write_gate_reports,
+)
+from .g0_spec import G0SpecGate
+from .g1_schema import G1SchemaGate
+
+GATE_SEQUENCE: tuple[type[Gate], ...] = (
+    G0SpecGate,
+    G1SchemaGate,
+)
+
+GATES_BY_ID: dict[str, type[Gate]] = {cls.gate_id: cls for cls in GATE_SEQUENCE}
+
+__all__ = [
+    "Gate",
+    "GateContext",
+    "GateResult",
+    "GateStatus",
+    "Measurement",
+    "StaleGateError",
+    "GATE_SEQUENCE",
+    "GATES_BY_ID",
+    "load_gate_results",
+    "render_markdown",
+    "require_fresh_gates",
+    "write_gate_reports",
+]

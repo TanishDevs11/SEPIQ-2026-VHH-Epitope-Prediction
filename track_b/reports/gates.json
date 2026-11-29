@@ -1,0 +1,351 @@
+{
+  "generated_utc": "2026-11-29T12:30:36Z",
+  "data_tag": "MOCK",
+  "context_note": "",
+  "gates": [
+    {
+      "gate_id": "g0_spec",
+      "name": "Spec & access",
+      "status": "WARN",
+      "measurements": [
+        {
+          "name": "spec.task_definition",
+          "value": "FOUND",
+          "threshold": "FOUND or FOUND_PARTIAL",
+          "comparison": "",
+          "status": "PASS",
+          "note": "required for the pipeline to proceed"
+        },
+        {
+          "name": "spec.evaluation_metric",
+          "value": "FOUND",
+          "threshold": "FOUND or FOUND_PARTIAL",
+          "comparison": "",
+          "status": "PASS",
+          "note": "required for the pipeline to proceed"
+        },
+        {
+          "name": "spec.submission_format",
+          "value": "FOUND_PARTIAL",
+          "threshold": "FOUND or FOUND_PARTIAL",
+          "comparison": "",
+          "status": "PASS",
+          "note": "required for the pipeline to proceed"
+        },
+        {
+          "name": "spec.task_mismatch",
+          "value": true,
+          "threshold": null,
+          "comparison": "",
+          "status": "WARN",
+          "note": "released corpus's task differs from the official deliverable"
+        },
+        {
+          "name": "spec.track_b_deadline",
+          "value": "CLOSED",
+          "threshold": null,
+          "comparison": "",
+          "status": "WARN",
+          "note": "informational; does not block the pipeline"
+        },
+        {
+          "name": "spec.track_a_deadline",
+          "value": "CLOSED",
+          "threshold": null,
+          "comparison": "",
+          "status": "WARN",
+          "note": "informational; does not block the pipeline"
+        },
+        {
+          "name": "spec.deadline_extension",
+          "value": "UNRESOLVED",
+          "threshold": null,
+          "comparison": "",
+          "status": "WARN",
+          "note": "informational; does not block the pipeline"
+        },
+        {
+          "name": "hf_token_present",
+          "value": false,
+          "threshold": null,
+          "comparison": "",
+          "status": "WARN",
+          "note": "read from $HF_TOKEN or the huggingface-cli cache; value never logged"
+        },
+        {
+          "name": "hf_files_listable",
+          "value": true,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "listed; dataset is gated, so approval still governs download"
+        },
+        {
+          "name": "hf_n_files",
+          "value": 5,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        }
+      ],
+      "messages": [
+        "**TASK MISMATCH.** SPEC.md records that the official Track B deliverable (atomic complex structures, CAPRI/DockQ) is NOT the task the released training corpus supports (sequence -> binder). This pipeline builds the latter as Tier-2 supervision. The G7 submission gate FAILS by construction so no file can claim otherwise. See SPEC.md section 1.",
+        "Track B's published submission window has CLOSED (CAPRI R66 human prediction end 2026-11-20 23:59). SPEC.md section 6 records an unconfirmed organiser extension as UNRESOLVED; confirm it from the email before relying on it.",
+        "CAPRI registration is NOT CONFIRMED and CAPRI registration is closed. Recorded as-is, not assumed."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 1.649,
+      "depends_on": [],
+      "details": {
+        "hf_access": {
+          "dataset_id": "sepiq-2026/SEPIQ-2026-training-data-Track-B",
+          "listable": true,
+          "downloadable": false,
+          "n_files": 5,
+          "files": [
+            ".gitattributes",
+            "AVIDa-hHER2.csv",
+            "LICENSE",
+            "NGS_read_count_table.csv",
+            "README.md"
+          ],
+          "note": "listed; dataset is gated, so approval still governs download"
+        },
+        "spec_status_block": {
+          "task_definition": "FOUND",
+          "evaluation_metric": "FOUND",
+          "submission_format": "FOUND_PARTIAL",
+          "submission_file_naming": "UNKNOWN",
+          "track_b_deadline": "CLOSED",
+          "track_a_deadline": "CLOSED",
+          "deadline_extension": "UNRESOLVED",
+          "capri_registration": "NOT_CONFIRMED",
+          "licence_terms": "FOUND",
+          "citation_wording": "UNKNOWN",
+          "task_mismatch": true
+        }
+      }
+    },
+    {
+      "gate_id": "g1_schema",
+      "name": "Schema & integrity",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "n_rows",
+          "value": 5432,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_columns",
+          "value": 17,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "missing_required_columns",
+          "value": [],
+          "threshold": [],
+          "comparison": "==",
+          "status": "PASS",
+          "note": "fix configs/schema.yaml if the real headers differ"
+        },
+        {
+          "name": "n_empty_sequences",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "fraction_non_canonical_sequences",
+          "value": 0.0,
+          "threshold": 0.01,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "rows are quarantined, never silently dropped"
+        },
+        {
+          "name": "fraction_length_outliers",
+          "value": 0.0,
+          "threshold": 0.02,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "outside 90-160 aa"
+        },
+        {
+          "name": "sequence_length_min",
+          "value": 103,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "sequence_length_max",
+          "value": 121,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "sequence_length_median",
+          "value": 112.0,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_duplicate_sequences",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "the card calls the corpus 'unique VHH sequences'"
+        },
+        {
+          "name": "n_duplicate_onu_ids",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_clusters",
+          "value": 2500,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_cluster_size_mismatches",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "'Cluster size' vs. counted members in this table"
+        },
+        {
+          "name": "label_counts",
+          "value": {
+            "non-sig.": 2526,
+            "Not": 2173,
+            "noise": 543,
+            "Yes": 190
+          },
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "unexpected_label_values",
+          "value": [],
+          "threshold": [],
+          "comparison": "==",
+          "status": "PASS",
+          "note": "label vocabulary from the card"
+        },
+        {
+          "name": "n_label_binder",
+          "value": 190,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "3.50% of rows"
+        },
+        {
+          "name": "n_label_non_binder",
+          "value": 2173,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "40.00% of rows"
+        },
+        {
+          "name": "n_label_noise",
+          "value": 543,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "10.00% of rows"
+        },
+        {
+          "name": "n_label_non_significant",
+          "value": 2526,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "46.50% of rows"
+        },
+        {
+          "name": "background_ie_min_max",
+          "value": [
+            -500.0,
+            6.2395
+          ],
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "-500 is the documented substitute for negative infinity"
+        },
+        {
+          "name": "n_background_ie_non_numeric",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "non-numeric or missing IE-score; G2 reports these unresolvable"
+        },
+        {
+          "name": "target_ie_min_max",
+          "value": [
+            -9.2122,
+            10.0139
+          ],
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "-500 is the documented substitute for negative infinity"
+        },
+        {
+          "name": "n_target_ie_non_numeric",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "non-numeric or missing IE-score; G2 reports these unresolvable"
+        }
+      ],
+      "messages": [],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 0.022,
+      "depends_on": [
+        "g0_spec"
+      ],
+      "details": {
+        "label_counts": {
+          "non-sig.": 2526,
+          "Not": 2173,
+          "noise": 543,
+          "Yes": 190
+        }
+      }
+    }
+  ]
+}
