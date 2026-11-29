@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T12:30:36Z",
+  "generated_utc": "2026-11-29T13:04:56Z",
   "data_tag": "MOCK",
   "context_note": "",
   "gates": [
@@ -97,7 +97,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 1.649,
+      "duration_seconds": 0.63,
       "depends_on": [],
       "details": {
         "hf_access": {
@@ -334,7 +334,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 0.022,
+      "duration_seconds": 0.014,
       "depends_on": [
         "g0_spec"
       ],
@@ -344,6 +344,994 @@
           "Not": 2173,
           "noise": 543,
           "Yes": 190
+        }
+      }
+    },
+    {
+      "gate_id": "g2_labels",
+      "name": "Label consistency & leakage",
+      "status": "WARN",
+      "measurements": [
+        {
+          "name": "label_agreement_rate",
+          "value": 1.0,
+          "threshold": 0.999,
+          "comparison": ">=",
+          "status": "PASS",
+          "note": "FAIL below 0.99; re-derived from the two IE-scores"
+        },
+        {
+          "name": "n_comparable_rows",
+          "value": 5432,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_unresolvable_labels",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "a missing IE-score makes the rules unevaluable"
+        },
+        {
+          "name": "n_binary_label_violations",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "must be non-null exactly where Label is Yes or Not"
+        },
+        {
+          "name": "forbidden_features_blocked",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "a deliberately injected forbidden column must be refused"
+        },
+        {
+          "name": "n_forbidden_names_in_feature_matrix",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "features are built from Sequence alone"
+        },
+        {
+          "name": "n_forbidden_columns_detected",
+          "value": 16,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "total_only_auroc",
+          "value": 0.8472042837154234,
+          "threshold": 0.6,
+          "comparison": "<=",
+          "status": "WARN",
+          "note": "informational: read count must stay forbidden either way"
+        },
+        {
+          "name": "sequence_only_auroc",
+          "value": 0.7453449574857389,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "supervised_positive_rate",
+          "value": 0.08040626322471435,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "Yes / (Yes + Not) -- the prevalence every AUPRC must be read against"
+        },
+        {
+          "name": "fraction_excluded_from_training",
+          "value": 0.5649852724594993,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "noise + non-sig., excluded by default"
+        },
+        {
+          "name": "n_supervised_rows",
+          "value": 2363,
+          "threshold": 100,
+          "comparison": ">=",
+          "status": "PASS",
+          "note": "Yes + Not; too few makes grouped CV meaningless"
+        }
+      ],
+      "messages": [
+        "Label is reproducible from the IE-scores at 100.0000% agreement. This CONFIRMS the leakage hypothesis: 'Background IE-score' and 'Target IE-score' are the target in disguise and must never be model features. Enforcement: configs/schema.yaml:forbidden_features + features/matrix.py.",
+        "Read count alone reaches AUROC 0.847 on this corpus (vs 0.745 for sequence-derived features). That is expected -- the label comes from enrichment -- and is exactly why 'Total', the sublibrary counts and '#ONU ID' (which is ordered by descending read count) are forbidden as features. This is a WARN, not a FAIL: the fact is informational, the enforcement is what matters.",
+        "Training policy: Yes/Not only. 56.5% of rows are excluded (543 noise + 2,526 non-sig.). The card assigns 'Binary Label' to Yes/Not only and calls the rest 'pending', so treating them as negatives would be a modelling assumption dressed as a data fact. The soft-negative experiment exists behind training.include_non_sig_as_soft_negatives and is off by default. noise rows are never included: they are clones enriched in the negative controls, i.e. assay artifacts."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 0.357,
+      "depends_on": [
+        "g1_schema"
+      ],
+      "details": {
+        "label_agreement": {
+          "n_rows": 5432,
+          "n_comparable": 5432,
+          "n_agree": 5432,
+          "agreement_rate": 1.0,
+          "mismatch_counts": {},
+          "binary_label_consistent": true,
+          "n_binary_label_violations": 0,
+          "n_unresolvable": 0
+        },
+        "label_rules": {
+          "not_target_ie_min": 1.3,
+          "noise_background_ie_max": -3.0,
+          "yes_background_target_delta_min": 2.0,
+          "yes_target_ie_max": -1.3,
+          "zero_background_is_positive": true
+        },
+        "forbidden_feature_enforcement": {
+          "n_forbidden_columns": 16,
+          "forbidden_columns": [
+            "#Cluster",
+            "#ONU ID",
+            "Background IE-score",
+            "Binary Label",
+            "Cluster",
+            "Cluster size",
+            "Label",
+            "Marin-B-1st-37",
+            "Marin-B-1st-4",
+            "Marin-B-2nd-4",
+            "Marin-B-Her2_Pertuzumab-2nd-37",
+            "Marin-B-Her2_Trastuzumab-2nd-37",
+            "Marin-C-1st-4",
+            "Marin-C-2nd-37",
+            "Target IE-score",
+            "Total"
+          ],
+          "n_forbidden_in_matrix": 0,
+          "injection_was_refused": true,
+          "n_features_built": 37
+        },
+        "leakage_probe": {
+          "skipped": false,
+          "n_rows_probed": 2363,
+          "total_only_auroc": 0.8472042837154234,
+          "sequence_only_auroc": 0.7453449574857389,
+          "note": "Total is log1p-transformed. Both probes use the same rows and the same model, so the comparison is apples to apples. Neither number authorises using Total as a feature."
+        }
+      }
+    },
+    {
+      "gate_id": "g3_splits",
+      "name": "Split integrity",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "organizer_split_column",
+          "value": "none found",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "an organiser split would take priority over ours"
+        },
+        {
+          "name": "shared_clusters_across_folds",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "grouping must make this exactly 0"
+        },
+        {
+          "name": "shared_sequences_across_folds",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_splits",
+          "value": 5,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_clusters",
+          "value": 1570,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_rows",
+          "value": 2363,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "global_positive_rate",
+          "value": 0.08040626322471435,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "max_fold_positive_rate_deviation",
+          "value": 0.0002374868534063268,
+          "threshold": 0.02,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "absolute deviation from the global positive rate"
+        },
+        {
+          "name": "folds_missing_a_class",
+          "value": [],
+          "threshold": [],
+          "comparison": "==",
+          "status": "PASS",
+          "note": "a fold with one class cannot be scored"
+        },
+        {
+          "name": "fold_sizes",
+          "value": {
+            "0": 472,
+            "1": 474,
+            "2": 472,
+            "3": 472,
+            "4": 473
+          },
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "holdout_fold",
+          "value": 0,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "frozen; excluded from CV so it stays a hold-out"
+        },
+        {
+          "name": "min_positives_per_fold",
+          "value": 38,
+          "threshold": 10,
+          "comparison": ">=",
+          "status": "PASS",
+          "note": "fewer than ~10 makes a fold's AUPRC very noisy"
+        },
+        {
+          "name": "max_identity_proxy",
+          "value": 0.8125,
+          "threshold": 0.93,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "MinHash(128 perm) Jaccard on 5-mers; a PROXY, not an alignment"
+        },
+        {
+          "name": "identity_proxy_p99",
+          "value": 0.7698437499999997,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "identity_proxy_median",
+          "value": 0.5859375,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        }
+      ],
+      "messages": [
+        "Max train/validation similarity proxy on fold 1: 0.812 (median 0.586, p99 0.770) over 474 sampled validation sequences. Method: MinHash(128 perm) Jaccard on 5-mers. Read it with the caveat that k-mer Jaccard UNDER-reports true sequence identity, so a high value is strong evidence of a near-duplicate while a low value is weaker evidence of its absence. The absolute level is also inflated by the shared VHH framework, which every clone has in common regardless of relatedness -- compare the max against the median, not against 0."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 0.469,
+      "depends_on": [
+        "g2_labels"
+      ],
+      "details": {
+        "split_integrity": {
+          "n_rows": 2363,
+          "n_splits": 5,
+          "n_groups": 1570,
+          "shared_clusters": 0,
+          "shared_sequences": 0,
+          "global_positive_rate": 0.08040626322471435,
+          "fold_positive_rates": {
+            "0": 0.08050847457627118,
+            "1": 0.08016877637130802,
+            "2": 0.08050847457627118,
+            "3": 0.08050847457627118,
+            "4": 0.080338266384778
+          },
+          "max_class_ratio_deviation": 0.0002374868534063268,
+          "fold_sizes": {
+            "0": 472,
+            "1": 474,
+            "2": 472,
+            "3": 472,
+            "4": 473
+          },
+          "empty_class_folds": [],
+          "identity_proxy": {}
+        },
+        "identity_proxy": {
+          "is_proxy": true,
+          "proxy_method": "MinHash(128 perm) Jaccard on 5-mers",
+          "caveat": "k-mer Jaccard under-reports true sequence identity; a high value is strong evidence of a near-duplicate, a low value is weaker evidence of its absence",
+          "fold": 1,
+          "n_valid_sampled": 474,
+          "n_train_sampled": 1889,
+          "max": 0.8125,
+          "mean": 0.5893822521097046,
+          "median": 0.5859375,
+          "p95": 0.7265625,
+          "p99": 0.7698437499999997
+        }
+      }
+    },
+    {
+      "gate_id": "g4_sanity",
+      "name": "Sanity & null models",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "n_features",
+          "value": 8651,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "feature_blocks",
+          "value": {
+            "aac": [
+              0,
+              20
+            ],
+            "dpc": [
+              20,
+              420
+            ],
+            "physchem": [
+              420,
+              437
+            ],
+            "kmer": [
+              437,
+              8629
+            ],
+            "cdr": [
+              8629,
+              8651
+            ]
+          },
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "features_deterministic",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "sha256 c7a6b72d551f..."
+        },
+        {
+          "name": "majority_auprc",
+          "value": 0.08029592752809003,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "majority_auroc",
+          "value": 0.4994968372627947,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "length_only_auprc",
+          "value": 0.16263592905349133,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "length_only_auroc",
+          "value": 0.7395565358191339,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "logistic_aac_auprc",
+          "value": 0.15114455337148341,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "logistic_aac_auroc",
+          "value": 0.6726945310371961,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "constant_predictor_auroc_is_chance",
+          "value": 0.5,
+          "threshold": 0.5,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "metric plumbing check: a constant vector must score exactly 0.5"
+        },
+        {
+          "name": "majority_oof_auroc_near_chance",
+          "value": 0.0005031627372052982,
+          "threshold": 0.02,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "deviates from 0.5 only because per-fold training prevalences differ"
+        },
+        {
+          "name": "majority_auprc_equals_prevalence",
+          "value": 8.482339734625088e-05,
+          "threshold": 0.01,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "AUPRC floor is the prevalence (0.0804)"
+        },
+        {
+          "name": "strongest_baseline",
+          "value": "length_only (AUPRC 0.1626)",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "this is the floor G5 must beat by its configured margin"
+        },
+        {
+          "name": "shuffled_label_mean_auroc",
+          "value": 0.504804582115075,
+          "threshold": 0.5,
+          "comparison": "0.5 +/- 0.0308",
+          "status": "PASS",
+          "note": "mean over 5 permutations; std 0.0344"
+        },
+        {
+          "name": "shuffled_label_detection_limit",
+          "value": 0.0308,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "max(configured 0.02, 2 x SE 0.0308); leakage smaller than this is below the test's power here"
+        },
+        {
+          "name": "shuffled_label_per_repeat",
+          "value": [
+            0.5314265052904011,
+            0.5158905083540705,
+            0.4580105021034472,
+            0.4715910396323951,
+            0.5471043551950606
+          ],
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "g4_runtime_seconds",
+          "value": 2.579127500008326,
+          "threshold": 300.0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "budget applies to MOCK only; real data is expected to be slower"
+        }
+      ],
+      "messages": [
+        "Shuffled-label control passed: AUROC 0.5048 +/- 0.0344 over 5 permutations, i.e. indistinguishable from chance. The pipeline is not leaking through its plumbing."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 2.579,
+      "depends_on": [
+        "g3_splits"
+      ],
+      "details": {
+        "feature_provenance": {
+          "n_sequences": 2363,
+          "blocks_requested": [
+            "aac",
+            "dpc",
+            "physchem",
+            "kmer",
+            "cdr"
+          ],
+          "sequence_column": "Sequence",
+          "kmer_collisions": {
+            "k": 3.0,
+            "n_features": 8192.0,
+            "n_distinct_kmers": 8000.0,
+            "load_factor": 0.9765625,
+            "occupied_buckets": 5133.0,
+            "empty_buckets": 3059.0,
+            "max_bucket_occupancy": 9.0,
+            "fraction_kmers_colliding": 0.61575
+          },
+          "cdr": {
+            "preferred_backend": "abnumber/ANARCI (IMGT)",
+            "effective_backend": "heuristic",
+            "anarci_available": 1.0,
+            "n_sequences": 2363.0,
+            "fraction_complete_annotation": 0.9851883199322895,
+            "fraction_cdr3_found": 0.9877274650867541,
+            "method_counts": {
+              "heuristic": 2363.0
+            },
+            "note": "a numbering backend was importable but rejected these sequences, so the anchor heuristic produced every annotation; CDR spans are NOT IMGT-numbered"
+          },
+          "n_features": 8651,
+          "sparse": true,
+          "forbidden_columns_in_source": [
+            "#Cluster",
+            "#ONU ID",
+            "Background IE-score",
+            "Binary Label",
+            "Cluster",
+            "Cluster size",
+            "Label",
+            "Marin-B-1st-37",
+            "Marin-B-1st-4",
+            "Marin-B-2nd-4",
+            "Marin-B-Her2_Pertuzumab-2nd-37",
+            "Marin-B-Her2_Trastuzumab-2nd-37",
+            "Marin-C-1st-4",
+            "Marin-C-2nd-37",
+            "Target IE-score",
+            "Total"
+          ]
+        },
+        "feature_matrix_hash": "c7a6b72d551f9d9e34e412109206d50f9904a8f0109e9865274c0945cbb1f2dd",
+        "baselines": {
+          "majority": {
+            "n": 1891,
+            "n_positive": 152,
+            "prevalence": 0.08038075092543628,
+            "auroc": 0.4994968372627947,
+            "auprc": 0.08029592752809003,
+            "auprc_lift": 0.9989447299711727,
+            "mcc": 0.0,
+            "f1": 0.14880078316201664,
+            "f1_threshold": 0.080338266384778,
+            "balanced_accuracy": 0.5,
+            "brier": 0.07391970127169323,
+            "ece": 0.00017004808970582074,
+            "enrichment_at_1pct": 7.857340720221606,
+            "enrichment_at_5pct": 2.750069252077562
+          },
+          "length_only": {
+            "n": 1891,
+            "n_positive": 152,
+            "prevalence": 0.08038075092543628,
+            "auroc": 0.7395565358191339,
+            "auprc": 0.16263592905349133,
+            "auprc_lift": 2.023319354211527,
+            "mcc": 0.2389394975893131,
+            "f1": 0.28654970760233917,
+            "f1_threshold": 0.5814182162284851,
+            "balanced_accuracy": 0.6975840622257196,
+            "brier": 0.2091962493215484,
+            "ece": 0.3408076131508535,
+            "enrichment_at_1pct": 1.9643351800554014,
+            "enrichment_at_5pct": 1.9643351800554014
+          },
+          "logistic_aac": {
+            "n": 1891,
+            "n_positive": 152,
+            "prevalence": 0.08038075092543628,
+            "auroc": 0.6726945310371961,
+            "auprc": 0.15114455337148341,
+            "auprc_lift": 1.880357568588652,
+            "mcc": 0.1718118307880146,
+            "f1": 0.24727272727272726,
+            "f1_threshold": 0.6012089252471924,
+            "balanced_accuracy": 0.6288020943676039,
+            "brier": 0.2172013687854962,
+            "ece": 0.35208126064045187,
+            "enrichment_at_1pct": 3.2738919667590025,
+            "enrichment_at_5pct": 2.6191135734072017
+          }
+        },
+        "shuffled_label_control": {
+          "repeats": 5,
+          "mean_auroc": 0.504804582115075,
+          "std_auroc": 0.034391047338314946,
+          "per_repeat_auroc": [
+            0.5314265052904011,
+            0.5158905083540705,
+            0.4580105021034472,
+            0.4715910396323951,
+            0.5471043551950606
+          ],
+          "model": "logistic_aac",
+          "note": "labels permuted within the fixed grouped-fold structure, so a non-chance result cannot be attributed to the split"
+        }
+      }
+    },
+    {
+      "gate_id": "g5_performance",
+      "name": "Performance",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "primary_metric",
+          "value": "auprc",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "pipeline.yaml default; the official Track B metric (DockQ) is structural and has no counterpart for a per-sequence classifier (SPEC.md section 2)"
+        },
+        {
+          "name": "model_auprc",
+          "value": 0.28103075462520916,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "prevalence 0.0804"
+        },
+        {
+          "name": "baseline_auprc",
+          "value": 0.16263592905349133,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "strongest: length_only"
+        },
+        {
+          "name": "margin_over_strongest_baseline",
+          "value": 0.11839482557171782,
+          "threshold": 0.02,
+          "comparison": ">=",
+          "status": "PASS",
+          "note": "model minus length_only"
+        },
+        {
+          "name": "fold_std",
+          "value": 0.038248015371188056,
+          "threshold": 0.08,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "auprc standard deviation across folds"
+        },
+        {
+          "name": "oof_auroc",
+          "value": 0.8263104930238188,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_auprc",
+          "value": 0.28103075462520916,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_mcc",
+          "value": 0.321387236414219,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_f1",
+          "value": 0.37708830548926014,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_balanced_accuracy",
+          "value": 0.7058143669985775,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_f1_threshold",
+          "value": 0.08700281452016541,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "chosen on the pooled OOF vector, not inside a fold"
+        },
+        {
+          "name": "auprc_lift_over_prevalence",
+          "value": 3.496244453922832,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "AUPRC / prevalence; 1.0 means no better than random"
+        },
+        {
+          "name": "enrichment_at_1pct",
+          "value": 4.583448753462603,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "fold enrichment of binders in the top 1% -- the number a wet lab cares about"
+        },
+        {
+          "name": "auprc_ci95",
+          "value": [
+            0.2302,
+            0.3523
+          ],
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "cluster bootstrap: whole clusters resampled, since rows within a 93%-identity cluster are not independent"
+        },
+        {
+          "name": "ci_clears_baseline",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "the bootstrap CI excludes the baseline score"
+        },
+        {
+          "name": "per_fold_auprc",
+          "value": [
+            0.3303,
+            0.3072,
+            0.2294,
+            0.3077
+          ],
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "n_scored_rows",
+          "value": 1891,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "cv_seconds",
+          "value": 2.6,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        }
+      ],
+      "messages": [
+        "Primary metric is **auprc**, chosen as a DEFAULT, not sourced from the challenge: pipeline.yaml default; the official Track B metric (DockQ) is structural and has no counterpart for a per-sequence classifier (SPEC.md section 2). It is an internal model-selection metric only, and no leaderboard position follows from it.",
+        "[MOCK] LightGBM auprc=0.2810 (95% CI [0.2302, 0.3523], cluster bootstrap, B=1000), fold std 0.0382, vs length_only 0.1626 -> margin +0.1184 (required +0.0200). Prevalence 0.0804, so the AUPRC floor is 0.0804 and this is 3.50x it.",
+        "These are MOCK numbers from a synthetic corpus with a planted signal. They demonstrate the pipeline runs end to end. They are NOT evidence about VHH binding, and must never be quoted as a result."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 4.6,
+      "depends_on": [
+        "g4_sanity"
+      ],
+      "details": {
+        "model_cv": {
+          "model": "lightgbm",
+          "seed": 20261129,
+          "n_scored": 1891,
+          "n_folds": 4,
+          "seconds": 2.58,
+          "overall": {
+            "n": 1891,
+            "n_positive": 152,
+            "prevalence": 0.08038075092543628,
+            "auroc": 0.8263104930238188,
+            "auprc": 0.28103075462520916,
+            "auprc_lift": 3.496244453922832,
+            "mcc": 0.321387236414219,
+            "f1": 0.37708830548926014,
+            "f1_threshold": 0.08700281452016541,
+            "balanced_accuracy": 0.7058143669985775,
+            "brier": 0.07274111643670918,
+            "ece": 0.05447812639764951,
+            "enrichment_at_1pct": 4.583448753462603,
+            "enrichment_at_5pct": 4.452493074792243
+          },
+          "per_fold_summary": {
+            "n_folds": 4,
+            "auroc": {
+              "mean": 0.8257708179698565,
+              "std": 0.014522170776049767,
+              "min": 0.8126970652437545,
+              "max": 0.8502910502061606,
+              "per_fold": [
+                0.8217648478995655,
+                0.8502910502061606,
+                0.8126970652437545,
+                0.8183303085299456
+              ]
+            },
+            "auprc": {
+              "mean": 0.29364073021192044,
+              "std": 0.038248015371188056,
+              "min": 0.22938769098381984,
+              "max": 0.33026510653494984,
+              "per_fold": [
+                0.33026510653494984,
+                0.3071607648085338,
+                0.22938769098381984,
+                0.30774935852037827
+              ]
+            },
+            "auprc_lift": {
+              "mean": 3.653697225076948,
+              "std": 0.48001697845157437,
+              "min": 2.849236582746394,
+              "max": 4.119622644672795,
+              "per_fold": [
+                4.119622644672795,
+                3.8152600260428415,
+                2.849236582746394,
+                3.8306696468457613
+              ]
+            },
+            "mcc": {
+              "mean": 0.3776054171899199,
+              "std": 0.03897115080782128,
+              "min": 0.33210625964854174,
+              "max": 0.4337788533299565,
+              "per_fold": [
+                0.4337788533299565,
+                0.3921731014842449,
+                0.33210625964854174,
+                0.3523634542969365
+              ]
+            },
+            "f1": {
+              "mean": 0.4143994136115985,
+              "std": 0.03485598339013184,
+              "min": 0.37500000000000006,
+              "max": 0.47058823529411764,
+              "per_fold": [
+                0.47058823529411764,
+                0.4081632653061225,
+                0.37500000000000006,
+                0.4038461538461538
+              ]
+            },
+            "balanced_accuracy": {
+              "mean": 0.7406346365014495,
+              "std": 0.0399041211466022,
+              "min": 0.6944712699179141,
+              "max": 0.8037230172204706,
+              "per_fold": [
+                0.6944712699179141,
+                0.8037230172204706,
+                0.7397526073247636,
+                0.7245916515426498
+              ]
+            },
+            "ece": {
+              "mean": 0.053685659223477775,
+              "std": 0.003315474121325715,
+              "min": 0.04840490491531173,
+              "max": 0.05750887771409214,
+              "per_fold": [
+                0.04840490491531173,
+                0.05750887771409214,
+                0.05396503666906529,
+                0.054863817595441934
+              ]
+            },
+            "brier": {
+              "mean": 0.07274813778630401,
+              "std": 0.004400374059028618,
+              "min": 0.06647588415062344,
+              "max": 0.07880403489416189,
+              "per_fold": [
+                0.06647588415062344,
+                0.07369735912659511,
+                0.07880403489416189,
+                0.07201527297383557
+              ]
+            },
+            "enrichment_at_1pct": {
+              "mean": 4.977631578947369,
+              "std": 1.7622007417696852,
+              "min": 2.4842105263157896,
+              "max": 7.468421052631579,
+              "per_fold": [
+                4.989473684210526,
+                4.968421052631579,
+                2.4842105263157896,
+                7.468421052631579
+              ]
+            },
+            "enrichment_at_5pct": {
+              "mean": 4.4089912280701755,
+              "std": 1.7481560851319868,
+              "min": 2.5877192982456143,
+              "max": 7.276315789473684,
+              "per_fold": [
+                7.276315789473684,
+                3.62280701754386,
+                2.5877192982456143,
+                4.149122807017544
+              ]
+            },
+            "prevalence_per_fold": [
+              0.08016877637130802,
+              0.08050847457627118,
+              0.08050847457627118,
+              0.080338266384778
+            ]
+          },
+          "fit_seconds_per_fold": [
+            0.6,
+            0.61,
+            0.63,
+            0.63
+          ],
+          "n_features": 8651
+        },
+        "bootstrap": {
+          "metric": "auprc",
+          "point": 0.28103075462520916,
+          "ci_low": 0.230212738092557,
+          "ci_high": 0.352282355431144,
+          "n_resamples": 1000,
+          "level": 0.95
         }
       }
     }

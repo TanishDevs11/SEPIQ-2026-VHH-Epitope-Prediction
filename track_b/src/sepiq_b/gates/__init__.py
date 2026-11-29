@@ -27,10 +27,18 @@ from .base import (  # noqa: F401
 )
 from .g0_spec import G0SpecGate
 from .g1_schema import G1SchemaGate
+from .g2_labels import G2LabelLeakageGate
+from .g3_splits import G3SplitGate
+from .g4_sanity import G4SanityGate
+from .g5_performance import G5PerformanceGate
 
 GATE_SEQUENCE: tuple[type[Gate], ...] = (
     G0SpecGate,
     G1SchemaGate,
+    G2LabelLeakageGate,
+    G3SplitGate,
+    G4SanityGate,
+    G5PerformanceGate,
 )
 
 GATES_BY_ID: dict[str, type[Gate]] = {cls.gate_id: cls for cls in GATE_SEQUENCE}

@@ -1,6 +1,6 @@
 # Track B gate report
 
-**Generated:** 2026-11-29 12:30:36 UTC  
+**Generated:** 2026-11-29 13:04:56 UTC  
 **Data:** `MOCK`
 
 > **Every number in this report is from SYNTHETIC data.** The mock corpus
@@ -11,8 +11,12 @@
 
 | Gate | Name | Status | Time |
 |---|---|---|---|
-| `g0_spec` | Spec & access | **WARN** | 1.65s |
-| `g1_schema` | Schema & integrity | **PASS** | 0.02s |
+| `g0_spec` | Spec & access | **WARN** | 0.63s |
+| `g1_schema` | Schema & integrity | **PASS** | 0.01s |
+| `g2_labels` | Label consistency & leakage | **WARN** | 0.36s |
+| `g3_splits` | Split integrity | **PASS** | 0.47s |
+| `g4_sanity` | Sanity & null models | **PASS** | 2.58s |
+| `g5_performance` | Performance | **PASS** | 4.60s |
 
 ## `g0_spec` — Spec & access
 
@@ -64,4 +68,106 @@
 | n_background_ie_non_numeric — non-numeric or missing IE-score; G2 reports these unresolvable | `0` | `== 0` | PASS |
 | target_ie_min_max — -500 is the documented substitute for negative infinity | `[-9.2122, 10.0139]` | `-` | PASS |
 | n_target_ie_non_numeric — non-numeric or missing IE-score; G2 reports these unresolvable | `0` | `== 0` | PASS |
+
+## `g2_labels` — Label consistency & leakage
+
+**Status:** WARN
+
+- Label is reproducible from the IE-scores at 100.0000% agreement. This CONFIRMS the leakage hypothesis: 'Background IE-score' and 'Target IE-score' are the target in disguise and must never be model features. Enforcement: configs/schema.yaml:forbidden_features + features/matrix.py.
+- Read count alone reaches AUROC 0.847 on this corpus (vs 0.745 for sequence-derived features). That is expected -- the label comes from enrichment -- and is exactly why 'Total', the sublibrary counts and '#ONU ID' (which is ordered by descending read count) are forbidden as features. This is a WARN, not a FAIL: the fact is informational, the enforcement is what matters.
+- Training policy: Yes/Not only. 56.5% of rows are excluded (543 noise + 2,526 non-sig.). The card assigns 'Binary Label' to Yes/Not only and calls the rest 'pending', so treating them as negatives would be a modelling assumption dressed as a data fact. The soft-negative experiment exists behind training.include_non_sig_as_soft_negatives and is off by default. noise rows are never included: they are clones enriched in the negative controls, i.e. assay artifacts.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| label_agreement_rate — FAIL below 0.99; re-derived from the two IE-scores | `1` | `>= 0.999` | PASS |
+| n_comparable_rows | `5432` | `-` | PASS |
+| n_unresolvable_labels — a missing IE-score makes the rules unevaluable | `0` | `== 0` | PASS |
+| n_binary_label_violations — must be non-null exactly where Label is Yes or Not | `0` | `== 0` | PASS |
+| forbidden_features_blocked — a deliberately injected forbidden column must be refused | `True` | `== True` | PASS |
+| n_forbidden_names_in_feature_matrix — features are built from Sequence alone | `0` | `== 0` | PASS |
+| n_forbidden_columns_detected | `16` | `-` | PASS |
+| total_only_auroc — informational: read count must stay forbidden either way | `0.8472` | `<= 0.6` | WARN |
+| sequence_only_auroc | `0.7453` | `-` | PASS |
+| supervised_positive_rate — Yes / (Yes + Not) -- the prevalence every AUPRC must be read against | `0.08041` | `-` | PASS |
+| fraction_excluded_from_training — noise + non-sig., excluded by default | `0.565` | `-` | PASS |
+| n_supervised_rows — Yes + Not; too few makes grouped CV meaningless | `2363` | `>= 100` | PASS |
+
+## `g3_splits` — Split integrity
+
+**Status:** PASS
+
+- Max train/validation similarity proxy on fold 1: 0.812 (median 0.586, p99 0.770) over 474 sampled validation sequences. Method: MinHash(128 perm) Jaccard on 5-mers. Read it with the caveat that k-mer Jaccard UNDER-reports true sequence identity, so a high value is strong evidence of a near-duplicate while a low value is weaker evidence of its absence. The absolute level is also inflated by the shared VHH framework, which every clone has in common regardless of relatedness -- compare the max against the median, not against 0.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| organizer_split_column — an organiser split would take priority over ours | `none found` | `-` | PASS |
+| shared_clusters_across_folds — grouping must make this exactly 0 | `0` | `<= 0` | PASS |
+| shared_sequences_across_folds | `0` | `<= 0` | PASS |
+| n_splits | `5` | `-` | PASS |
+| n_clusters | `1570` | `-` | PASS |
+| n_rows | `2363` | `-` | PASS |
+| global_positive_rate | `0.08041` | `-` | PASS |
+| max_fold_positive_rate_deviation — absolute deviation from the global positive rate | `0.0002375` | `<= 0.02` | PASS |
+| folds_missing_a_class — a fold with one class cannot be scored | `[]` | `== []` | PASS |
+| fold_sizes | `{...}` | `-` | PASS |
+| holdout_fold — frozen; excluded from CV so it stays a hold-out | `0` | `-` | PASS |
+| min_positives_per_fold — fewer than ~10 makes a fold's AUPRC very noisy | `38` | `>= 10` | PASS |
+| max_identity_proxy — MinHash(128 perm) Jaccard on 5-mers; a PROXY, not an alignment | `0.8125` | `<= 0.93` | PASS |
+| identity_proxy_p99 | `0.7698` | `-` | PASS |
+| identity_proxy_median | `0.5859` | `-` | PASS |
+
+## `g4_sanity` — Sanity & null models
+
+**Status:** PASS
+
+- Shuffled-label control passed: AUROC 0.5048 +/- 0.0344 over 5 permutations, i.e. indistinguishable from chance. The pipeline is not leaking through its plumbing.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| n_features | `8651` | `-` | PASS |
+| feature_blocks | `{...}` | `-` | PASS |
+| features_deterministic — sha256 c7a6b72d551f... | `True` | `== True` | PASS |
+| majority_auprc | `0.0803` | `-` | PASS |
+| majority_auroc | `0.4995` | `-` | PASS |
+| length_only_auprc | `0.1626` | `-` | PASS |
+| length_only_auroc | `0.7396` | `-` | PASS |
+| logistic_aac_auprc | `0.1511` | `-` | PASS |
+| logistic_aac_auroc | `0.6727` | `-` | PASS |
+| constant_predictor_auroc_is_chance — metric plumbing check: a constant vector must score exactly 0.5 | `0.5` | `== 0.5` | PASS |
+| majority_oof_auroc_near_chance — deviates from 0.5 only because per-fold training prevalences differ | `0.0005032` | `<= 0.02` | PASS |
+| majority_auprc_equals_prevalence — AUPRC floor is the prevalence (0.0804) | `8.482e-05` | `<= 0.01` | PASS |
+| strongest_baseline — this is the floor G5 must beat by its configured margin | `length_only (AUPRC 0.1626)` | `-` | PASS |
+| shuffled_label_mean_auroc — mean over 5 permutations; std 0.0344 | `0.5048` | `0.5 +/- 0.0308 0.5` | PASS |
+| shuffled_label_detection_limit — max(configured 0.02, 2 x SE 0.0308); leakage smaller than this is below the test's power here | `0.0308` | `-` | PASS |
+| shuffled_label_per_repeat | `[0.5314265052904011, 0.5158905083540705, 0.4580105021034472, 0.4715910396323951, 0.5471043551950606]` | `-` | PASS |
+| g4_runtime_seconds — budget applies to MOCK only; real data is expected to be slower | `2.579` | `<= 300` | PASS |
+
+## `g5_performance` — Performance
+
+**Status:** PASS
+
+- Primary metric is **auprc**, chosen as a DEFAULT, not sourced from the challenge: pipeline.yaml default; the official Track B metric (DockQ) is structural and has no counterpart for a per-sequence classifier (SPEC.md section 2). It is an internal model-selection metric only, and no leaderboard position follows from it.
+- [MOCK] LightGBM auprc=0.2810 (95% CI [0.2302, 0.3523], cluster bootstrap, B=1000), fold std 0.0382, vs length_only 0.1626 -> margin +0.1184 (required +0.0200). Prevalence 0.0804, so the AUPRC floor is 0.0804 and this is 3.50x it.
+- These are MOCK numbers from a synthetic corpus with a planted signal. They demonstrate the pipeline runs end to end. They are NOT evidence about VHH binding, and must never be quoted as a result.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| primary_metric — pipeline.yaml default; the official Track B metric (DockQ) is structural and has no counterpart for a per-sequence classifier (SPEC.md section 2) | `auprc` | `-` | PASS |
+| model_auprc — prevalence 0.0804 | `0.281` | `-` | PASS |
+| baseline_auprc — strongest: length_only | `0.1626` | `-` | PASS |
+| margin_over_strongest_baseline — model minus length_only | `0.1184` | `>= 0.02` | PASS |
+| fold_std — auprc standard deviation across folds | `0.03825` | `<= 0.08` | PASS |
+| oof_auroc | `0.8263` | `-` | PASS |
+| oof_auprc | `0.281` | `-` | PASS |
+| oof_mcc | `0.3214` | `-` | PASS |
+| oof_f1 | `0.3771` | `-` | PASS |
+| oof_balanced_accuracy | `0.7058` | `-` | PASS |
+| oof_f1_threshold — chosen on the pooled OOF vector, not inside a fold | `0.087` | `-` | PASS |
+| auprc_lift_over_prevalence — AUPRC / prevalence; 1.0 means no better than random | `3.496` | `-` | PASS |
+| enrichment_at_1pct — fold enrichment of binders in the top 1% -- the number a wet lab cares about | `4.583` | `-` | PASS |
+| auprc_ci95 — cluster bootstrap: whole clusters resampled, since rows within a 93%-identity cluster are not independent | `[0.2302, 0.3523]` | `-` | PASS |
+| ci_clears_baseline — the bootstrap CI excludes the baseline score | `True` | `== True` | PASS |
+| per_fold_auprc | `[0.3303, 0.3072, 0.2294, 0.3077]` | `-` | PASS |
+| n_scored_rows | `1891` | `-` | PASS |
+| cv_seconds | `2.6` | `-` | PASS |
 
