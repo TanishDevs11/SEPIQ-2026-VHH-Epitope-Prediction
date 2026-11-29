@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T13:04:56Z",
+  "generated_utc": "2026-11-29T13:07:39Z",
   "data_tag": "MOCK",
   "context_note": "",
   "gates": [
@@ -97,7 +97,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 0.63,
+      "duration_seconds": 0.622,
       "depends_on": [],
       "details": {
         "hf_access": {
@@ -457,7 +457,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 0.357,
+      "duration_seconds": 0.359,
       "depends_on": [
         "g1_schema"
       ],
@@ -650,7 +650,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 0.469,
+      "duration_seconds": 0.468,
       "depends_on": [
         "g2_labels"
       ],
@@ -857,7 +857,7 @@
         },
         {
           "name": "g4_runtime_seconds",
-          "value": 2.579127500008326,
+          "value": 2.5947247000294738,
           "threshold": 300.0,
           "comparison": "<=",
           "status": "PASS",
@@ -870,7 +870,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 2.579,
+      "duration_seconds": 2.595,
       "depends_on": [
         "g3_splits"
       ],
@@ -1146,7 +1146,7 @@
         },
         {
           "name": "cv_seconds",
-          "value": 2.6,
+          "value": 3.1,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1161,7 +1161,7 @@
       "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
       "data_tag": "MOCK",
       "data_source": "mock",
-      "duration_seconds": 4.6,
+      "duration_seconds": 5.116,
       "depends_on": [
         "g4_sanity"
       ],
@@ -1171,7 +1171,7 @@
           "seed": 20261129,
           "n_scored": 1891,
           "n_folds": 4,
-          "seconds": 2.58,
+          "seconds": 3.06,
           "overall": {
             "n": 1891,
             "n_positive": 152,
@@ -1318,10 +1318,10 @@
             ]
           },
           "fit_seconds_per_fold": [
-            0.6,
-            0.61,
-            0.63,
-            0.63
+            0.72,
+            0.73,
+            0.74,
+            0.76
           ],
           "n_features": 8651
         },
@@ -1332,6 +1332,448 @@
           "ci_high": 0.352282355431144,
           "n_resamples": 1000,
           "level": 0.95
+        }
+      }
+    },
+    {
+      "gate_id": "g6_calibration",
+      "name": "Calibration & robustness",
+      "status": "WARN",
+      "measurements": [
+        {
+          "name": "calibration_method",
+          "value": "sigmoid",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "ece_before",
+          "value": 0.05447812639764951,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "ece_after",
+          "value": 0.04151164863008234,
+          "threshold": 0.1,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "cross-fitted: no prediction scored by a calibrator that saw it"
+        },
+        {
+          "name": "calibration_improved_ece",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "0.0545 -> 0.0415"
+        },
+        {
+          "name": "max_within_fold_auroc_shift",
+          "value": 0.0,
+          "threshold": 0.01,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "a monotone map must not reorder WITHIN a fold"
+        },
+        {
+          "name": "pooled_auroc_shift_from_calibration",
+          "value": 0.039749856239217785,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "expected and benign: cross-fitting uses a different map per fold, so rank clones on uncalibrated scores"
+        },
+        {
+          "name": "max_relative_auprc_lift_drop",
+          "value": 0.4564955576998821,
+          "threshold": 0.15,
+          "comparison": "<=",
+          "status": "WARN",
+          "note": "worst stratum: sequence_length=long; measured in lift over each stratum's own prevalence"
+        },
+        {
+          "name": "n_strata_scored",
+          "value": 7,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "min_rank_spearman_across_seeds",
+          "value": 0.9596,
+          "threshold": 0.9,
+          "comparison": ">=",
+          "status": "PASS",
+          "note": "over seeds [20261129, 7, 1337]; pairwise minimum"
+        },
+        {
+          "name": "seed_auprc_values",
+          "value": {
+            "20261129": 0.281,
+            "7": 0.2817,
+            "1337": 0.2806
+          },
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "top1pct_overlap_across_seeds",
+          "value": 0.6667,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "fraction of the top 1% of clones shared between seeds -- the set a wet lab would actually pick"
+        }
+      ],
+      "messages": [
+        "Calibration: sigmoid: ECE 0.0545 -> 0.0415 (improved), Brier 0.0727 -> 0.0688, AUROC 0.8263 -> 0.7866 (ranking must be unchanged)",
+        "Pooled AUROC moved 0.0397 under calibration while the worst within-fold shift was 0.0000. That is the expected consequence of cross-fitting (one monotone map per fold, pooled together), not a broken calibrator. Practical consequence: rank clones on the UNCALIBRATED scores and use calibrated values only where a probability is needed.",
+        "Performance drops 45.6% (in AUPRC lift) on stratum sequence_length=long relative to the pooled result. Check whether that stratum is a group the model cannot generalise to -- a collapse on singleton clusters in particular would mean the model recognises families it has already seen rather than learning sequence determinants.",
+        "Rank stability over seeds [20261129, 7, 1337]: Spearman 0.9596 (min pairwise), top-1% overlap 66.67%, AUPRC {20261129: 0.281, 7: 0.2817, 1337: 0.2806}.",
+        "MOCK data: these calibration and robustness numbers describe a synthetic corpus and are a pipeline check only."
+      ],
+      "data_hash": "ca063fe42809f3681003141ae14a5e3c3d507947e07b5f4270523df4ade381b4",
+      "data_tag": "MOCK",
+      "data_source": "mock",
+      "duration_seconds": 6.012,
+      "depends_on": [
+        "g5_performance"
+      ],
+      "details": {
+        "calibration": {
+          "method": "sigmoid",
+          "ece_before": 0.05447812639764951,
+          "ece_after": 0.04151164863008234,
+          "ece_delta": -0.012966477767567174,
+          "brier_before": 0.07274111643670918,
+          "brier_after": 0.06884833875567056,
+          "auroc_before": 0.8263104930238188,
+          "auroc_after": 0.786560636784601,
+          "n": 1891,
+          "n_positive": 152,
+          "improved": true,
+          "per_fold_method": {
+            "1": "sigmoid",
+            "2": "sigmoid",
+            "3": "sigmoid",
+            "4": "sigmoid"
+          },
+          "cross_fitted": true,
+          "note": "each fold was calibrated by a calibrator fitted on the OTHER folds' out-of-fold predictions, so no prediction was scored by a calibrator that had seen it"
+        },
+        "reliability_before": [
+          {
+            "bin": 0,
+            "lower": 1.2497327181458103e-05,
+            "upper": 0.00017528648284360958,
+            "n": 189,
+            "mean_predicted": 0.00010889237268428869,
+            "observed_rate": 0.005291005291005291,
+            "gap": -0.005182112918321002
+          },
+          {
+            "bin": 1,
+            "lower": 0.00017528648284360958,
+            "upper": 0.00034559363901089037,
+            "n": 189,
+            "mean_predicted": 0.00025389578574493675,
+            "observed_rate": 0.005291005291005291,
+            "gap": -0.005037109505260354
+          },
+          {
+            "bin": 2,
+            "lower": 0.00034559363901089037,
+            "upper": 0.0006217892836490069,
+            "n": 190,
+            "mean_predicted": 0.0004644641147297651,
+            "observed_rate": 0.015789473684210527,
+            "gap": -0.015325009569480762
+          },
+          {
+            "bin": 3,
+            "lower": 0.0006217892836490069,
+            "upper": 0.001227141053798348,
+            "n": 188,
+            "mean_predicted": 0.0008815150995248263,
+            "observed_rate": 0.015957446808510637,
+            "gap": -0.01507593170898581
+          },
+          {
+            "bin": 4,
+            "lower": 0.001227141053798348,
+            "upper": 0.0022014324187941752,
+            "n": 189,
+            "mean_predicted": 0.0017138964665493165,
+            "observed_rate": 0.037037037037037035,
+            "gap": -0.035323140570487715
+          },
+          {
+            "bin": 5,
+            "lower": 0.0022014324187941752,
+            "upper": 0.004590422118930349,
+            "n": 190,
+            "mean_predicted": 0.003195555753988259,
+            "observed_rate": 0.03684210526315789,
+            "gap": -0.033646549509169635
+          },
+          {
+            "bin": 6,
+            "lower": 0.004590422118930349,
+            "upper": 0.011352269443315131,
+            "n": 189,
+            "mean_predicted": 0.007239735373265649,
+            "observed_rate": 0.047619047619047616,
+            "gap": -0.040379312245781965
+          },
+          {
+            "bin": 7,
+            "lower": 0.011352269443315131,
+            "upper": 0.03758807579078508,
+            "n": 188,
+            "mean_predicted": 0.02141210109684328,
+            "observed_rate": 0.13297872340425532,
+            "gap": -0.11156662230741204
+          },
+          {
+            "bin": 8,
+            "lower": 0.03758807579078508,
+            "upper": 0.15932589765559202,
+            "n": 189,
+            "mean_predicted": 0.08607508380516382,
+            "observed_rate": 0.21164021164021163,
+            "gap": -0.1255651278350478
+          },
+          {
+            "bin": 9,
+            "lower": 0.15932589765559202,
+            "upper": 0.9474106738871304,
+            "n": 190,
+            "mean_predicted": 0.45228281503564716,
+            "observed_rate": 0.29473684210526313,
+            "gap": 0.15754597293038403
+          }
+        ],
+        "reliability_after": [
+          {
+            "bin": 0,
+            "lower": 0.0532232081877439,
+            "upper": 0.05347105708644014,
+            "n": 189,
+            "mean_predicted": 0.0533159096521943,
+            "observed_rate": 0.010582010582010581,
+            "gap": 0.04273389907018372
+          },
+          {
+            "bin": 1,
+            "lower": 0.05347105708644014,
+            "upper": 0.05459313010104468,
+            "n": 189,
+            "mean_predicted": 0.054117555042251186,
+            "observed_rate": 0.047619047619047616,
+            "gap": 0.00649850742320357
+          },
+          {
+            "bin": 2,
+            "lower": 0.05459313010104468,
+            "upper": 0.05499244274979481,
+            "n": 189,
+            "mean_predicted": 0.05473603096626001,
+            "observed_rate": 0.026455026455026454,
+            "gap": 0.028281004511233554
+          },
+          {
+            "bin": 3,
+            "lower": 0.05499244274979481,
+            "upper": 0.05608005442370343,
+            "n": 189,
+            "mean_predicted": 0.05572741257829158,
+            "observed_rate": 0.010582010582010581,
+            "gap": 0.045145401996281
+          },
+          {
+            "bin": 4,
+            "lower": 0.05608005442370343,
+            "upper": 0.05657285611636195,
+            "n": 189,
+            "mean_predicted": 0.05623039068854767,
+            "observed_rate": 0.005291005291005291,
+            "gap": 0.05093938539754238
+          },
+          {
+            "bin": 5,
+            "lower": 0.05657285611636195,
+            "upper": 0.0594743224588871,
+            "n": 189,
+            "mean_predicted": 0.0580503577753154,
+            "observed_rate": 0.07936507936507936,
+            "gap": -0.02131472158976396
+          },
+          {
+            "bin": 6,
+            "lower": 0.0594743224588871,
+            "upper": 0.0598936411337935,
+            "n": 189,
+            "mean_predicted": 0.05962313819877213,
+            "observed_rate": 0.026455026455026454,
+            "gap": 0.033168111743745676
+          },
+          {
+            "bin": 7,
+            "lower": 0.0598936411337935,
+            "upper": 0.06418759636360313,
+            "n": 189,
+            "mean_predicted": 0.061298397145451496,
+            "observed_rate": 0.10582010582010581,
+            "gap": -0.04452170867465432
+          },
+          {
+            "bin": 8,
+            "lower": 0.06418759636360313,
+            "upper": 0.0965049536935713,
+            "n": 189,
+            "mean_predicted": 0.0761993340196207,
+            "observed_rate": 0.20105820105820105,
+            "gap": -0.12485886703858035
+          },
+          {
+            "bin": 9,
+            "lower": 0.0965049536935713,
+            "upper": 0.6792823117780293,
+            "n": 190,
+            "mean_predicted": 0.27169324340871015,
+            "observed_rate": 0.2894736842105263,
+            "gap": -0.017780440801816177
+          }
+        ],
+        "per_fold_auroc_shift": {
+          "per_fold": {
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "max_shift": 0.0,
+          "note": "within one fold a single monotone map is applied, so AUROC must be unchanged; the pooled shift is a different quantity"
+        },
+        "robustness": {
+          "cluster_size": {
+            "singleton": {
+              "n": 414,
+              "n_positive": 41,
+              "auprc": 0.31007601925471945,
+              "prevalence": 0.09903381642512077,
+              "auprc_lift": 3.1310115114988744,
+              "auroc": 0.7952004184921206,
+              "lift_vs_overall": 0.8955356391015046
+            },
+            "2-3": {
+              "n": 795,
+              "n_positive": 58,
+              "auprc": 0.26704222555297374,
+              "prevalence": 0.0729559748427673,
+              "auprc_lift": 3.6603201605967954,
+              "auroc": 0.8227202545267394,
+              "lift_vs_overall": 1.0469291289085545
+            },
+            "4-10": {
+              "n": 669,
+              "n_positive": 53,
+              "auprc": 0.30632333937652095,
+              "prevalence": 0.07922272047832586,
+              "auprc_lift": 3.8666096989225003,
+              "auroc": 0.8553357020338153,
+              "lift_vs_overall": 1.105932308189753
+            },
+            "11+": {
+              "n": 13,
+              "n_positive": 0,
+              "skipped": "stratum too small to score (need n>=100 and positives>=10)"
+            }
+          },
+          "sequence_length": {
+            "long": {
+              "n": 619,
+              "n_positive": 110,
+              "auprc": 0.33768123284032797,
+              "prevalence": 0.1777059773828756,
+              "auprc_lift": 1.9002243920742092,
+              "auroc": 0.7447222718342561,
+              "lift_vs_overall": 0.543504442300118
+            },
+            "short": {
+              "n": 669,
+              "n_positive": 16,
+              "auprc": 0.06218400088728147,
+              "prevalence": 0.02391629297458894,
+              "auprc_lift": 2.6000685370994563,
+              "auroc": 0.7261676875957122,
+              "lift_vs_overall": 0.743674697626519
+            },
+            "medium": {
+              "n": 603,
+              "n_positive": 26,
+              "auprc": 0.13909033408293545,
+              "prevalence": 0.04311774461028192,
+              "auprc_lift": 3.225825825077311,
+              "auroc": 0.74810025329956,
+              "lift_vs_overall": 0.9226545419208008
+            }
+          },
+          "mother_library": {
+            "both": {
+              "n": 1585,
+              "n_positive": 152,
+              "auprc": 0.32645613574601395,
+              "prevalence": 0.09589905362776026,
+              "auprc_lift": 3.4041643102462635,
+              "auroc": 0.827712381092298,
+              "lift_vs_overall": 0.9736631277102912
+            },
+            "B": {
+              "n": 299,
+              "n_positive": 0,
+              "skipped": "stratum too small to score (need n>=100 and positives>=10)"
+            },
+            "neither": {
+              "n": 7,
+              "n_positive": 0,
+              "skipped": "stratum too small to score (need n>=100 and positives>=10)"
+            }
+          }
+        },
+        "overall_auprc": 0.28103075462520916,
+        "rank_stability": {
+          "seeds": [
+            20261129,
+            7,
+            1337
+          ],
+          "pairwise_spearman": {
+            "20261129~7": 0.9614,
+            "20261129~1337": 0.9614,
+            "7~1337": 0.9596
+          },
+          "min_spearman": 0.9596,
+          "pairwise_top1pct_overlap": {
+            "20261129~7": 0.7778,
+            "20261129~1337": 0.6667,
+            "7~1337": 0.6667
+          },
+          "min_top1pct_overlap": 0.6667,
+          "auprc_per_seed": {
+            "20261129": 0.281,
+            "7": 0.2817,
+            "1337": 0.2806
+          },
+          "top_k": 18
         }
       }
     }

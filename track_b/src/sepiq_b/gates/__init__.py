@@ -31,6 +31,7 @@ from .g2_labels import G2LabelLeakageGate
 from .g3_splits import G3SplitGate
 from .g4_sanity import G4SanityGate
 from .g5_performance import G5PerformanceGate
+from .g6_calibration import G6CalibrationGate
 
 GATE_SEQUENCE: tuple[type[Gate], ...] = (
     G0SpecGate,
@@ -39,6 +40,7 @@ GATE_SEQUENCE: tuple[type[Gate], ...] = (
     G3SplitGate,
     G4SanityGate,
     G5PerformanceGate,
+    G6CalibrationGate,
 )
 
 GATES_BY_ID: dict[str, type[Gate]] = {cls.gate_id: cls for cls in GATE_SEQUENCE}

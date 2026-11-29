@@ -1,6 +1,6 @@
 # Track B gate report
 
-**Generated:** 2026-11-29 13:04:56 UTC  
+**Generated:** 2026-11-29 13:07:39 UTC  
 **Data:** `MOCK`
 
 > **Every number in this report is from SYNTHETIC data.** The mock corpus
@@ -11,12 +11,13 @@
 
 | Gate | Name | Status | Time |
 |---|---|---|---|
-| `g0_spec` | Spec & access | **WARN** | 0.63s |
+| `g0_spec` | Spec & access | **WARN** | 0.62s |
 | `g1_schema` | Schema & integrity | **PASS** | 0.01s |
 | `g2_labels` | Label consistency & leakage | **WARN** | 0.36s |
 | `g3_splits` | Split integrity | **PASS** | 0.47s |
-| `g4_sanity` | Sanity & null models | **PASS** | 2.58s |
-| `g5_performance` | Performance | **PASS** | 4.60s |
+| `g4_sanity` | Sanity & null models | **PASS** | 2.59s |
+| `g5_performance` | Performance | **PASS** | 5.12s |
+| `g6_calibration` | Calibration & robustness | **WARN** | 6.01s |
 
 ## `g0_spec` — Spec & access
 
@@ -140,7 +141,7 @@
 | shuffled_label_mean_auroc — mean over 5 permutations; std 0.0344 | `0.5048` | `0.5 +/- 0.0308 0.5` | PASS |
 | shuffled_label_detection_limit — max(configured 0.02, 2 x SE 0.0308); leakage smaller than this is below the test's power here | `0.0308` | `-` | PASS |
 | shuffled_label_per_repeat | `[0.5314265052904011, 0.5158905083540705, 0.4580105021034472, 0.4715910396323951, 0.5471043551950606]` | `-` | PASS |
-| g4_runtime_seconds — budget applies to MOCK only; real data is expected to be slower | `2.579` | `<= 300` | PASS |
+| g4_runtime_seconds — budget applies to MOCK only; real data is expected to be slower | `2.595` | `<= 300` | PASS |
 
 ## `g5_performance` — Performance
 
@@ -169,5 +170,29 @@
 | ci_clears_baseline — the bootstrap CI excludes the baseline score | `True` | `== True` | PASS |
 | per_fold_auprc | `[0.3303, 0.3072, 0.2294, 0.3077]` | `-` | PASS |
 | n_scored_rows | `1891` | `-` | PASS |
-| cv_seconds | `2.6` | `-` | PASS |
+| cv_seconds | `3.1` | `-` | PASS |
+
+## `g6_calibration` — Calibration & robustness
+
+**Status:** WARN
+
+- Calibration: sigmoid: ECE 0.0545 -> 0.0415 (improved), Brier 0.0727 -> 0.0688, AUROC 0.8263 -> 0.7866 (ranking must be unchanged)
+- Pooled AUROC moved 0.0397 under calibration while the worst within-fold shift was 0.0000. That is the expected consequence of cross-fitting (one monotone map per fold, pooled together), not a broken calibrator. Practical consequence: rank clones on the UNCALIBRATED scores and use calibrated values only where a probability is needed.
+- Performance drops 45.6% (in AUPRC lift) on stratum sequence_length=long relative to the pooled result. Check whether that stratum is a group the model cannot generalise to -- a collapse on singleton clusters in particular would mean the model recognises families it has already seen rather than learning sequence determinants.
+- Rank stability over seeds [20261129, 7, 1337]: Spearman 0.9596 (min pairwise), top-1% overlap 66.67%, AUPRC {20261129: 0.281, 7: 0.2817, 1337: 0.2806}.
+- MOCK data: these calibration and robustness numbers describe a synthetic corpus and are a pipeline check only.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| calibration_method | `sigmoid` | `-` | PASS |
+| ece_before | `0.05448` | `-` | PASS |
+| ece_after — cross-fitted: no prediction scored by a calibrator that saw it | `0.04151` | `<= 0.1` | PASS |
+| calibration_improved_ece — 0.0545 -> 0.0415 | `True` | `== True` | PASS |
+| max_within_fold_auroc_shift — a monotone map must not reorder WITHIN a fold | `0` | `<= 0.01` | PASS |
+| pooled_auroc_shift_from_calibration — expected and benign: cross-fitting uses a different map per fold, so rank clones on uncalibrated scores | `0.03975` | `-` | PASS |
+| max_relative_auprc_lift_drop — worst stratum: sequence_length=long; measured in lift over each stratum's own prevalence | `0.4565` | `<= 0.15` | WARN |
+| n_strata_scored | `7` | `-` | PASS |
+| min_rank_spearman_across_seeds — over seeds [20261129, 7, 1337]; pairwise minimum | `0.9596` | `>= 0.9` | PASS |
+| seed_auprc_values | `{20261129: 0.281, 7: 0.2817, 1337: 0.2806}` | `-` | PASS |
+| top1pct_overlap_across_seeds — fraction of the top 1% of clones shared between seeds -- the set a wet lab would actually pick | `0.6667` | `-` | PASS |
 
