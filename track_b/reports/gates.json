@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-09T09:46:55Z",
-  "data_tag": "MOCK",
+  "generated_utc": "2026-12-09T10:13:10Z",
+  "data_tag": "REAL",
   "context_note": "",
   "gates": [
     {
@@ -102,10 +102,10 @@
         "Track B's published submission window has CLOSED (CAPRI R66 human prediction end 2026-11-20 23:59). The organiser extension recorded in ../README.md is RESOLVED in SPEC.md section 6: it applied to Track A and was already baked into the 2026-10-31 date, so it opens no Track B window.",
         "CAPRI registration is NOT CONFIRMED and CAPRI registration is closed. Recorded as-is, not assumed."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 0.991,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 1.151,
       "depends_on": [],
       "details": {
         "hf_access": {
@@ -144,11 +144,11 @@
     {
       "gate_id": "g1_schema",
       "name": "Schema & integrity",
-      "status": "PASS",
+      "status": "WARN",
       "measurements": [
         {
           "name": "n_rows",
-          "value": 5432,
+          "value": 1843875,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -156,7 +156,7 @@
         },
         {
           "name": "n_columns",
-          "value": 17,
+          "value": 36,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -196,7 +196,7 @@
         },
         {
           "name": "fraction_length_outliers",
-          "value": 0.0,
+          "value": 2.3862788963460104e-05,
           "threshold": 0.02,
           "comparison": "<=",
           "status": "PASS",
@@ -204,7 +204,7 @@
         },
         {
           "name": "sequence_length_min",
-          "value": 103,
+          "value": 100,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -212,7 +212,7 @@
         },
         {
           "name": "sequence_length_max",
-          "value": 121,
+          "value": 199,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -220,7 +220,7 @@
         },
         {
           "name": "sequence_length_median",
-          "value": 112.0,
+          "value": 129.0,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -244,7 +244,7 @@
         },
         {
           "name": "n_clusters",
-          "value": 2500,
+          "value": 473728,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -252,19 +252,19 @@
         },
         {
           "name": "n_cluster_size_mismatches",
-          "value": 0,
+          "value": 104,
           "threshold": 0,
           "comparison": "<=",
-          "status": "PASS",
+          "status": "WARN",
           "note": "'Cluster size' vs. counted members in this table"
         },
         {
           "name": "label_counts",
           "value": {
-            "non-sig.": 2526,
-            "Not": 2173,
-            "noise": 543,
-            "Yes": 190
+            "non-sig.": 1823762,
+            "Not": 12051,
+            "Yes": 7316,
+            "noise": 746
           },
           "threshold": null,
           "comparison": "",
@@ -281,41 +281,41 @@
         },
         {
           "name": "n_label_binder",
-          "value": 190,
+          "value": 7316,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "3.50% of rows"
+          "note": "0.40% of rows"
         },
         {
           "name": "n_label_non_binder",
-          "value": 2173,
+          "value": 12051,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "40.00% of rows"
+          "note": "0.65% of rows"
         },
         {
           "name": "n_label_noise",
-          "value": 543,
+          "value": 746,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "10.00% of rows"
+          "note": "0.04% of rows"
         },
         {
           "name": "n_label_non_significant",
-          "value": 2526,
+          "value": 1823762,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "46.50% of rows"
+          "note": "98.91% of rows"
         },
         {
           "name": "background_ie_min_max",
           "value": [
             -500.0,
-            6.2395
+            500.0
           ],
           "threshold": null,
           "comparison": "",
@@ -333,8 +333,8 @@
         {
           "name": "target_ie_min_max",
           "value": [
-            -9.2122,
-            10.0139
+            -500.0,
+            500.0
           ],
           "threshold": null,
           "comparison": "",
@@ -351,12 +351,13 @@
         }
       ],
       "messages": [
-        "7 column(s) are spelled differently in the files than on the dataset card: 'Background IE-score' -> 'background_IE_score', 'Binary Label' -> 'binary_label', 'Cluster size' -> 'Cluster_size', 'Label' -> 'label', 'Sequence' -> 'sequence', 'Target IE-score' -> 'target_IE_score', 'Total' -> 'total'. The real header wins; the card's spelling is kept in configs/schema.yaml:card_aliases for the documentation trail. Code reaches columns only through schema.column(<logical name>)."
+        "7 column(s) are spelled differently in the files than on the dataset card: 'Background IE-score' -> 'background_IE_score', 'Binary Label' -> 'binary_label', 'Cluster size' -> 'Cluster_size', 'Label' -> 'label', 'Sequence' -> 'sequence', 'Target IE-score' -> 'target_IE_score', 'Total' -> 'total'. The real header wins; the card's spelling is kept in configs/schema.yaml:card_aliases for the documentation trail. Code reaches columns only through schema.column(<logical name>).",
+        "'Cluster size' disagrees with the counted membership on 104 row(s). Expected if this table is a SUBSET of the corpus (sizes were computed on the whole), which is why this is a WARN. On the full table it would mean the cluster columns were not carried over faithfully."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 0.017,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 3.997,
       "depends_on": [
         "g0_spec"
       ],
@@ -371,10 +372,10 @@
           "Target IE-score": "target_IE_score"
         },
         "label_counts": {
-          "non-sig.": 2526,
-          "Not": 2173,
-          "noise": 543,
-          "Yes": 190
+          "non-sig.": 1823762,
+          "Not": 12051,
+          "Yes": 7316,
+          "noise": 746
         }
       }
     },
@@ -393,7 +394,7 @@
         },
         {
           "name": "n_comparable_rows",
-          "value": 5432,
+          "value": 1843875,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -433,7 +434,7 @@
         },
         {
           "name": "n_forbidden_columns_detected",
-          "value": 45,
+          "value": 40,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -441,7 +442,7 @@
         },
         {
           "name": "total_only_auroc",
-          "value": 0.8472042837154234,
+          "value": 0.60485100389058,
           "threshold": 0.6,
           "comparison": "<=",
           "status": "WARN",
@@ -449,7 +450,7 @@
         },
         {
           "name": "sequence_only_auroc",
-          "value": 0.7453449574857389,
+          "value": 0.6535243891991049,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -457,7 +458,7 @@
         },
         {
           "name": "supervised_positive_rate",
-          "value": 0.08040626322471435,
+          "value": 0.37775597666133115,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -465,7 +466,7 @@
         },
         {
           "name": "fraction_excluded_from_training",
-          "value": 0.5649852724594993,
+          "value": 0.9894965765032879,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -473,7 +474,7 @@
         },
         {
           "name": "n_supervised_rows",
-          "value": 2363,
+          "value": 19367,
           "threshold": 100,
           "comparison": ">=",
           "status": "PASS",
@@ -482,21 +483,21 @@
       ],
       "messages": [
         "Label is reproducible from the IE-scores at 100.0000% agreement. This CONFIRMS the leakage hypothesis: 'Background IE-score' and 'Target IE-score' are the target in disguise and must never be model features. Enforcement: configs/schema.yaml:forbidden_features + features/matrix.py.",
-        "Read count alone reaches AUROC 0.847 on this corpus (vs 0.745 for sequence-derived features). That is expected -- the label comes from enrichment -- and is exactly why 'Total', the sublibrary counts and '#ONU ID' (which is ordered by descending read count) are forbidden as features. This is a WARN, not a FAIL: the fact is informational, the enforcement is what matters.",
-        "Training policy: Yes/Not only. 56.5% of rows are excluded (543 noise + 2,526 non-sig.). The card assigns 'Binary Label' to Yes/Not only and calls the rest 'pending', so treating them as negatives would be a modelling assumption dressed as a data fact. The soft-negative experiment exists behind training.include_non_sig_as_soft_negatives and is off by default. noise rows are never included: they are clones enriched in the negative controls, i.e. assay artifacts."
+        "Read count alone reaches AUROC 0.605 on this corpus (vs 0.654 for sequence-derived features). That is expected -- the label comes from enrichment -- and is exactly why 'Total', the sublibrary counts and '#ONU ID' (which is ordered by descending read count) are forbidden as features. This is a WARN, not a FAIL: the fact is informational, the enforcement is what matters.",
+        "Training policy: Yes/Not only. 98.9% of rows are excluded (746 noise + 1,823,762 non-sig.). The card assigns 'Binary Label' to Yes/Not only and calls the rest 'pending', so treating them as negatives would be a modelling assumption dressed as a data fact. The soft-negative experiment exists behind training.include_non_sig_as_soft_negatives and is off by default. noise rows are never included: they are clones enriched in the negative controls, i.e. assay artifacts."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 0.404,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 3.741,
       "depends_on": [
         "g1_schema"
       ],
       "details": {
         "label_agreement": {
-          "n_rows": 5432,
-          "n_comparable": 5432,
-          "n_agree": 5432,
+          "n_rows": 1843875,
+          "n_comparable": 1843875,
+          "n_agree": 1843875,
           "agreement_rate": 1.0,
           "mismatch_counts": {},
           "binary_label_consistent": true,
@@ -511,19 +512,12 @@
           "zero_background_is_positive": true
         },
         "forbidden_feature_enforcement": {
-          "n_forbidden_columns": 45,
+          "n_forbidden_columns": 40,
           "forbidden_columns": [
             "#Cluster",
             "#ONU ID",
             "Cluster",
             "Cluster_size",
-            "Marin-B-1st-37",
-            "Marin-B-1st-4",
-            "Marin-B-2nd-4",
-            "Marin-B-Her2_Pertuzumab-2nd-37",
-            "Marin-B-Her2_Trastuzumab-2nd-37",
-            "Marin-C-1st-4",
-            "Marin-C-2nd-37",
             "Marin-Comparator_C1_37C-2nd-B",
             "Marin-Comparator_C1_37C-2nd-C",
             "Marin-Comparator_C2_37C-2nd-B",
@@ -537,6 +531,8 @@
             "Marin-Her2_Companion_C3_4C-1st-B",
             "Marin-Her2_Pertuzumab_C3_37C-1st-B",
             "Marin-Her2_Pertuzumab_C3_4C-1st-B",
+            "Marin-Her2_RabMAb_C3_37C-1st-B",
+            "Marin-Her2_RabMAb_C3_4C-1st-B",
             "Marin-Her2_Trastuzumab_C1_37C-1st-B",
             "Marin-Her2_Trastuzumab_C1_4C-1st-B",
             "Marin-Her2_Trastuzumab_C2_37C-1st-B",
@@ -565,9 +561,9 @@
         },
         "leakage_probe": {
           "skipped": false,
-          "n_rows_probed": 2363,
-          "total_only_auroc": 0.8472042837154234,
-          "sequence_only_auroc": 0.7453449574857389,
+          "n_rows_probed": 19367,
+          "total_only_auroc": 0.60485100389058,
+          "sequence_only_auroc": 0.6535243891991049,
           "note": "Total is log1p-transformed. Both probes use the same rows and the same model, so the comparison is apples to apples. Neither number authorises using Total as a feature."
         }
       }
@@ -575,7 +571,7 @@
     {
       "gate_id": "g3_splits",
       "name": "Split integrity",
-      "status": "PASS",
+      "status": "WARN",
       "measurements": [
         {
           "name": "organizer_split_column",
@@ -619,7 +615,7 @@
         },
         {
           "name": "n_clusters",
-          "value": 1570,
+          "value": 8438,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -627,7 +623,7 @@
         },
         {
           "name": "largest_group_fraction_of_rows",
-          "value": 0.002539,
+          "value": 0.048898,
           "threshold": 0.2,
           "comparison": "<=",
           "status": "PASS",
@@ -635,7 +631,7 @@
         },
         {
           "name": "n_singleton_groups",
-          "value": 1039,
+          "value": 6884,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -643,7 +639,7 @@
         },
         {
           "name": "n_rows",
-          "value": 2363,
+          "value": 19367,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -651,7 +647,7 @@
         },
         {
           "name": "global_positive_rate",
-          "value": 0.08040626322471435,
+          "value": 0.37775597666133115,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -659,7 +655,7 @@
         },
         {
           "name": "max_fold_positive_rate_deviation",
-          "value": 0.0002374868534063268,
+          "value": 0.00017333203323199875,
           "threshold": 0.02,
           "comparison": "<=",
           "status": "PASS",
@@ -676,11 +672,11 @@
         {
           "name": "fold_sizes",
           "value": {
-            "0": 472,
-            "1": 474,
-            "2": 472,
-            "3": 473,
-            "4": 472
+            "0": 3877,
+            "1": 3875,
+            "2": 3871,
+            "3": 3872,
+            "4": 3872
           },
           "threshold": null,
           "comparison": "",
@@ -697,7 +693,7 @@
         },
         {
           "name": "min_positives_per_fold",
-          "value": 38,
+          "value": 1462,
           "threshold": 10,
           "comparison": ">=",
           "status": "PASS",
@@ -705,15 +701,15 @@
         },
         {
           "name": "max_identity_proxy",
-          "value": 0.8125,
+          "value": 0.953125,
           "threshold": 0.93,
           "comparison": "<=",
-          "status": "PASS",
+          "status": "WARN",
           "note": "MinHash(128 perm) Jaccard on 5-mers; a PROXY, not an alignment"
         },
         {
           "name": "identity_proxy_p99",
-          "value": 0.78125,
+          "value": 0.75,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -721,7 +717,7 @@
         },
         {
           "name": "identity_proxy_median",
-          "value": 0.5859375,
+          "value": 0.4921875,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -737,7 +733,7 @@
         },
         {
           "name": "nearest_neighbour_identity_median",
-          "value": 0.827906976744186,
+          "value": 0.8659003831417624,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -745,7 +741,7 @@
         },
         {
           "name": "nearest_neighbour_identity_max",
-          "value": 0.8909952606635071,
+          "value": 0.9298892988929889,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -753,39 +749,40 @@
         }
       ],
       "messages": [
-        "1,039 of 1,570 linkage groups hold a single row: that row has no neighbour at or above 93% identity anywhere in the labelled corpus. These are the rows a model must genuinely generalise to, not recall.",
-        "Max train/validation similarity proxy on fold 1: 0.812 (median 0.586, p99 0.781) over 474 sampled validation sequences. Method: MinHash(128 perm) Jaccard on 5-mers. Read it with the caveat that k-mer Jaccard UNDER-reports true sequence identity, so a high value is strong evidence of a near-duplicate while a low value is weaker evidence of its absence. The absolute level is also inflated by the shared VHH framework, which every clone has in common regardless of relatedness -- compare the max against the median, not against 0."
+        "6,884 of 8,438 linkage groups hold a single row: that row has no neighbour at or above 93% identity anywhere in the labelled corpus. These are the rows a model must genuinely generalise to, not recall.",
+        "Max train/validation similarity proxy on fold 1: 0.953 (median 0.492, p99 0.750) over 2,000 sampled validation sequences. Method: MinHash(128 perm) Jaccard on 5-mers. Read it with the caveat that k-mer Jaccard UNDER-reports true sequence identity, so a high value is strong evidence of a near-duplicate while a low value is weaker evidence of its absence. The absolute level is also inflated by the shared VHH framework, which every clone has in common regardless of relatedness -- compare the max against the median, not against 0.",
+        "The proxy exceeds the threshold (0.953), but under linkage grouping that is a statement about the proxy, not about the split: k-mer Jaccard is inflated by the VHH framework every clone shares, and the single-linkage closure makes a true >=93% pair across folds impossible. Believe the exact audit below, which is the same relation the split was built from. If the exact audit is 0 and the proxy is high, the proxy is wrong."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 3.747,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 23.797,
       "depends_on": [
         "g2_labels"
       ],
       "details": {
         "split_integrity": {
-          "n_rows": 2363,
+          "n_rows": 19367,
           "n_splits": 5,
-          "n_groups": 1570,
-          "n_singleton_groups": 1039,
+          "n_groups": 8438,
+          "n_singleton_groups": 6884,
           "shared_clusters": 0,
           "shared_sequences": 0,
-          "global_positive_rate": 0.08040626322471435,
+          "global_positive_rate": 0.37775597666133115,
           "fold_positive_rates": {
-            "0": 0.08050847457627118,
-            "1": 0.08016877637130802,
-            "2": 0.08050847457627118,
-            "3": 0.080338266384778,
-            "4": 0.08050847457627118
+            "0": 0.3778694867165334,
+            "1": 0.3778064516129032,
+            "2": 0.37768018599845,
+            "3": 0.37758264462809915,
+            "4": 0.3778409090909091
           },
-          "max_class_ratio_deviation": 0.0002374868534063268,
+          "max_class_ratio_deviation": 0.00017333203323199875,
           "fold_sizes": {
-            "0": 472,
-            "1": 474,
-            "2": 472,
-            "3": 473,
-            "4": 472
+            "0": 3877,
+            "1": 3875,
+            "2": 3871,
+            "3": 3872,
+            "4": 3872
           },
           "empty_class_folds": [],
           "identity_proxy": {}
@@ -794,58 +791,58 @@
           "grouping": "linkage",
           "group_column": "linkage_component@0.93",
           "identity_threshold": 0.93,
-          "n_groups": 1570,
-          "n_single_row_groups": 1039
+          "n_groups": 8438,
+          "n_single_row_groups": 6884
         },
         "identity_proxy": {
           "is_proxy": true,
           "proxy_method": "MinHash(128 perm) Jaccard on 5-mers",
           "caveat": "k-mer Jaccard under-reports true sequence identity; a high value is strong evidence of a near-duplicate, a low value is weaker evidence of its absence",
           "fold": 1,
-          "n_valid_sampled": 474,
-          "n_train_sampled": 1889,
-          "max": 0.8125,
-          "mean": 0.5893163238396625,
-          "median": 0.5859375,
-          "p95": 0.7265625,
-          "p99": 0.78125
+          "n_valid_sampled": 2000,
+          "n_train_sampled": 2000,
+          "max": 0.953125,
+          "mean": 0.49555859375,
+          "median": 0.4921875,
+          "p95": 0.671875,
+          "p99": 0.75
         },
         "near_duplicate_audit": {
           "computed": true,
           "method": "nearest training neighbour by exact 5-mer Jaccard, then true identity on the pair (ungapped, or edit-ratio for unequal lengths). Exact -- not the MinHash proxy G3 also reports.",
           "identity_threshold": 0.93,
-          "n_validation_rows_scored": 1891,
-          "n_rows_subsampled_to": 2363,
+          "n_validation_rows_scored": 15490,
+          "n_rows_subsampled_to": 19367,
           "fraction_with_near_identical_training_neighbour": 0.0,
           "n_with_near_identical_training_neighbour": 0,
-          "identity_median": 0.827906976744186,
-          "identity_p95": 0.8598130841121495,
-          "identity_max": 0.8909952606635071,
+          "identity_median": 0.8659003831417624,
+          "identity_p95": 0.9166666666666666,
+          "identity_max": 0.9298892988929889,
           "fraction_identical": 0.0,
-          "max_jaccard": 0.5625,
+          "max_jaccard": 0.779411792755127,
           "per_fold": {
             "1": {
-              "n_validation_rows": 474,
-              "median_identity": 0.8269696969696969,
-              "max_identity": 0.8909952606635071,
+              "n_validation_rows": 3875,
+              "median_identity": 0.8709677419354839,
+              "max_identity": 0.9296875,
               "fraction_above_threshold": 0.0
             },
             "2": {
-              "n_validation_rows": 472,
-              "median_identity": 0.8272727272727273,
-              "max_identity": 0.875,
+              "n_validation_rows": 3871,
+              "median_identity": 0.8638132295719845,
+              "max_identity": 0.9298892988929889,
               "fraction_above_threshold": 0.0
             },
             "3": {
-              "n_validation_rows": 473,
-              "median_identity": 0.8288288288288288,
-              "max_identity": 0.8785046728971962,
+              "n_validation_rows": 3872,
+              "median_identity": 0.8683714753389542,
+              "max_identity": 0.9296875,
               "fraction_above_threshold": 0.0
             },
             "4": {
-              "n_validation_rows": 472,
-              "median_identity": 0.8294930875576036,
-              "max_identity": 0.8785046728971962,
+              "n_validation_rows": 3872,
+              "median_identity": 0.8571428571428571,
+              "max_identity": 0.9296875,
               "fraction_above_threshold": 0.0
             }
           },
@@ -901,11 +898,11 @@
           "threshold": true,
           "comparison": "==",
           "status": "PASS",
-          "note": "sha256 c7a6b72d551f..."
+          "note": "sha256 7344dac87fb7..."
         },
         {
           "name": "majority_auprc",
-          "value": 0.08029592752809003,
+          "value": 0.3776578757113918,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -913,7 +910,7 @@
         },
         {
           "name": "majority_auroc",
-          "value": 0.4994968372627947,
+          "value": 0.4998802080698589,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -921,7 +918,7 @@
         },
         {
           "name": "length_only_auprc",
-          "value": 0.15972898112767536,
+          "value": 0.38688151026464784,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -929,7 +926,7 @@
         },
         {
           "name": "length_only_auroc",
-          "value": 0.7400956387518538,
+          "value": 0.5166213608125666,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -937,7 +934,7 @@
         },
         {
           "name": "logistic_aac_auprc",
-          "value": 0.1431177380523508,
+          "value": 0.5650674288533398,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -945,7 +942,7 @@
         },
         {
           "name": "logistic_aac_auroc",
-          "value": 0.6498592657607215,
+          "value": 0.7097014122308943,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -961,7 +958,7 @@
         },
         {
           "name": "majority_oof_auroc_near_chance",
-          "value": 0.0005031627372052982,
+          "value": 0.000119791930141111,
           "threshold": 0.02,
           "comparison": "<=",
           "status": "PASS",
@@ -969,15 +966,15 @@
         },
         {
           "name": "majority_auprc_equals_prevalence",
-          "value": 8.482339734625088e-05,
+          "value": 6.969046033189485e-05,
           "threshold": 0.01,
           "comparison": "<=",
           "status": "PASS",
-          "note": "AUPRC floor is the prevalence (0.0804)"
+          "note": "AUPRC floor is the prevalence (0.3777)"
         },
         {
           "name": "strongest_baseline",
-          "value": "length_only (AUPRC 0.1597)",
+          "value": "logistic_aac (AUPRC 0.5651)",
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -985,11 +982,11 @@
         },
         {
           "name": "shuffled_label_mean_auroc",
-          "value": 0.503013406967652,
+          "value": 0.4993017016282099,
           "threshold": 0.5,
           "comparison": "0.5 +/- 0.0200",
           "status": "PASS",
-          "note": "mean over 5 permutations; std 0.0193"
+          "note": "mean over 5 permutations; std 0.0061"
         },
         {
           "name": "shuffled_label_detection_limit",
@@ -997,16 +994,16 @@
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "max(configured 0.02, 2 x SE 0.0173); leakage smaller than this is below the test's power here"
+          "note": "max(configured 0.02, 2 x SE 0.0055); leakage smaller than this is below the test's power here"
         },
         {
           "name": "shuffled_label_per_repeat",
           "value": [
-            0.4898683108776738,
-            0.5007497906675802,
-            0.4884272335364947,
-            0.4953769559032717,
-            0.540644743853239
+            0.5064248617973304,
+            0.4942595422401075,
+            0.5020818111509796,
+            0.49013544487531924,
+            0.5036068480773128
           ],
           "threshold": null,
           "comparison": "",
@@ -1015,26 +1012,26 @@
         },
         {
           "name": "g4_runtime_seconds",
-          "value": 2.4618301000009524,
-          "threshold": 300.0,
+          "value": 22.213322400000834,
+          "threshold": null,
           "comparison": "<=",
           "status": "PASS",
           "note": "budget applies to MOCK only; real data is expected to be slower"
         }
       ],
       "messages": [
-        "Shuffled-label control passed: AUROC 0.5030 +/- 0.0193 over 5 permutations, i.e. indistinguishable from chance. The pipeline is not leaking through its plumbing."
+        "Shuffled-label control passed: AUROC 0.4993 +/- 0.0061 over 5 permutations, i.e. indistinguishable from chance. The pipeline is not leaking through its plumbing."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 2.462,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 22.216,
       "depends_on": [
         "g3_splits"
       ],
       "details": {
         "feature_provenance": {
-          "n_sequences": 2363,
+          "n_sequences": 19367,
           "blocks_requested": [
             "aac",
             "dpc",
@@ -1057,11 +1054,11 @@
             "preferred_backend": "abnumber/ANARCI (IMGT)",
             "effective_backend": "heuristic",
             "anarci_available": 1.0,
-            "n_sequences": 2363.0,
-            "fraction_complete_annotation": 0.9851883199322895,
-            "fraction_cdr3_found": 0.9877274650867541,
+            "n_sequences": 19367.0,
+            "fraction_complete_annotation": 0.3506996437238602,
+            "fraction_cdr3_found": 0.9284349666959261,
             "method_counts": {
-              "heuristic": 2363.0
+              "heuristic": 19367.0
             },
             "note": "a numbering backend was importable but rejected these sequences, so the anchor heuristic produced every annotation; CDR spans are NOT IMGT-numbered"
           },
@@ -1072,13 +1069,6 @@
             "#ONU ID",
             "Cluster",
             "Cluster_size",
-            "Marin-B-1st-37",
-            "Marin-B-1st-4",
-            "Marin-B-2nd-4",
-            "Marin-B-Her2_Pertuzumab-2nd-37",
-            "Marin-B-Her2_Trastuzumab-2nd-37",
-            "Marin-C-1st-4",
-            "Marin-C-2nd-37",
             "Marin-Comparator_C1_37C-2nd-B",
             "Marin-Comparator_C1_37C-2nd-C",
             "Marin-Comparator_C2_37C-2nd-B",
@@ -1092,6 +1082,8 @@
             "Marin-Her2_Companion_C3_4C-1st-B",
             "Marin-Her2_Pertuzumab_C3_37C-1st-B",
             "Marin-Her2_Pertuzumab_C3_4C-1st-B",
+            "Marin-Her2_RabMAb_C3_37C-1st-B",
+            "Marin-Her2_RabMAb_C3_4C-1st-B",
             "Marin-Her2_Trastuzumab_C1_37C-1st-B",
             "Marin-Her2_Trastuzumab_C1_4C-1st-B",
             "Marin-Her2_Trastuzumab_C2_37C-1st-B",
@@ -1115,67 +1107,67 @@
             "total"
           ]
         },
-        "feature_matrix_hash": "c7a6b72d551f9d9e34e412109206d50f9904a8f0109e9865274c0945cbb1f2dd",
+        "feature_matrix_hash": "7344dac87fb71503a68c856cf14034ec8f4bda8b7d6ad7056ecce12426e09773",
         "baselines": {
           "majority": {
-            "n": 1891,
-            "n_positive": 152,
-            "prevalence": 0.08038075092543628,
-            "auroc": 0.4994968372627947,
-            "auprc": 0.08029592752809003,
-            "auprc_lift": 0.9989447299711727,
+            "n": 15490,
+            "n_positive": 5851,
+            "prevalence": 0.3777275661717237,
+            "auroc": 0.4998802080698589,
+            "auprc": 0.3776578757113918,
+            "auprc_lift": 0.9998155007296973,
             "mcc": 0.0,
-            "f1": 0.14880078316201664,
-            "f1_threshold": 0.080338266384778,
+            "f1": 0.5483341923996065,
+            "f1_threshold": 0.37768979170253053,
             "balanced_accuracy": 0.5,
-            "brier": 0.07391970127169323,
-            "ece": 0.00017004808970582074,
-            "enrichment_at_1pct": 7.857340720221606,
-            "enrichment_at_5pct": 3.0119806094182824
+            "brier": 0.23504946015335176,
+            "ece": 0.0001281763559507405,
+            "enrichment_at_1pct": 2.1520886972725917,
+            "enrichment_at_5pct": 1.5152492760574066
           },
           "length_only": {
-            "n": 1891,
-            "n_positive": 152,
-            "prevalence": 0.08038075092543628,
-            "auroc": 0.7400956387518538,
-            "auprc": 0.15972898112767536,
-            "auprc_lift": 1.9871546270554874,
-            "mcc": 0.222279692898485,
-            "f1": 0.2700534759358289,
-            "f1_threshold": 0.508719265460968,
-            "balanced_accuracy": 0.6899136678671953,
-            "brier": 0.2571627891043064,
-            "ece": 0.42812076054950793,
-            "enrichment_at_1pct": 1.9643351800554014,
-            "enrichment_at_5pct": 2.2262465373961215
+            "n": 15490,
+            "n_positive": 5851,
+            "prevalence": 0.3777275661717237,
+            "auroc": 0.5166213608125666,
+            "auprc": 0.38688151026464784,
+            "auprc_lift": 1.0242342495298915,
+            "mcc": 0.07943302486925394,
+            "f1": 0.5518781322879969,
+            "f1_threshold": 0.49827873706817627,
+            "balanced_accuracy": 0.5217995070693285,
+            "brier": 0.2504454282107105,
+            "ece": 0.1237191989488799,
+            "enrichment_at_1pct": 0.11956048318181066,
+            "enrichment_at_5pct": 0.3488835804917731
           },
           "logistic_aac": {
-            "n": 1891,
-            "n_positive": 152,
-            "prevalence": 0.08038075092543628,
-            "auroc": 0.6498592657607215,
-            "auprc": 0.1431177380523508,
-            "auprc_lift": 1.78049764905918,
-            "mcc": 0.1451902504535743,
-            "f1": 0.224,
-            "f1_threshold": 0.6933779120445251,
-            "balanced_accuracy": 0.5861164916316092,
-            "brier": 0.2193357909474007,
-            "ece": 0.35150287335365227,
-            "enrichment_at_1pct": 1.9643351800554014,
-            "enrichment_at_5pct": 2.357202216066482
+            "n": 15490,
+            "n_positive": 5851,
+            "prevalence": 0.3777275661717237,
+            "auroc": 0.7097014122308943,
+            "auprc": 0.5650674288533398,
+            "auprc_lift": 1.495965556817336,
+            "mcc": 0.29578121846990063,
+            "f1": 0.6052471841910029,
+            "f1_threshold": 0.39293789863586426,
+            "balanced_accuracy": 0.6505826230173668,
+            "brier": 0.2135280602780335,
+            "ece": 0.08178819105338145,
+            "enrichment_at_1pct": 1.6396866264934034,
+            "enrichment_at_5pct": 1.7375770479394188
           }
         },
         "shuffled_label_control": {
           "repeats": 5,
-          "mean_auroc": 0.503013406967652,
-          "std_auroc": 0.019313761239011563,
+          "mean_auroc": 0.4993017016282099,
+          "std_auroc": 0.006106493918063059,
           "per_repeat_auroc": [
-            0.4898683108776738,
-            0.5007497906675802,
-            0.4884272335364947,
-            0.4953769559032717,
-            0.540644743853239
+            0.5064248617973304,
+            0.4942595422401075,
+            0.5020818111509796,
+            0.49013544487531924,
+            0.5036068480773128
           ],
           "model": "logistic_aac",
           "note": "labels permuted within the fixed grouped-fold structure, so a non-chance result cannot be attributed to the split"
@@ -1197,31 +1189,31 @@
         },
         {
           "name": "model_auprc",
-          "value": 0.3159318682958881,
+          "value": 0.7999751388803291,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "prevalence 0.0804"
+          "note": "prevalence 0.3777"
         },
         {
           "name": "baseline_auprc",
-          "value": 0.15972898112767536,
+          "value": 0.5650674288533398,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
-          "note": "strongest: length_only"
+          "note": "strongest: logistic_aac"
         },
         {
           "name": "margin_over_strongest_baseline",
-          "value": 0.15620288716821273,
+          "value": 0.2349077100269893,
           "threshold": 0.02,
           "comparison": ">=",
           "status": "PASS",
-          "note": "model minus length_only"
+          "note": "model minus logistic_aac"
         },
         {
           "name": "fold_std",
-          "value": 0.03174283059018924,
+          "value": 0.03297658955204635,
           "threshold": 0.08,
           "comparison": "<=",
           "status": "PASS",
@@ -1229,7 +1221,7 @@
         },
         {
           "name": "oof_auroc",
-          "value": 0.8507725250446414,
+          "value": 0.8330373376871212,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1237,7 +1229,7 @@
         },
         {
           "name": "oof_auprc",
-          "value": 0.3159318682958881,
+          "value": 0.7999751388803291,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1245,7 +1237,7 @@
         },
         {
           "name": "oof_mcc",
-          "value": 0.4075694103003161,
+          "value": 0.48001179928456345,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1253,7 +1245,7 @@
         },
         {
           "name": "oof_f1",
-          "value": 0.4411764705882353,
+          "value": 0.6931775062609091,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1261,7 +1253,7 @@
         },
         {
           "name": "oof_balanced_accuracy",
-          "value": 0.7824275143004147,
+          "value": 0.7471586607765777,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1269,7 +1261,7 @@
         },
         {
           "name": "oof_f1_threshold",
-          "value": 0.05732119817135026,
+          "value": 0.014775747531438019,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1277,7 +1269,7 @@
         },
         {
           "name": "auprc_lift_over_prevalence",
-          "value": 3.930441861496871,
+          "value": 2.1178627416264395,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1285,7 +1277,7 @@
         },
         {
           "name": "enrichment_at_1pct",
-          "value": 4.583448753462603,
+          "value": 2.6474106990258073,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1294,8 +1286,8 @@
         {
           "name": "auprc_ci95",
           "value": [
-            0.2586,
-            0.3857
+            0.7691,
+            0.828
           ],
           "threshold": null,
           "comparison": "",
@@ -1313,10 +1305,10 @@
         {
           "name": "per_fold_auprc",
           "value": [
-            0.3406,
-            0.2734,
-            0.3413,
-            0.3547
+            0.7537,
+            0.8391,
+            0.7858,
+            0.8217
           ],
           "threshold": null,
           "comparison": "",
@@ -1325,7 +1317,7 @@
         },
         {
           "name": "n_scored_rows",
-          "value": 1891,
+          "value": 15490,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1333,7 +1325,7 @@
         },
         {
           "name": "cv_seconds",
-          "value": 4.8,
+          "value": 30.1,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1342,13 +1334,12 @@
       ],
       "messages": [
         "Primary metric is **auprc**, chosen as a DEFAULT, not sourced from the challenge: pipeline.yaml default; the official Track B metric (DockQ) is structural and has no counterpart for a per-sequence classifier (SPEC.md section 2). It is an internal model-selection metric only, and no leaderboard position follows from it.",
-        "[MOCK] LightGBM auprc=0.3159 (95% CI [0.2586, 0.3857], cluster bootstrap, B=1000), fold std 0.0317, vs length_only 0.1597 -> margin +0.1562 (required +0.0200). Prevalence 0.0804, so the AUPRC floor is 0.0804 and this is 3.93x it.",
-        "These are MOCK numbers from a synthetic corpus with a planted signal. They demonstrate the pipeline runs end to end. They are NOT evidence about VHH binding, and must never be quoted as a result."
+        "[REAL] LightGBM auprc=0.8000 (95% CI [0.7691, 0.8280], cluster bootstrap, B=1000), fold std 0.0330, vs logistic_aac 0.5651 -> margin +0.2349 (required +0.0200). Prevalence 0.3777, so the AUPRC floor is 0.3777 and this is 2.12x it."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 6.982,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 48.821,
       "depends_on": [
         "g4_sanity"
       ],
@@ -1356,167 +1347,167 @@
         "model_cv": {
           "model": "lightgbm",
           "seed": 20261129,
-          "n_scored": 1891,
+          "n_scored": 15490,
           "n_folds": 4,
-          "seconds": 4.75,
+          "seconds": 30.07,
           "overall": {
-            "n": 1891,
-            "n_positive": 152,
-            "prevalence": 0.08038075092543628,
-            "auroc": 0.8507725250446414,
-            "auprc": 0.3159318682958881,
-            "auprc_lift": 3.930441861496871,
-            "mcc": 0.4075694103003161,
-            "f1": 0.4411764705882353,
-            "f1_threshold": 0.05732119817135026,
-            "balanced_accuracy": 0.7824275143004147,
-            "brier": 0.06992711932896041,
-            "ece": 0.04496096563931321,
-            "enrichment_at_1pct": 4.583448753462603,
-            "enrichment_at_5pct": 4.583448753462603
+            "n": 15490,
+            "n_positive": 5851,
+            "prevalence": 0.3777275661717237,
+            "auroc": 0.8330373376871212,
+            "auprc": 0.7999751388803291,
+            "auprc_lift": 2.1178627416264395,
+            "mcc": 0.48001179928456345,
+            "f1": 0.6931775062609091,
+            "f1_threshold": 0.014775747531438019,
+            "balanced_accuracy": 0.7471586607765777,
+            "brier": 0.22423747183589593,
+            "ece": 0.23442822928783755,
+            "enrichment_at_1pct": 2.6474106990258073,
+            "enrichment_at_5pct": 2.6337289899869143
           },
           "per_fold_summary": {
             "n_folds": 4,
             "auroc": {
-              "mean": 0.8507397714699849,
-              "std": 0.025469797097590847,
-              "min": 0.8208222168324035,
-              "max": 0.8909860859044163,
+              "mean": 0.8354996131504239,
+              "std": 0.016985599583252825,
+              "min": 0.8163511727895597,
+              "max": 0.8578561767262035,
               "per_fold": [
-                0.8492274263640753,
-                0.8419233567790444,
-                0.8909860859044163,
-                0.8208222168324035
+                0.8163511727895597,
+                0.8457786833346679,
+                0.8220124197512644,
+                0.8578561767262035
               ]
             },
             "auprc": {
-              "mean": 0.3274816074227629,
-              "std": 0.03174283059018924,
-              "min": 0.27336367763965835,
-              "max": 0.3546575331961638,
+              "mean": 0.8000837134270775,
+              "std": 0.03297658955204635,
+              "min": 0.7537010044628777,
+              "max": 0.8391404555376134,
               "per_fold": [
-                0.3406269410150043,
-                0.27336367763965835,
-                0.3412782778402251,
-                0.3546575331961638
+                0.7537010044628777,
+                0.8391404555376134,
+                0.7857716844252703,
+                0.8217217092825487
               ]
             },
             "auprc_lift": {
-              "mean": 4.074393466934517,
-              "std": 0.3971707764951813,
-              "min": 3.3954646275241775,
-              "max": 4.405219886015509,
+              "mean": 2.1181521639700804,
+              "std": 0.08733979021639238,
+              "min": 1.9949394756104175,
+              "max": 2.221828114491178,
               "per_fold": [
-                4.248872895818738,
-                3.3954646275241775,
-                4.248016458379644,
-                4.405219886015509
+                1.9949394756104175,
+                2.221828114491178,
+                2.0810587976023576,
+                2.1747822681763695
               ]
             },
             "mcc": {
-              "mean": 0.4150342099177529,
-              "std": 0.03128925382611187,
-              "min": 0.3787638076308449,
-              "max": 0.45349855767546154,
+              "mean": 0.5329726388110693,
+              "std": 0.03218456534417256,
+              "min": 0.4911590471395185,
+              "max": 0.5646731506999142,
               "per_fold": [
-                0.45349855767546154,
-                0.3902875565171204,
-                0.43758691784758474,
-                0.3787638076308449
+                0.4911590471395185,
+                0.5646731506999142,
+                0.5121549744466619,
+                0.5639033829581822
               ]
             },
             "f1": {
-              "mean": 0.45846200407077353,
-              "std": 0.02785767014438054,
-              "min": 0.430379746835443,
-              "max": 0.4948453608247423,
+              "mean": 0.7130494268187881,
+              "std": 0.02082341565660476,
+              "min": 0.683828861493836,
+              "max": 0.7329109703234412,
               "per_fold": [
-                0.4948453608247423,
-                0.43243243243243246,
-                0.4761904761904762,
-                0.430379746835443
+                0.7028571428571428,
+                0.7329109703234412,
+                0.683828861493836,
+                0.7326007326007327
               ]
             },
             "balanced_accuracy": {
-              "mean": 0.7529239167698614,
-              "std": 0.033778836657495065,
-              "min": 0.6960344409410624,
-              "max": 0.7806715063520872,
+              "mean": 0.7679399659227695,
+              "std": 0.016890976043599744,
+              "min": 0.7492669054498187,
+              "max": 0.7849459022509638,
               "per_fold": [
-                0.7756518590053114,
-                0.7593378607809846,
-                0.7806715063520872,
-                0.6960344409410624
+                0.7529314072794773,
+                0.7849459022509638,
+                0.7492669054498187,
+                0.7846156487108181
               ]
             },
             "ece": {
-              "mean": 0.04483413858600016,
-              "std": 0.0036702208265284083,
-              "min": 0.040073443078367486,
-              "max": 0.05012787953666329,
+              "mean": 0.23441961244186302,
+              "std": 0.037850404738310715,
+              "min": 0.17362291810044697,
+              "max": 0.2724377156124024,
               "per_fold": [
-                0.04333228190748342,
-                0.045802949821486444,
-                0.040073443078367486,
-                0.05012787953666329
+                0.25864569571000107,
+                0.17362291810044697,
+                0.2724377156124024,
+                0.23297212034460169
               ]
             },
             "brier": {
-              "mean": 0.06993286422763108,
-              "std": 0.0042604366064225565,
-              "min": 0.06577982737081699,
-              "max": 0.07650768058306225,
+              "mean": 0.22422841038617258,
+              "std": 0.034626869034827645,
+              "min": 0.17101908829940043,
+              "max": 0.256667912908787,
               "per_fold": [
-                0.06657758096292955,
-                0.07650768058306225,
-                0.06577982737081699,
-                0.07086636799371553
+                0.25327925509538574,
+                0.17101908829940043,
+                0.256667912908787,
+                0.21594738524111717
               ]
             },
             "enrichment_at_1pct": {
-              "mean": 4.975,
-              "std": 3.0414618127552995,
-              "min": 2.4842105263157896,
-              "max": 9.936842105263159,
+              "mean": 2.6474110238734014,
+              "std": 0.0007209432343970549,
+              "min": 2.6466165413533833,
+              "max": 2.6484268125854995,
               "per_fold": [
-                4.989473684210526,
-                2.4842105263157896,
-                2.4894736842105267,
-                9.936842105263159
+                2.646857923497268,
+                2.6477428180574556,
+                2.6484268125854995,
+                2.6466165413533833
               ]
             },
             "enrichment_at_5pct": {
-              "mean": 4.666118421052632,
-              "std": 1.217283429941923,
-              "min": 2.5877192982456143,
-              "max": 5.692982456140351,
+              "mean": 2.6201193187902527,
+              "std": 0.029060603253935658,
+              "min": 2.5784047748236567,
+              "max": 2.6477428180574556,
               "per_fold": [
-                5.197368421052631,
-                2.5877192982456143,
-                5.186403508771931,
-                5.692982456140351
+                2.646857923497268,
+                2.6477428180574556,
+                2.6074717587826313,
+                2.5784047748236567
               ]
             },
             "prevalence_per_fold": [
-              0.08016877637130802,
-              0.08050847457627118,
-              0.080338266384778,
-              0.08050847457627118
+              0.3778064516129032,
+              0.37768018599845,
+              0.37758264462809915,
+              0.3778409090909091
             ]
           },
           "fit_seconds_per_fold": [
-            1.14,
-            1.11,
-            1.09,
-            1.28
+            6.91,
+            8.03,
+            7.3,
+            7.5
           ],
           "n_features": 8651
         },
         "bootstrap": {
           "metric": "auprc",
-          "point": 0.3159318682958881,
-          "ci_low": 0.2585608038280322,
-          "ci_high": 0.38571116800688243,
+          "point": 0.7999751388803291,
+          "ci_low": 0.7690814944629517,
+          "ci_high": 0.8279564775174935,
           "n_resamples": 1000,
           "level": 0.95
         }
@@ -1529,7 +1520,7 @@
       "measurements": [
         {
           "name": "calibration_method",
-          "value": "sigmoid",
+          "value": "isotonic",
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1537,7 +1528,7 @@
         },
         {
           "name": "ece_before",
-          "value": 0.04496096563931321,
+          "value": 0.23442822928783755,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1545,7 +1536,7 @@
         },
         {
           "name": "ece_after",
-          "value": 0.03978731140312751,
+          "value": 0.02925250817532406,
           "threshold": 0.1,
           "comparison": "<=",
           "status": "PASS",
@@ -1557,11 +1548,11 @@
           "threshold": true,
           "comparison": "==",
           "status": "PASS",
-          "note": "0.0450 -> 0.0398"
+          "note": "0.2344 -> 0.0293"
         },
         {
           "name": "max_within_fold_auroc_shift",
-          "value": 0.0,
+          "value": 0.00225,
           "threshold": 0.01,
           "comparison": "<=",
           "status": "PASS",
@@ -1569,7 +1560,7 @@
         },
         {
           "name": "pooled_auroc_shift_from_calibration",
-          "value": 0.04743349172240552,
+          "value": 0.011988546217654106,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1577,15 +1568,15 @@
         },
         {
           "name": "max_relative_auprc_lift_drop",
-          "value": 0.481747093260396,
+          "value": 0.5198921703627707,
           "threshold": 0.15,
           "comparison": "<=",
           "status": "WARN",
-          "note": "worst stratum: sequence_length=long; measured in lift over each stratum's own prevalence"
+          "note": "worst stratum: mother_library=neither; measured in lift over each stratum's own prevalence"
         },
         {
           "name": "n_strata_scored",
-          "value": 7,
+          "value": 9,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1593,7 +1584,7 @@
         },
         {
           "name": "min_rank_spearman_across_seeds",
-          "value": 0.9624,
+          "value": 0.9566,
           "threshold": 0.9,
           "comparison": ">=",
           "status": "PASS",
@@ -1602,9 +1593,9 @@
         {
           "name": "seed_auprc_values",
           "value": {
-            "20261129": 0.3159,
-            "7": 0.3042,
-            "1337": 0.3019
+            "20261129": 0.8,
+            "7": 0.8027,
+            "1337": 0.7991
           },
           "threshold": null,
           "comparison": "",
@@ -1613,7 +1604,7 @@
         },
         {
           "name": "top1pct_overlap_across_seeds",
-          "value": 0.7222,
+          "value": 0.8506,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1621,37 +1612,36 @@
         }
       ],
       "messages": [
-        "Calibration: sigmoid: ECE 0.0450 -> 0.0398 (improved), Brier 0.0699 -> 0.0680, AUROC 0.8508 -> 0.8033 (ranking must be unchanged)",
-        "Pooled AUROC moved 0.0474 under calibration while the worst within-fold shift was 0.0000. That is the expected consequence of cross-fitting (one monotone map per fold, pooled together), not a broken calibrator. Practical consequence: rank clones on the UNCALIBRATED scores and use calibrated values only where a probability is needed.",
-        "Performance drops 48.2% (in AUPRC lift) on stratum sequence_length=long relative to the pooled result. Check whether that stratum is a group the model cannot generalise to -- a collapse on singleton clusters in particular would mean the model recognises families it has already seen rather than learning sequence determinants.",
-        "Rank stability over seeds [20261129, 7, 1337]: Spearman 0.9624 (min pairwise), top-1% overlap 72.22%, AUPRC {20261129: 0.3159, 7: 0.3042, 1337: 0.3019}.",
-        "MOCK data: these calibration and robustness numbers describe a synthetic corpus and are a pipeline check only."
+        "Calibration: isotonic: ECE 0.2344 -> 0.0293 (improved), Brier 0.2242 -> 0.1565, AUROC 0.8330 -> 0.8210 (ranking must be unchanged)",
+        "Pooled AUROC moved 0.0120 under calibration while the worst within-fold shift was 0.0022. That is the expected consequence of cross-fitting (one monotone map per fold, pooled together), not a broken calibrator. Practical consequence: rank clones on the UNCALIBRATED scores and use calibrated values only where a probability is needed.",
+        "Performance drops 52.0% (in AUPRC lift) on stratum mother_library=neither relative to the pooled result. Check whether that stratum is a group the model cannot generalise to -- a collapse on singleton clusters in particular would mean the model recognises families it has already seen rather than learning sequence determinants.",
+        "Rank stability over seeds [20261129, 7, 1337]: Spearman 0.9566 (min pairwise), top-1% overlap 85.06%, AUPRC {20261129: 0.8, 7: 0.8027, 1337: 0.7991}."
       ],
-      "data_hash": "512ccc1c1d49ede0ebb409054fe193d132b8cfa7f81bcdf9866c2b2d1905e7d1",
-      "data_tag": "MOCK",
-      "data_source": "mock",
-      "duration_seconds": 9.544,
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 59.952,
       "depends_on": [
         "g5_performance"
       ],
       "details": {
         "calibration": {
-          "method": "sigmoid",
-          "ece_before": 0.04496096563931321,
-          "ece_after": 0.03978731140312751,
-          "ece_delta": -0.005173654236185703,
-          "brier_before": 0.06992711932896041,
-          "brier_after": 0.06796088901534507,
-          "auroc_before": 0.8507725250446414,
-          "auroc_after": 0.8033390333222359,
-          "n": 1891,
-          "n_positive": 152,
+          "method": "isotonic",
+          "ece_before": 0.23442822928783755,
+          "ece_after": 0.02925250817532406,
+          "ece_delta": -0.20517572111251348,
+          "brier_before": 0.22423747183589593,
+          "brier_after": 0.1564624437950379,
+          "auroc_before": 0.8330373376871212,
+          "auroc_after": 0.8210487914694671,
+          "n": 15490,
+          "n_positive": 5851,
           "improved": true,
           "per_fold_method": {
-            "1": "sigmoid",
-            "2": "sigmoid",
-            "3": "sigmoid",
-            "4": "sigmoid"
+            "1": "isotonic",
+            "2": "isotonic",
+            "3": "isotonic",
+            "4": "isotonic"
           },
           "cross_fitted": true,
           "note": "each fold was calibrated by a calibrator fitted on the OTHER folds' out-of-fold predictions, so no prediction was scored by a calibrator that had seen it"
@@ -1659,284 +1649,297 @@
         "reliability_before": [
           {
             "bin": 0,
-            "lower": 9.557459925262885e-06,
-            "upper": 0.0001195852095504219,
-            "n": 189,
-            "mean_predicted": 7.186788146490998e-05,
-            "observed_rate": 0.0,
-            "gap": 7.186788146490998e-05
+            "lower": 3.8705462264026526e-05,
+            "upper": 0.0009832180936540746,
+            "n": 1549,
+            "mean_predicted": 0.000546561661444128,
+            "observed_rate": 0.06391220142027114,
+            "gap": -0.06336563975882702
           },
           {
             "bin": 1,
-            "lower": 0.0001195852095504219,
-            "upper": 0.0002608310545912624,
-            "n": 189,
-            "mean_predicted": 0.00018205377653564267,
-            "observed_rate": 0.005291005291005291,
-            "gap": -0.005108951514469648
+            "lower": 0.0009832180936540746,
+            "upper": 0.002090343037949658,
+            "n": 1549,
+            "mean_predicted": 0.0014917186254969305,
+            "observed_rate": 0.12588766946417043,
+            "gap": -0.1243959508386735
           },
           {
             "bin": 2,
-            "lower": 0.0002608310545912624,
-            "upper": 0.0005024926253084588,
-            "n": 189,
-            "mean_predicted": 0.0003694699222620953,
-            "observed_rate": 0.005291005291005291,
-            "gap": -0.004921535368743195
+            "lower": 0.002090343037949658,
+            "upper": 0.003906266975236374,
+            "n": 1549,
+            "mean_predicted": 0.002946719715816618,
+            "observed_rate": 0.14138153647514526,
+            "gap": -0.13843481675932864
           },
           {
             "bin": 3,
-            "lower": 0.0005024926253084588,
-            "upper": 0.0009198757578495545,
-            "n": 189,
-            "mean_predicted": 0.0006841484262173128,
-            "observed_rate": 0.021164021164021163,
-            "gap": -0.02047987273780385
+            "lower": 0.003906266975236374,
+            "upper": 0.007106147844382968,
+            "n": 1549,
+            "mean_predicted": 0.005346215529496281,
+            "observed_rate": 0.1620400258231117,
+            "gap": -0.15669381029361543
           },
           {
             "bin": 4,
-            "lower": 0.0009198757578495545,
-            "upper": 0.0018693830023748114,
-            "n": 189,
-            "mean_predicted": 0.0013059394831437664,
-            "observed_rate": 0.021164021164021163,
-            "gap": -0.019858081680877396
+            "lower": 0.007106147844382968,
+            "upper": 0.012554285560045779,
+            "n": 1549,
+            "mean_predicted": 0.009525069105021376,
+            "observed_rate": 0.2485474499677211,
+            "gap": -0.23902238086269972
           },
           {
             "bin": 5,
-            "lower": 0.0018693830023748114,
-            "upper": 0.004178747067783136,
-            "n": 190,
-            "mean_predicted": 0.002800973041355037,
-            "observed_rate": 0.03684210526315789,
-            "gap": -0.034041132221802856
+            "lower": 0.012554285560045779,
+            "upper": 0.02259079989539914,
+            "n": 1549,
+            "mean_predicted": 0.01711901171936347,
+            "observed_rate": 0.3647514525500323,
+            "gap": -0.3476324408306688
           },
           {
             "bin": 6,
-            "lower": 0.004178747067783136,
-            "upper": 0.01123529818671291,
-            "n": 189,
-            "mean_predicted": 0.006971690081122385,
-            "observed_rate": 0.06878306878306878,
-            "gap": -0.0618113787019464
+            "lower": 0.02259079989539914,
+            "upper": 0.0476927365836777,
+            "n": 1549,
+            "mean_predicted": 0.033191900787950875,
+            "observed_rate": 0.4170432537120723,
+            "gap": -0.3838513529241214
           },
           {
             "bin": 7,
-            "lower": 0.01123529818671291,
-            "upper": 0.03485976358271417,
-            "n": 188,
-            "mean_predicted": 0.02053881046820931,
-            "observed_rate": 0.06914893617021277,
-            "gap": -0.04861012570200346
+            "lower": 0.0476927365836777,
+            "upper": 0.1401300589060319,
+            "n": 1549,
+            "mean_predicted": 0.08220806440645133,
+            "observed_rate": 0.4925758553905746,
+            "gap": -0.41036779098412324
           },
           {
             "bin": 8,
-            "lower": 0.03485976358271417,
-            "upper": 0.19666261062519882,
-            "n": 189,
-            "mean_predicted": 0.09314177291425568,
-            "observed_rate": 0.2222222222222222,
-            "gap": -0.12908044930796653
+            "lower": 0.1401300589060319,
+            "upper": 0.7102121812998514,
+            "n": 1549,
+            "mean_predicted": 0.370159569506167,
+            "observed_rate": 0.7740477727566172,
+            "gap": -0.40388820325045016
           },
           {
             "bin": 9,
-            "lower": 0.19666261062519882,
-            "upper": 0.9685753310866643,
-            "n": 190,
-            "mean_predicted": 0.4779099649489142,
-            "observed_rate": 0.3526315789473684,
-            "gap": 0.12527838600154578
+            "lower": 0.7102121812998514,
+            "upper": 0.9998410172187349,
+            "n": 1549,
+            "mean_predicted": 0.9104585377816532,
+            "observed_rate": 0.987088444157521,
+            "gap": -0.07662990637586775
           }
         ],
         "reliability_after": [
           {
             "bin": 0,
-            "lower": 0.04914524699816672,
-            "upper": 0.049325337740870105,
-            "n": 189,
-            "mean_predicted": 0.04920384423105726,
-            "observed_rate": 0.010582010582010581,
-            "gap": 0.03862183364904668
+            "lower": 0.0,
+            "upper": 0.091324200913242,
+            "n": 1521,
+            "mean_predicted": 0.0617891422673602,
+            "observed_rate": 0.06771860618014464,
+            "gap": -0.005929463912784434
           },
           {
             "bin": 1,
-            "lower": 0.049325337740870105,
-            "upper": 0.05113285610758528,
-            "n": 189,
-            "mean_predicted": 0.05012522315533865,
-            "observed_rate": 0.026455026455026454,
-            "gap": 0.023670196700312195
+            "lower": 0.091324200913242,
+            "upper": 0.13443830570902393,
+            "n": 1538,
+            "mean_predicted": 0.11444827524469302,
+            "observed_rate": 0.16124837451235371,
+            "gap": -0.0468000992676607
           },
           {
             "bin": 2,
-            "lower": 0.05113285610758528,
-            "upper": 0.051458236585309215,
-            "n": 189,
-            "mean_predicted": 0.05122583660965085,
-            "observed_rate": 0.026455026455026454,
-            "gap": 0.024770810154624394
+            "lower": 0.13443830570902393,
+            "upper": 0.14950166112956811,
+            "n": 1418,
+            "mean_predicted": 0.13843782892784948,
+            "observed_rate": 0.10155148095909731,
+            "gap": 0.03688634796875216
           },
           {
             "bin": 3,
-            "lower": 0.051458236585309215,
-            "upper": 0.05281068250559563,
-            "n": 189,
-            "mean_predicted": 0.052305432861569204,
-            "observed_rate": 0.042328042328042326,
-            "gap": 0.009977390533526878
+            "lower": 0.14950166112956811,
+            "upper": 0.2,
+            "n": 1656,
+            "mean_predicted": 0.1656917570442364,
+            "observed_rate": 0.16545893719806765,
+            "gap": 0.0002328198461687414
           },
           {
             "bin": 4,
-            "lower": 0.05281068250559563,
-            "upper": 0.05319583687557719,
-            "n": 189,
-            "mean_predicted": 0.05294297372956924,
-            "observed_rate": 0.026455026455026454,
-            "gap": 0.02648794727454279
+            "lower": 0.2,
+            "upper": 0.26570048309178745,
+            "n": 1294,
+            "mean_predicted": 0.22515415711015965,
+            "observed_rate": 0.22024729520865532,
+            "gap": 0.004906861901504328
           },
           {
             "bin": 5,
-            "lower": 0.05319583687557719,
-            "upper": 0.05419778673650993,
-            "n": 189,
-            "mean_predicted": 0.05390458160190777,
-            "observed_rate": 0.042328042328042326,
-            "gap": 0.011576539273865441
+            "lower": 0.26570048309178745,
+            "upper": 0.4008589835361489,
+            "n": 1832,
+            "mean_predicted": 0.3271062615010459,
+            "observed_rate": 0.40338427947598254,
+            "gap": -0.07627801797493666
           },
           {
             "bin": 6,
-            "lower": 0.05419778673650993,
-            "upper": 0.05492091165102104,
-            "n": 190,
-            "mean_predicted": 0.05440633767858446,
-            "observed_rate": 0.005263157894736842,
-            "gap": 0.049143179783847614
+            "lower": 0.4008589835361489,
+            "upper": 0.4550482816177768,
+            "n": 1584,
+            "mean_predicted": 0.4281492287821957,
+            "observed_rate": 0.37373737373737376,
+            "gap": 0.05441185504482193
           },
           {
             "bin": 7,
-            "lower": 0.05492091165102104,
-            "upper": 0.059927677266346534,
-            "n": 188,
-            "mean_predicted": 0.05657475042336342,
-            "observed_rate": 0.0425531914893617,
-            "gap": 0.01402155893400172
+            "lower": 0.4550482816177768,
+            "upper": 0.5428571428571428,
+            "n": 1546,
+            "mean_predicted": 0.48574697717540233,
+            "observed_rate": 0.5109961190168176,
+            "gap": -0.0252491418414153
           },
           {
             "bin": 8,
-            "lower": 0.059927677266346534,
-            "upper": 0.10826936210446421,
-            "n": 189,
-            "mean_predicted": 0.07531756580100626,
-            "observed_rate": 0.2275132275132275,
-            "gap": -0.15219566171222124
+            "lower": 0.5428571428571428,
+            "upper": 0.9714285714285714,
+            "n": 1500,
+            "mean_predicted": 0.7621492920519242,
+            "observed_rate": 0.7313333333333333,
+            "gap": 0.030815958718590886
           },
           {
             "bin": 9,
-            "lower": 0.10826936210446421,
-            "upper": 0.7673237846079762,
-            "n": 190,
-            "mean_predicted": 0.30544854243451386,
-            "observed_rate": 0.3526315789473684,
-            "gap": -0.04718303651285455
+            "lower": 0.9714285714285714,
+            "upper": 1.0,
+            "n": 1601,
+            "mean_predicted": 0.987442470505605,
+            "observed_rate": 0.9862585883822611,
+            "gap": 0.0011838821233438601
           }
         ],
         "per_fold_auroc_shift": {
           "per_fold": {
-            "1": 0.0,
-            "2": 0.0,
-            "3": 0.0,
-            "4": 0.0
+            "1": 0.00142,
+            "2": 0.000216,
+            "3": 0.002097,
+            "4": 0.00225
           },
-          "max_shift": 0.0,
+          "max_shift": 0.00225,
           "note": "within one fold a single monotone map is applied, so AUROC must be unchanged; the pooled shift is a different quantity"
         },
         "robustness": {
           "cluster_size": {
-            "singleton": {
-              "n": 411,
-              "n_positive": 43,
-              "auprc": 0.3730050250733122,
-              "prevalence": 0.10462287104622871,
-              "auprc_lift": 3.565234076863519,
-              "auroc": 0.8413169868554096,
-              "lift_vs_overall": 0.9070822575418362
-            },
-            "2-3": {
-              "n": 781,
-              "n_positive": 56,
-              "auprc": 0.3614893283096309,
-              "prevalence": 0.07170294494238157,
-              "auprc_lift": 5.041485096603959,
-              "auroc": 0.8562807881773399,
-              "lift_vs_overall": 1.2826764201732674
+            "11+": {
+              "n": 13367,
+              "n_positive": 5720,
+              "auprc": 0.8233152270701648,
+              "prevalence": 0.42791950325428296,
+              "auprc_lift": 1.9239955664767294,
+              "auroc": 0.8311327354481531,
+              "lift_vs_overall": 0.9084609350080792
             },
             "4-10": {
-              "n": 686,
-              "n_positive": 53,
-              "auprc": 0.2712232439469583,
-              "prevalence": 0.07725947521865889,
-              "auprc_lift": 3.5105499122191204,
-              "auroc": 0.848102775045456,
-              "lift_vs_overall": 0.8931692761083512
+              "n": 1557,
+              "n_positive": 114,
+              "auprc": 0.4516227193294615,
+              "prevalence": 0.07321772639691715,
+              "auprc_lift": 6.1682155613681715,
+              "auroc": 0.8099293625609416,
+              "lift_vs_overall": 2.9124718236608724
             },
-            "11+": {
-              "n": 13,
-              "n_positive": 0,
+            "2-3": {
+              "n": 341,
+              "n_positive": 16,
+              "auprc": 0.46116360432848186,
+              "prevalence": 0.0469208211143695,
+              "auprc_lift": 9.82854931725077,
+              "auroc": 0.8342307692307692,
+              "lift_vs_overall": 4.640786734697835
+            },
+            "singleton": {
+              "n": 225,
+              "n_positive": 1,
               "skipped": "stratum too small to score (need n>=100 and positives>=10)"
             }
           },
           "sequence_length": {
-            "long": {
-              "n": 602,
-              "n_positive": 108,
-              "auprc": 0.3654352081480258,
-              "prevalence": 0.17940199335548174,
-              "auprc_lift": 2.0369629194917733,
-              "auroc": 0.7656507722297196,
-              "lift_vs_overall": 0.518252906739604
+            "medium": {
+              "n": 6347,
+              "n_positive": 3216,
+              "auprc": 0.861980737704322,
+              "prevalence": 0.5066960768867181,
+              "auprc_lift": 1.701179024318822,
+              "auroc": 0.8300119491968456,
+              "lift_vs_overall": 0.80325272780066
             },
             "short": {
-              "n": 685,
-              "n_positive": 13,
-              "auprc": 0.23686930259355102,
-              "prevalence": 0.01897810218978102,
-              "auprc_lift": 12.481190175121727,
-              "auroc": 0.8486721611721612,
-              "lift_vs_overall": 3.175518329730079
+              "n": 5939,
+              "n_positive": 1837,
+              "auprc": 0.7744711158498995,
+              "prevalence": 0.30931133187405285,
+              "auprc_lift": 2.5038562640351407,
+              "auroc": 0.8440080080962139,
+              "lift_vs_overall": 1.1822561560869957
             },
-            "medium": {
-              "n": 604,
-              "n_positive": 31,
-              "auprc": 0.1847527515358892,
-              "prevalence": 0.05132450331125828,
-              "auprc_lift": 3.5996987718605507,
-              "auroc": 0.76856386871587,
-              "lift_vs_overall": 0.9158509141487823
+            "long": {
+              "n": 3204,
+              "n_positive": 798,
+              "auprc": 0.5213708491029299,
+              "prevalence": 0.24906367041198502,
+              "auprc_lift": 2.0933235595561244,
+              "auroc": 0.7569755644306109,
+              "lift_vs_overall": 0.9884132330259184
             }
           },
           "mother_library": {
-            "both": {
-              "n": 1578,
-              "n_positive": 151,
-              "auprc": 0.3547046012532314,
-              "prevalence": 0.09569074778200254,
-              "auprc_lift": 3.7067805349509877,
-              "auroc": 0.8509771344505446,
-              "lift_vs_overall": 0.9430951189643844
-            },
             "B": {
-              "n": 306,
-              "n_positive": 1,
-              "skipped": "stratum too small to score (need n>=100 and positives>=10)"
+              "n": 2818,
+              "n_positive": 248,
+              "auprc": 0.3616995763517464,
+              "prevalence": 0.0880056777856636,
+              "auprc_lift": 4.109957282900086,
+              "auroc": 0.7593651939249405,
+              "lift_vs_overall": 1.940615509267514
             },
             "neither": {
-              "n": 7,
-              "n_positive": 0,
+              "n": 5608,
+              "n_positive": 5501,
+              "auprc": 0.9974020089906157,
+              "prevalence": 0.9809201141226819,
+              "auprc_lift": 1.016802484351822,
+              "auroc": 0.8840652591627349,
+              "lift_vs_overall": 0.4801078296372293
+            },
+            "both": {
+              "n": 824,
+              "n_positive": 6,
               "skipped": "stratum too small to score (need n>=100 and positives>=10)"
+            },
+            "C": {
+              "n": 6240,
+              "n_positive": 96,
+              "auprc": 0.3150561851109561,
+              "prevalence": 0.015384615384615385,
+              "auprc_lift": 20.478652032212146,
+              "auroc": 0.7911037868923612,
+              "lift_vs_overall": 9.6694897311831
             }
           }
         },
-        "overall_auprc": 0.3159318682958881,
+        "overall_auprc": 0.7999751388803291,
         "rank_stability": {
           "seeds": [
             20261129,
@@ -1944,23 +1947,23 @@
             1337
           ],
           "pairwise_spearman": {
-            "20261129~7": 0.9624,
-            "20261129~1337": 0.9673,
-            "7~1337": 0.9641
+            "20261129~7": 0.9594,
+            "20261129~1337": 0.9598,
+            "7~1337": 0.9566
           },
-          "min_spearman": 0.9624,
+          "min_spearman": 0.9566,
           "pairwise_top1pct_overlap": {
-            "20261129~7": 0.7778,
-            "20261129~1337": 0.8333,
-            "7~1337": 0.7222
+            "20261129~7": 0.8506,
+            "20261129~1337": 0.9091,
+            "7~1337": 0.8636
           },
-          "min_top1pct_overlap": 0.7222,
+          "min_top1pct_overlap": 0.8506,
           "auprc_per_seed": {
-            "20261129": 0.3159,
-            "7": 0.3042,
-            "1337": 0.3019
+            "20261129": 0.8,
+            "7": 0.8027,
+            "1337": 0.7991
           },
-          "top_k": 18
+          "top_k": 154
         }
       }
     }

@@ -15,6 +15,7 @@ Blind prediction of HER2 epitopes from VHH (nanobody) sequences, for the [SEPIQ 
 ## Table of contents
 
 - [What this is](#what-this-is)
+- [Track B (`track_b/`)](#track-b-track_b)
 - [The core idea](#the-core-idea)
 - [Quickstart](#quickstart)
 - [Repository layout](#repository-layout)
@@ -44,6 +45,163 @@ The available data is roughly **1.84 million VHH sequences**, a labelled binder 
 Note that ratio. 1.84 million training sequences, 7 scored targets. Representation learning has abundant data; final scoring has almost none. Every design decision in this repository follows from that asymmetry, including the emphasis on uncertainty estimation and the deliberate preference for robustness over marginal validation gains.
 
 This repository is structured as a research project rather than a competition entry. The intent is that it produces defensible findings whether or not it places well, since with n=7 the final rank is substantially luck.
+
+---
+
+## Track B (`track_b/`)
+
+A second, self-contained pipeline lives in `track_b/`. It is separate from
+everything above, which is Track A and frozen.
+
+### What Track B officially is
+
+Submit **predicted three-dimensional atomic structures** of antigen–VHH
+complexes, assessed by CAPRI Round 66 using **DockQ** (d1 = 8.5 Å,
+d2 = 1.5 Å), across three targets — **381, 382, 383**, "three targets
+corresponding to three different nanobodies binding to the same protein",
+up to 100 models per target.
+
+Sources: [sepiq.uk/guideline](https://sepiq.uk/guideline),
+[CAPRI Round 66](https://www.ebi.ac.uk/pdbe/complex-pred/capri/round/66/).
+
+### What this folder is — and is not
+
+A **sequence → binder / non-binder classifier** trained on the released SEPIQ
+2026 Track B training table (AVIDa-hHER2).
+
+**It is not an official Track B submission, and it cannot become one.** The
+released table carries, per clone, one amino-acid sequence, NGS read counts,
+two enrichment scores, a label and 93%-identity cluster metadata. It has **no
+antigen coordinates, no antigen sequence column, and no residue-level
+labels** — its finest resolution is one number per clone. So it cannot train
+either official task, and no transformation of the table changes that. In the
+[three-tier framing](#three-tiers-of-supervision) it is **Tier 2**: it learns
+what makes a HER2 binder and feeds a representation.
+
+Two further facts, recorded rather than worked around: **no Track B submission
+deadline was ever published** by SEPIQ (CAPRI R66's own window closed
+2026-11-20 and registration is closed), and **CAPRI registration for this
+project is not confirmed**. The G7 submission gate therefore **fails by
+construction**, so no file can be emitted that claims to be a Track B entry.
+
+Full write-up with a source URL per claim: **`track_b/reports/task_mismatch.md`**.
+Sourced task specification, with `UNKNOWN` wherever a value was not found:
+**`track_b/SPEC.md`**.
+
+### Data
+
+| | |
+|---|---:|
+| Clones in the released table | 1,843,875 |
+| Labelled (used for supervision) | 19,367 |
+| — binders (`Yes`) | 7,316 |
+| — non-binders (`Not`) | 12,051 |
+| Excluded as `non-sig.` / `noise` | 1,824,508 |
+
+**The data is not in this repository and must not be added to it.** It is
+gated, and the dataset licence forbids redistribution. `track_b/data/`,
+`track_b/artifacts/` and `track_b/cache/` are gitignored, and that is
+load-bearing: a pre-commit hook, `sepiq_b/hygiene.py` and
+`tests/test_hygiene.py` refuse any `.csv/.parquet/.npy/.pt/.pkl` under
+`track_b/`, any file over 5 MB, and any Hugging-Face-token-shaped string.
+
+To obtain it: request access to
+[`sepiq-2026/SEPIQ-2026-training-data-Track-B`](https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B)
+(manual approval), authenticate with `hf auth login` — never pass a token on a
+command line — then `cd track_b && make data`.
+
+> **Data-use notice.** Use the dataset only for SEPIQ Challenge participation
+> and related approved non-commercial research; do not redistribute, rehost,
+> sell, publish, or share the dataset or substantial subsets of it; cite or
+> acknowledge SEPIQ/COGNANO where applicable. Training data provided by
+> **COGNANO, Inc.** through the **SEPIQ** consortium.
+
+### Evaluation honesty: the split is the result
+
+The corpus ships a `Cluster` column (greedy centroid clustering at 93%
+identity). Grouping cross-validation folds by it is **not** sufficient, and
+that was measured rather than assumed: greedy centroid assignment is not
+transitive, so two sequences can each sit below 93% identity to their own
+centroid while being well above 93% identical to *each other* — landing in
+different clusters, and so in different folds.
+
+The fix is to group by **single-linkage connected components at ≥93%
+identity** (`track_b/src/sepiq_b/linkage.py`), the transitive closure of the
+relation, which makes the near-duplicate rate **zero by construction**. On
+this corpus it does not degenerate: 8,438 components, the largest holding 947
+rows (4.89%), which fits inside a 1/5 fold.
+
+Same models, same seed, same 8,651 sequence-only features — the fold grouping
+is the only difference (AUPRC; full tables in
+**`track_b/reports/split_comparison.md`**):
+
+| | `released_cluster` | `linkage` |
+|---|---:|---:|
+| Validation rows with a ≥93%-identical training neighbour | **46.29%** | **0.00%** |
+| `majority` (prevalence floor) | 0.3777 | 0.3777 |
+| `length_only` | 0.3815 | 0.3869 |
+| `logistic_aac` | 0.6366 | 0.5651 |
+| `lightgbm` | 0.9661 | **0.8000** |
+| *1-NN lookup, no fitting* | *0.9204* | ***0.5107*** |
+
+The 1-NN lookup copies the label of the most similar training sequence and
+fits nothing, so its score measures how much of the task is answerable by
+recall. It collapses — MCC 0.8511 → 0.0000 — which is the leak being removed.
+LightGBM falls much less, so **its margin over memorisation grows from +0.046
+to +0.289**: on the leaky split it looked excellent and was mostly recalling;
+on the clean split it looks worse and is mostly learning.
+
+Headline, clean split: **AUPRC 0.8000, AUROC 0.8330, MCC 0.4800**, balanced
+accuracy 0.7472, fold std 0.0330, against a 0.3777 prevalence floor and the
+0.5107 lookup. Shuffled-label control sits at chance on both splits
+(0.4993 ± 0.0061 and 0.4987 ± 0.0063), which is what licenses reading either.
+
+### Gates
+
+Gates run before models, halt at the first `FAIL`, and write
+`track_b/reports/gates.{md,json}`. Status below is from the real-data run
+recorded in `track_b/reports/gates.md` (`PASS=2 WARN=5`, no `FAIL`):
+
+| Gate | Status | What it measured |
+|---|---|---|
+| G0 spec & access | `WARN` | task mismatch (above); Track B window closed |
+| G1 schema & integrity | `WARN` | 1,843,875 × 36; 7 card columns renamed in the files; 104 `Cluster_size` mismatches |
+| G2 labels & leakage | `WARN` | `label` reproducible from the two IE-score columns at **100.0000%** — they are the target and stay forbidden as features |
+| G3 split integrity | `WARN` | 0 shared groups, 0 shared sequences, **0 near-duplicates**; the WARN is the coarse MinHash proxy only |
+| G4 sanity & null models | `PASS` | shuffled-label AUROC 0.4993 ± 0.0061 |
+| G5 performance | `PASS` | AUPRC 0.8000, margin +0.2349 over `logistic_aac` |
+| G6 calibration & robustness | `WARN` | ECE 0.2344 → 0.0293 isotonic; a 52% lift drop on one stratum |
+| G7 submission | *not implemented* | fails by construction while the format is `UNKNOWN` |
+| G8 hygiene | *not implemented* | its four checks exist in `sepiq_b/hygiene.py` and are run by the pre-commit hook and `tests/test_hygiene.py` |
+| G9 licence | *not implemented* | answered for Track A in `docs/gates.md`; the Track B rules are in `track_b/CLAUDE.md` |
+
+Commands, all from `track_b/`:
+
+```bash
+make data                                      # download the gated corpus
+python scripts/make_mock_data.py               # synthetic corpus, no access needed
+python scripts/run_gates.py --data-source hf   # or --data-source mock
+python scripts/build_linkage_groups.py         # components + size distribution
+python scripts/run_baseline.py --data-source hf
+python scripts/compare_splits.py OLD.json NEW.json
+pytest -q                                      # 329 tests
+```
+
+Every number produced from the mock corpus is labelled `MOCK` wherever it
+appears and is a pipeline smoke test, never evidence about the task.
+
+### Status and next steps
+
+- **Done:** data verified byte-for-byte, schema mapped to the real headers,
+  leakage enforcement, leak-free split, G0–G6 on real data, first honest
+  baseline.
+- **Not run:** ESM-2 embeddings. `facebook/esm2_t12_35M_UR50D`, ~140 MB,
+  roughly 3–6 min on GPU for 19,367 sequences. The config block exists
+  (`features.plm`) and is off by default so nothing downloads unannounced.
+  Phase 6 found no consistent ESM-2 win over handcrafted features on Track A,
+  so the prior is modest.
+- **Not attempted:** true Track B — 3D complex structure prediction. It is not
+  trainable from the released table, and the submission window is closed.
 
 ---
 
