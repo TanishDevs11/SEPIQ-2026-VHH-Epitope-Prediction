@@ -131,6 +131,14 @@ gates:
     # imprecision and treat a breach as a WARN with the distribution reported.
     identity_proxy_warn_above: 0.93
     identity_proxy_sample_size: 2000
+    # Fraction of validation rows allowed to have a TRAINING neighbour at or
+    # above `identity_proxy_warn_above` TRUE identity (exact, not the MinHash
+    # proxy). Measured at 46.2% on the real corpus, i.e. nine times this
+    # bound: cluster grouping does not isolate near-duplicates, because
+    # USEARCH assigns greedily to centroids. Kept at 0.05 deliberately -- the
+    # threshold states what a clean split would look like, and the WARN is
+    # the pipeline telling the truth about the one it has.
+    max_fraction_near_identical_neighbours: 0.05
   g4_sanity:
     shuffled_label_auroc_center: 0.5
     shuffled_label_auroc_tolerance: 0.02

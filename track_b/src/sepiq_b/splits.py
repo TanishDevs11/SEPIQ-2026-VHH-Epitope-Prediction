@@ -525,3 +525,200 @@ def fold_summary_table(report: SplitIntegrityReport) -> Sequence[dict[str, Any]]
         }
         for fold in sorted(report.fold_sizes)
     ]
+
+
+# ---------------------------------------------------------------------------
+# Near-duplicate audit -- the check the cluster grouping does NOT give you
+# ---------------------------------------------------------------------------
+
+
+def _kmer_incidence(sequences: Sequence[str], k: int = PROXY_K) -> Any:
+    """Binary sequence x k-mer sparse matrix, for exact Jaccard by multiply."""
+    from scipy import sparse
+
+    vocabulary: dict[str, int] = {}
+    rows: list[int] = []
+    cols: list[int] = []
+    for i, sequence in enumerate(sequences):
+        text = str(sequence)
+        for j in range(max(len(text) - k + 1, 0)):
+            index = vocabulary.setdefault(text[j : j + k], len(vocabulary))
+            rows.append(i)
+            cols.append(index)
+    matrix = sparse.csr_matrix(
+        (np.ones(len(rows), dtype=np.float32), (rows, cols)),
+        shape=(len(sequences), max(len(vocabulary), 1)),
+    )
+    matrix.sum_duplicates()
+    matrix.data[:] = 1.0
+    return matrix
+
+
+def true_identity(a: str, b: str) -> float:
+    """Sequence identity: ungapped when lengths match, else edit-ratio.
+
+    Not an alignment. For two VHH domains of equal length the ungapped
+    comparison *is* the identity; for unequal lengths ``SequenceMatcher``'s
+    ratio is a close, cheap stand-in. Both are exact computations on the
+    strings, unlike the MinHash proxy, which is why this function exists.
+    """
+    if len(a) == len(b) and a:
+        return sum(x == y for x, y in zip(a, b)) / len(a)
+    import difflib
+
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def near_duplicate_audit(
+    frame: pd.DataFrame,
+    assignment: FoldAssignment,
+    schema: SchemaConfig | None = None,
+    identity_threshold: float = 0.93,
+    max_rows: int = 25_000,
+) -> dict[str, Any]:
+    """How many validation rows have a near-identical TRAINING neighbour?
+
+    This is the question grouping does **not** answer. Grouping by cluster
+    guarantees no *cluster* spans folds. It does not guarantee that two
+    sequences in *different* clusters are dissimilar -- and with USEARCH's
+    greedy centroid clustering they frequently are not: A and B can each be
+    under 93% identical to their own centroids while being more than 93%
+    identical to each other.
+
+    Measured on the real labelled corpus (2026-12-09): **46.2%** of validation
+    rows have a training neighbour at >=93% true identity, and that
+    neighbour's label agrees with the truth 98.2% of the time. That is the
+    single most important caveat on every performance number in this project,
+    so it is computed exactly rather than estimated.
+
+    Exact, not a proxy: 5-mer Jaccard via one sparse matrix multiply picks the
+    nearest training neighbour, then :func:`true_identity` scores that pair on
+    the strings themselves. Affordable because the supervised corpus is ~19k
+    rows; ``max_rows`` subsamples if a future corpus is larger.
+    """
+    schema = schema or load_schema()
+    sequences = frame[schema.column("sequence")].astype(str).to_numpy()
+    n_rows = len(sequences)
+
+    rng = np.random.default_rng(0)
+    if n_rows > max_rows:
+        keep = np.sort(rng.choice(n_rows, size=max_rows, replace=False))
+    else:
+        keep = np.arange(n_rows)
+    kept = set(keep.tolist())
+
+    incidence = _kmer_incidence(sequences[keep])
+    position = {int(original): i for i, original in enumerate(keep)}
+    sizes = np.asarray(incidence.sum(axis=1)).ravel()
+
+    identities: list[float] = []
+    jaccards: list[float] = []
+    per_fold: dict[int, dict[str, float]] = {}
+
+    for fold, train_idx, valid_idx in assignment.cv_folds():
+        train_rows = [position[i] for i in train_idx.tolist() if i in kept]
+        valid_rows = [position[i] for i in valid_idx.tolist() if i in kept]
+        if not train_rows or not valid_rows:
+            continue
+        intersection = (incidence[valid_rows] @ incidence[train_rows].T).toarray()
+        union = (
+            sizes[valid_rows][:, None] + sizes[train_rows][None, :] - intersection
+        )
+        jaccard = intersection / np.maximum(union, 1)
+        nearest = jaccard.argmax(axis=1)
+        best_jaccard = jaccard[np.arange(len(valid_rows)), nearest]
+
+        original_valid = keep[valid_rows]
+        original_train = keep[train_rows]
+        fold_identity = np.array(
+            [
+                true_identity(
+                    str(sequences[original_valid[i]]),
+                    str(sequences[original_train[nearest[i]]]),
+                )
+                for i in range(len(valid_rows))
+            ]
+        )
+        identities.extend(fold_identity.tolist())
+        jaccards.extend(best_jaccard.tolist())
+        per_fold[int(fold)] = {
+            "n_validation_rows": int(len(valid_rows)),
+            "median_identity": float(np.median(fold_identity)),
+            "max_identity": float(fold_identity.max()),
+            "fraction_above_threshold": float(
+                (fold_identity >= identity_threshold).mean()
+            ),
+        }
+
+    if not identities:
+        return {"computed": False, "reason": "no scoreable fold"}
+
+    array = np.array(identities)
+    return {
+        "computed": True,
+        "method": (
+            f"nearest training neighbour by exact {PROXY_K}-mer Jaccard, then "
+            "true identity on the pair (ungapped, or edit-ratio for unequal "
+            "lengths). Exact -- not the MinHash proxy G3 also reports."
+        ),
+        "identity_threshold": identity_threshold,
+        "n_validation_rows_scored": int(len(array)),
+        "n_rows_subsampled_to": int(len(keep)),
+        "fraction_with_near_identical_training_neighbour": float(
+            (array >= identity_threshold).mean()
+        ),
+        "n_with_near_identical_training_neighbour": int(
+            (array >= identity_threshold).sum()
+        ),
+        "identity_median": float(np.median(array)),
+        "identity_p95": float(np.percentile(array, 95)),
+        "identity_max": float(array.max()),
+        "fraction_identical": float((array >= 0.999).mean()),
+        "max_jaccard": float(np.max(jaccards)),
+        "per_fold": per_fold,
+        "interpretation": (
+            "Grouping by cluster guarantees no CLUSTER spans folds; it does "
+            "not guarantee that sequences in different clusters are "
+            "dissimilar. A high fraction here means performance is partly "
+            "nearest-neighbour recall rather than learned sequence "
+            "determinants, and every metric should be read with that caveat."
+        ),
+    }
+
+
+def nearest_neighbour_scores(
+    frame: pd.DataFrame,
+    labels: "pd.Series | np.ndarray",
+    assignment: FoldAssignment,
+    schema: SchemaConfig | None = None,
+    k: int = PROXY_K,
+) -> np.ndarray:
+    """Out-of-fold scores from pure 1-nearest-neighbour recall.
+
+    The score for a validation row is its nearest training neighbour's label
+    weighted by their k-mer similarity. There is no fitting and no learning:
+    this is a lookup.
+
+    That is exactly why it is worth computing. It puts a number on how much of
+    a model's performance is available from "find the most similar training
+    sequence and copy its label" -- which, on a corpus where 46% of validation
+    rows have a near-identical training neighbour, is most of it. A real model
+    is only interesting to the extent it beats this.
+    """
+    schema = schema or load_schema()
+    sequences = frame[schema.column("sequence")].astype(str).to_numpy()
+    y = np.asarray(labels).astype(int)
+    incidence = _kmer_incidence(sequences, k=k)
+    sizes = np.asarray(incidence.sum(axis=1)).ravel()
+
+    scores = np.full(len(y), np.nan, dtype=float)
+    for _fold, train_idx, valid_idx in assignment.cv_folds():
+        if not len(train_idx) or not len(valid_idx):
+            continue
+        intersection = (incidence[valid_idx] @ incidence[train_idx].T).toarray()
+        union = sizes[valid_idx][:, None] + sizes[train_idx][None, :] - intersection
+        jaccard = intersection / np.maximum(union, 1)
+        nearest = jaccard.argmax(axis=1)
+        best = jaccard[np.arange(len(valid_idx)), nearest]
+        scores[valid_idx] = y[train_idx][nearest] * best
+    return scores

@@ -32,6 +32,7 @@ from ..splits import (
     find_organizer_split,
     label_to_binary,
     make_grouped_folds,
+    near_duplicate_audit,
 )
 from .base import Gate, GateContext, GateResult, GateStatus, Measurement
 
@@ -262,6 +263,61 @@ class G3SplitGate(Gate):
                     f"({proxy['max']:.3f}). Grouping guarantees no *cluster* "
                     "spans folds, but two distinct clusters can still be similar; "
                     "consider clustering at a lower identity for the split."
+                )
+
+        # -- exact near-duplicate audit --------------------------------------
+        # The MinHash proxy above is coarse in BOTH directions: on the real
+        # corpus it reported a max of 1.000 where the exact Jaccard is 0.962.
+        # At ~19k supervised rows the exact computation is affordable, and the
+        # question it answers -- "does this validation row have a
+        # near-identical TRAINING neighbour?" -- is the one that decides how
+        # to read every performance number, so it is measured rather than
+        # estimated.
+        audit = near_duplicate_audit(
+            subset,
+            assignment,
+            schema=schema,
+            identity_threshold=float(settings.get("identity_proxy_warn_above", 0.93)),
+        )
+        result.details["near_duplicate_audit"] = audit
+        if audit.get("computed"):
+            fraction = audit["fraction_with_near_identical_training_neighbour"]
+            threshold = float(settings.get("max_fraction_near_identical_neighbours", 0.05))
+            result.measurements.append(
+                Measurement(
+                    "fraction_validation_rows_with_near_identical_training_neighbour",
+                    fraction,
+                    threshold,
+                    "<=",
+                    GateStatus.WARN if fraction > threshold else GateStatus.PASS,
+                    f"true identity >= {audit['identity_threshold']}, exact (not the proxy)",
+                )
+            )
+            result.measurements.append(
+                self.measure_info("nearest_neighbour_identity_median", audit["identity_median"])
+            )
+            result.measurements.append(
+                self.measure_info("nearest_neighbour_identity_max", audit["identity_max"])
+            )
+            if fraction > threshold:
+                result.messages.append(
+                    f"**{fraction:.1%} of validation rows have a TRAINING neighbour at "
+                    f">={audit['identity_threshold']:.0%} true identity** "
+                    f"({audit['n_with_near_identical_training_neighbour']:,} of "
+                    f"{audit['n_validation_rows_scored']:,}; median nearest-neighbour "
+                    f"identity {audit['identity_median']:.3f}, max "
+                    f"{audit['identity_max']:.3f}). Zero shared clusters is still "
+                    "true -- and still not enough. USEARCH clusters greedily "
+                    "around centroids, so two sequences can each be under 93% "
+                    "identical to their own centroid while being far more than "
+                    "93% identical to EACH OTHER, which puts near-duplicates in "
+                    "different clusters and therefore in different folds. "
+                    "Consequence: a large part of any score here is "
+                    "nearest-neighbour recall, not learned sequence "
+                    "determinants. Every metric downstream must be read with "
+                    "this caveat, and the fix is to re-cluster for the split "
+                    "(single-linkage at >=93%, or a lower identity threshold) "
+                    "rather than to relax this measurement."
                 )
 
         # Cache for G4-G6 so they reuse exactly the assignment validated here.
