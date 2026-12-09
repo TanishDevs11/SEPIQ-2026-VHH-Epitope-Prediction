@@ -245,4 +245,9 @@ def test_real_spec_marks_unresolved_items_honestly():
     status = parse_spec_status(TRACK_B_ROOT / "SPEC.md")
     assert status["submission_file_naming"] == "UNKNOWN"
     assert status["citation_wording"] == "UNKNOWN"
-    assert status["deadline_extension"] == "UNRESOLVED"
+    # Resolved on 2026-12-09 from the Space's Community tab: the organiser
+    # postponement was Track A's and was already applied (15 Sep -> 31 Oct
+    # 2026 23:59 UTC). It is FOUND, not UNRESOLVED -- and the two fields above
+    # are still genuinely UNKNOWN, which is what this test is really guarding.
+    assert status["deadline_extension"] == "FOUND"
+    assert status["track_b_published_deadline"] == "UNKNOWN"

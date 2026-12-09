@@ -1,6 +1,8 @@
 # SEPIQ 2026 — discovered task specification (Gate G0 output)
 
-**Compiled:** 2026-11-29. **Method:** direct reads of the pages listed in §8.
+**Compiled:** 2026-11-29. **Re-checked:** 2026-12-09 (CAPRI R66 + rules, the
+HF Space and both of its Community threads re-read; sepiq.uk not re-read).
+**Method:** direct reads of the pages listed in §8.
 Every line below carries a source URL or the literal value `UNKNOWN`. Nothing
 here is inferred from the repository's prior assumptions, and nothing is
 guessed. Where two official pages disagree, both are recorded (§7).
@@ -27,10 +29,17 @@ guessed. Where two official pages disagree, both are recorded (§7).
    **20 Nov 2026 23:59**, and its scoring round ended **27 Nov 2026 23:59**.
    Today is **29 Nov 2026**. CAPRI Round 66 reads "This round is Closed" and
    "Registration is closed".
-3. **One unresolved conflict.** The root README of this repository records an
-   organiser email that "moved the submission deadline out 1-2 months". No
-   public page confirms an extension. `status: UNRESOLVED` — Tanish must
-   confirm from the email itself (§6).
+3. **The "1-2 month extension" is resolved, and it is not a live window.**
+   The root README recorded an organiser email that "moved the submission
+   deadline out 1-2 months". That postponement is now confirmed from a public
+   page — but it was about **Track A**, and it had **already been applied**.
+   On 2026-08-28 an organiser wrote in the Space's Community tab that "The
+   submission deadline for Track A is expected to be postponed by one to two
+   months"; on 2026-10-17 the same organiser gave the resulting date, "The
+   deadline of Track A is 31 October 2026 at 23:59 UTC". The 31 Oct date *is*
+   the extension, roughly 1.5 months after the 15 Sep date being complained
+   about. No extension of any kind has been published for Track B.
+   `status: FOUND` (§6).
 
 ---
 
@@ -120,10 +129,37 @@ an internal selection metric, not an official one.
 ## 3. Inputs and columns (released training data)
 
 Source: the **public** dataset card of
-`sepiq-2026/SEPIQ-2026-training-data-Track-B`, read 2026-11-29. The files
-themselves are **gated**: the Files tab shows "Gated dataset / You can list
-files but not access them", so nothing below has been verified against real
-data. Machine-readable copy: `configs/schema.yaml`.
+`sepiq-2026/SEPIQ-2026-training-data-Track-B`, read 2026-11-29. Access was
+approved and the files were downloaded and verified on **2026-12-09** (repo
+commit `505d7b7cbfe11a730fd039fac3a1513a3ba9ec16`), so the table below is now
+confirmed against the real data except where noted. Machine-readable copy:
+`configs/schema.yaml`; full audit: `reports/data_check.md`.
+
+**The card's column names are not the file's column names.** Seven differ,
+and the real header is what pandas sees:
+
+| Card display name | Real CSV header |
+|---|---|
+| `Sequence` | `sequence` |
+| `Label` | `label` |
+| `Binary Label` | `binary_label` |
+| `Total` | `total` |
+| `Cluster size` | `Cluster_size` |
+| `Background IE-score` | `background_IE_score` |
+| `Target IE-score` | `target_IE_score` |
+
+`#ONU ID`, `Cluster` and `#Cluster` match. The card's spellings are preserved
+in `configs/schema.yaml: card_aliases`; code reaches every column through
+`schema.column(<logical name>)` and never a literal.
+
+**Verified against the real files (2026-12-09):** 1,843,875 rows × 36 columns
+(26 `Marin*` sublibrary columns). `label`: `non-sig.` 1,823,762 · `Not` 12,051
+· `Yes` 7,316 · `noise` 746, so the supervised corpus is **19,367 rows** at a
+**37.8% positive rate** — not the ~3.5% an earlier estimate assumed, because
+that figure was the `Yes` share of *all* rows rather than of the labelled
+ones. Sequences are unique and non-null, 100–199 aa (median 129). 473,728
+clusters; **104 rows have null `Cluster`/`#Cluster`/`Cluster_size`** and are
+given singleton group ids rather than being dropped or pooled.
 
 | Column | Meaning | Usable as a feature? |
 |---|---|---|
@@ -136,6 +172,15 @@ data. Machine-readable copy: `configs/schema.yaml`.
 | `Background IE-score` | aggregated from NC1, NC2, NC3, Comparator | **No** — target leakage |
 | `Target IE-score` | aggregated from Her2, Her2_Trastuzumab, Her2_Pertuzumab, Her2_RabMAb | **No** — target leakage |
 | sublibrary columns | `Marin` prefix; suffix = mother library B/C, phase 1st/2nd, temperature 4/37 °C | **No** — assay readout |
+
+Every column of the **second file**, `NGS_read_count_table.csv`
+(1,843,875 × 30), is also forbidden as a model input: it is the per-library
+read count the IE-scores are computed *from*, i.e. the rawest form of the same
+leakage. It is permitted for analysis only. Two of its libraries appear
+nowhere else — `Marin-Mother-*` (the pre-panning mother library) and
+`Marin-Her2_Companion_C3_*`, which occupies the same C3 slot the main table
+calls `RabMAb`; the two files appear to name one competitor library
+differently, and that is recorded rather than assumed.
 
 IE-score aggregation rule, quoted: "If any value is negative, the smallest
 value is used. If all values are positive, the largest value is used."
@@ -281,7 +326,10 @@ published; the page simply reports registration closed.
 | Track B registration | "will follow the standard CAPRI registration": register on the CAPRI site as predictor / server / scorer, and sign the confidentiality agreement "that all CAPRI participants must sign on the Web site" | sepiq.uk/detail, CAPRI rules |
 | **Our CAPRI registration state** | **`NOT CONFIRMED`** — Tanish has not confirmed registration, and CAPRI registration is now closed. Recorded as-is; **not** assumed | Tanish, 2026-11-29 |
 | Extension | organisers "may extend the challenge in case of any delays or technical issues" | sepiq.uk/detail |
-| **Claimed extension** | the root README records an organiser email that "moved the submission deadline out 1-2 months". **No public page confirms this.** `status: UNRESOLVED` | ../README.md |
+| **Claimed extension — RESOLVED 2026-12-09** | Confirmed publicly, but **already applied and Track A only**. Organiser, 2026-08-28: "The submission deadline for Track A is expected to be postponed by one to two months." Organiser, 2026-10-17: "The deadline of Track A is 31 October 2026 at 23:59 UTC." The 31 Oct date *is* that postponement (the thread was complaining about 15 Sep). `status: FOUND` | Space discussion 1, Space discussion 2 |
+| Track A deadline time zone | **23:59 UTC** (the timeline page gives no zone) | Space discussion 2 |
+| **Published Track B deadline** | **None exists.** As of 2026-10-17 the organisers were still "coordinating with the CAPRI organizers regarding the Track B registration, submission and evaluation schedule". The only Track B dates anywhere are CAPRI R66's own, all closed | Space discussion 2 |
+| Further datasets | none coming: "competitors are tasked with making predictions using the currently available VHH sequence-based dataset ... No additional datasets are planned" (2026-10-17) | Space discussion 2 |
 
 Eligibility notes (from sepiq.uk/guideline): 18+ or age of majority; residents
 of Crimea, DNR/LNR, Russia, Belarus, Cuba, Iran, Syria and North Korea are
@@ -308,8 +356,14 @@ Recorded rather than resolved, because resolving them means guessing.
    that "predict antibody–antigen interaction sites from VHH nanobody sequence
    data" — an *interaction-site* task — while CAPRI's submission format accepts
    only full atomic models. The two framings are not the same deliverable.
-6. **Deadline:** published dates (all past) vs the organiser-email extension in
-   the root README (unconfirmed). See §6.
+6. **Deadline:** published dates (all past) vs the organiser-email extension
+   in the root README. **Resolved 2026-12-09:** the extension was real, was
+   Track A's, and was already baked into the 31 Oct date. See §6.
+7. **Who publishes the Track B schedule.** SEPIQ defers the Track B timetable
+   to CAPRI ("coordinating with the CAPRI organizers", 2026-10-17) while CAPRI
+   R66 published and then closed its windows without SEPIQ announcing them.
+   The result is that Track B's window opened and shut with no SEPIQ-side
+   announcement on any page read.
 
 ---
 
@@ -327,22 +381,34 @@ Recorded rather than resolved, because resolving them means guessing.
 | CAPRI round 66 | https://www.ebi.ac.uk/pdbe/complex-pred/capri/round/66/ | 2026-11-29 |
 | CAPRI rules | https://www.ebi.ac.uk/pdbe/complex-pred/capri/capri-rules/ | 2026-11-29 |
 | CAPRI format | https://www.ebi.ac.uk/pdbe/complex-pred/capri/capri-format/ | 2026-11-29 |
+| Space discussion 1 | https://huggingface.co/spaces/sepiq-2026/SEPIQ-2026-Challenge/discussions/1 | 2026-12-09 ("About the deadline of Track A") |
+| Space discussion 2 | https://huggingface.co/spaces/sepiq-2026/SEPIQ-2026-Challenge/discussions/2 | 2026-12-09 ("Track A scorer and Track B target/submission contract") |
 | CAPRI target 381 | https://www.ebi.ac.uk/pdbe/complex-pred/capri/target/66/381/ | 2026-11-29 (gated: "You have to be registered for this round to download the target information.") |
 
 The HF Space is a **docker** SDK Space whose app text did not render
 ("Fetching metadata from the HF Docker repository"); its `README.md` is 232
-bytes of YAML metadata only, with no rules or task text. Its Community tab (2
-discussions) was **not** read and may hold format clarifications.
+bytes of YAML metadata only, with no rules or task text.
+
+**Re-check, 2026-12-09.** CAPRI R66, the CAPRI rules page, the Space, its
+README and **both** Community threads were re-read. Nothing changed on the
+CAPRI side: R66 still reads "This round is Closed" and "Registration is
+closed", with the same target numbers (381/382/383) and the same dates, and
+no extension anywhere. The two Community threads were read for the first time
+and settled the extension question (§6). They do **not** state a Track B
+submission format, file naming, or submission cap — the question was asked
+on 2026-10-17 and answered only with "coordinating with the CAPRI
+organizers".
 
 ### Not yet read — the remaining places a format answer could live
 
 - `sepiq-2026/SEPIQ-2026-training-data` (the non-`Track-B` repo) — holds the
   Track A templates, may hold Track B material.
-- The HF Space **Community** tab (2 discussions).
 - https://www.capri-docking.org/ — the guideline says CAPRI policy governs
   Track B.
 - The CAPRI Round 66 participant list, `/pdbe/complex-pred/capri/memberlist/66/`
   — would settle our registration state.
+- sepiq.uk/{,guideline,detail} were **not** re-read on 2026-12-09; the
+  2026-11-29 reads stand.
 
 ---
 
@@ -358,10 +424,16 @@ submission_format: FOUND_PARTIAL    # PDB + HEADER + MODEL/ENDMDL; file naming U
 submission_file_naming: UNKNOWN
 track_b_deadline: CLOSED            # human prediction end 2026-11-20 23:59
 track_a_deadline: CLOSED            # 2026-10-31
-deadline_extension: UNRESOLVED      # organiser email in ../README.md, unconfirmed
+deadline_extension: FOUND           # confirmed 2026-12-09: Track A only, already
+                                    # applied (15 Sep -> 31 Oct 2026 23:59 UTC);
+                                    # no Track B extension published
 capri_registration: NOT_CONFIRMED
 licence_terms: FOUND
 citation_wording: UNKNOWN
+track_b_submission_limit: UNKNOWN   # no cap on the NUMBER of submissions on any
+                                    # CAPRI or SEPIQ page read (<=100 models each)
+track_b_published_deadline: UNKNOWN # SEPIQ never published one; only CAPRI R66's
+                                    # own windows exist, and those are CLOSED
 # Set true because the released corpus's task (sequence -> binder) is not the
 # official Track B task (sequence -> atomic complex). This flag forces the G7
 # submission gate to FAIL, so no file can be emitted that claims otherwise.

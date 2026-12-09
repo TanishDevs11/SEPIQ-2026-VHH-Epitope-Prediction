@@ -175,11 +175,26 @@ class G0SpecGate(Gate):
                     )
                 )
         if status_block.get("track_b_deadline") == "CLOSED":
+            # The second sentence is built from the spec rather than hard-coded:
+            # it previously claimed the extension was still UNRESOLVED and kept
+            # saying so after SPEC.md had resolved it, which is the exact
+            # failure mode a gate that reads the spec is supposed to prevent.
+            extension = status_block.get("deadline_extension", "UNKNOWN")
+            if extension in RESOLVED_VALUES:
+                tail = (
+                    "The organiser extension recorded in ../README.md is "
+                    "RESOLVED in SPEC.md section 6: it applied to Track A and "
+                    "was already baked into the 2026-10-31 date, so it opens "
+                    "no Track B window."
+                )
+            else:
+                tail = (
+                    f"SPEC.md section 6 records an organiser extension as "
+                    f"{extension}; confirm it from the email before relying on it."
+                )
             result.messages.append(
                 "Track B's published submission window has CLOSED "
-                "(CAPRI R66 human prediction end 2026-11-20 23:59). SPEC.md "
-                "section 6 records an unconfirmed organiser extension as "
-                "UNRESOLVED; confirm it from the email before relying on it."
+                "(CAPRI R66 human prediction end 2026-11-20 23:59). " + tail
             )
         if status_block.get("capri_registration") == "NOT_CONFIRMED":
             result.messages.append(
@@ -217,9 +232,25 @@ class G0SpecGate(Gate):
                 self.measure_info("hf_n_files", access["n_files"])
             )
 
-        # Only `--data-source hf` actually needs approved access. Mock mode is
-        # unaffected, so blocking it would be wrong.
-        if context.source == "hf" and not access["downloadable"]:
+        result.measurements.append(
+            Measurement(
+                "raw_data_present_locally",
+                access.get("data_present_locally", False),
+                None,
+                "",
+                GateStatus.PASS
+                if access.get("data_present_locally", False)
+                else GateStatus.WARN,
+                "the main table is already in track_b/data/raw/",
+            )
+        )
+
+        # Only `--data-source hf` actually needs the real data, and it needs
+        # EITHER download rights OR the file already on disk. Requiring hub
+        # rights alone reported "access is not approved yet" while the
+        # pipeline was reading 1.8M real rows from that very file.
+        usable = access["downloadable"] or access.get("data_present_locally", False)
+        if context.source == "hf" and not usable:
             result.status = GateStatus.BLOCKED
             result.messages.append(
                 "Real-data access is not approved yet, so --data-source hf cannot "
@@ -247,6 +278,7 @@ class G0SpecGate(Gate):
             "dataset_id": dataset_id,
             "listable": False,
             "downloadable": False,
+            "data_present_locally": _raw_main_table_present(),
             "n_files": 0,
             "files": [],
             "note": "",
@@ -265,16 +297,79 @@ class G0SpecGate(Gate):
             outcome["n_files"] = len(names)
             outcome["files"] = sorted(names)
             gated = bool(getattr(info, "gated", False))
-            # `private`/`gated` metadata does not tell us whether OUR request is
-            # approved, so the only honest test is whether a token exists AND
-            # the repo reports no outstanding gate for us.
-            outcome["downloadable"] = token_present and not gated
-            outcome["note"] = (
-                "listed; dataset is gated, so approval still governs download"
-                if gated
-                else "listed"
-            )
+            outcome["gated"] = gated
+
+            # `gated` describes the REPO, not our access to it: this dataset
+            # reports gated="manual" permanently, including to an approved
+            # account. Treating gated as "cannot download" reported "access is
+            # not approved yet" while the pipeline was reading 1.8M real rows
+            # from disk -- a false statement in the one gate whose job is to
+            # tell the truth about access.
+            #
+            # Two honest tests, cheapest first:
+            #   1. the raw file is already here, so download rights are moot;
+            #   2. ask the hub for the file's metadata, which is a real
+            #      authorisation check and transfers no data (a HEAD request).
+            # `downloadable` stays strictly about HUB RIGHTS; whether the
+            # file happens to be on this disk is a separate question, and
+            # merging the two would make the gate unable to say which of
+            # "approved" and "already downloaded" is true.
+            from ..io import HF_DATASET_ID as _dataset_id
+
+            if not token_present:
+                outcome["downloadable"] = False
+                outcome["note"] = "no token, so download rights cannot be established"
+            else:
+                probe = _probe_download_rights(_dataset_id, names)
+                outcome["downloadable"] = probe["allowed"]
+                outcome["note"] = probe["note"]
         except Exception as exc:
             name = type(exc).__name__
             outcome["note"] = f"listing failed ({name}); offline or not authorised"
         return outcome
+
+
+def _raw_main_table_present() -> bool:
+    """Is the main table already on this disk?
+
+    Separate from download rights on purpose: an approved account with the
+    file missing and an unapproved one with the file already fetched are
+    different situations, and a gate that reports a single boolean cannot
+    tell you which you are in.
+    """
+    from .. import RAW_DIR, load_schema
+
+    return (RAW_DIR / load_schema().main_table_name).exists()
+
+
+def _probe_download_rights(dataset_id: str, filenames: list[str]) -> dict[str, Any]:
+    """Can we actually fetch a data file? Metadata only -- no bytes move.
+
+    ``get_hf_file_metadata`` performs the same authorisation the download
+    would, and returns on a HEAD request. A gated repo we have not been
+    approved for raises here; an approved one answers normally. The token is
+    supplied by ``huggingface_hub`` from the environment or its own cache and
+    is never read, printed or passed through this function (CLAUDE.md rule 3).
+    """
+    data_suffixes = (".csv", ".parquet", ".tsv", ".gz", ".zip", ".json")
+    candidates = [n for n in filenames if n.lower().endswith(data_suffixes)]
+    if not candidates:
+        return {"allowed": False, "note": "no data file in the listing to probe"}
+    try:
+        from huggingface_hub import get_hf_file_metadata, hf_hub_url
+
+        get_hf_file_metadata(
+            hf_hub_url(dataset_id, candidates[0], repo_type="dataset")
+        )
+    except Exception as exc:
+        return {
+            "allowed": False,
+            "note": (
+                f"{type(exc).__name__} on a metadata probe of {candidates[0]}: "
+                "the access request is most likely still awaiting review"
+            ),
+        }
+    return {
+        "allowed": True,
+        "note": f"authorised: metadata probe of {candidates[0]} succeeded",
+    }
