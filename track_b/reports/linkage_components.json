@@ -1,0 +1,56 @@
+{
+  "n_labeled_rows": 19367,
+  "n_released_clusters": 12521,
+  "positive_fraction": 0.377756,
+  "n_folds_assumed": 5,
+  "max_usable_giant_fraction": 0.2,
+  "thresholds": {
+    "0.93": {
+      "n_components": 8438,
+      "n_sequences": 19367,
+      "giant_component_size": 947,
+      "giant_component_fraction": 0.048898,
+      "top_10_sizes": [
+        947,
+        691,
+        491,
+        378,
+        366,
+        280,
+        176,
+        166,
+        132,
+        130
+      ],
+      "top_10_cumulative_fraction": 0.19399,
+      "n_singletons": 6884,
+      "singleton_fraction_of_sequences": 0.35545,
+      "median_size": 1.0,
+      "mean_size": 2.2952,
+      "size_histogram_components_per_bucket": {
+        "1": 6884,
+        "2": 809,
+        "3-4": 347,
+        "5-9": 216,
+        "10-24": 114,
+        "25-99": 53,
+        "100-999": 15,
+        "1000-9999": 0,
+        ">=10000": 0
+      },
+      "elapsed_seconds": 307.4,
+      "pairs_examined": {
+        "all_pairs": 187530661,
+        "equal_length_pairs_scored_exactly": 13941596,
+        "unequal_length_candidates_after_cheap_bounds": 6113989,
+        "unequal_length_pairs_scored_exactly": 613676
+      },
+      "n_linking_pairs": 10929,
+      "usable_as_grouped_split": true,
+      "giant_component_positive_fraction": 0.412883,
+      "rest_positive_fraction": 0.37595,
+      "n_released_clusters_split_across_components": 2
+    }
+  },
+  "groups_written_to": "D:\\BIOINFORMATICS\\HACKATHON\\SEPIQ 2026 Challenge\\SEPIQ-2026-VHH-Epitope-Prediction\\track_b\\data\\processed\\linkage_groups_93.parquet"
+}

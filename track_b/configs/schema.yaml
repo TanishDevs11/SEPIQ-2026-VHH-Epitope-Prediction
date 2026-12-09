@@ -1,0 +1,247 @@
+# Column schema for the SEPIQ 2026 Track B training table (AVIDa-hHER2).
+#
+# PROVENANCE, in two layers:
+#
+# 1. The label rules, the IE-score semantics and the *meaning* of every column
+#    come from the PUBLIC dataset card at
+#      https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B
+#    (read 2026-11-29).
+# 2. The column NAMES below are the real CSV headers, read from the downloaded
+#    files on 2026-12-09 (repo commit 505d7b7cbfe11a730fd039fac3a1513a3ba9ec16).
+#
+# These two layers DISAGREE on spelling, and that is the single most important
+# thing to know about this file. The card documents display names
+# (`Sequence`, `Label`, `Binary Label`, `Total`, `Cluster size`,
+# `Background IE-score`, `Target IE-score`); the files ship snake_case /
+# lowercase spellings (`sequence`, `label`, `binary_label`, `total`,
+# `Cluster_size`, `background_IE_score`, `target_IE_score`). The real header
+# wins -- it is what pandas will actually see -- and the card's spelling is
+# preserved below under `card_aliases` so the documentation trail survives.
+#
+# Code must NEVER hard-code either spelling. Everything goes through
+# `schema.column("<logical name>")` (src/sepiq_b/schema.py), so a future
+# re-spelling is a one-line change here and nowhere else.
+#
+# verified_against_real_data: set true on 2026-12-09 after G1 passed on
+# --data-source hf (1,843,875 rows, 36 columns).
+verified_against_real_data: true
+source_url: https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B
+card_read_date: "2026-11-29"
+headers_read_date: "2026-12-09"
+headers_read_from_commit: "505d7b7cbfe11a730fd039fac3a1513a3ba9ec16"
+
+files:
+  # Sizes verified byte-for-byte against HfApi().dataset_info(files_metadata=True)
+  # on 2026-12-09; see reports/data_check.md.
+  main_table:
+    name: AVIDa-hHER2.csv
+    approx_bytes: 499335870
+    n_rows: 1843875
+    n_columns: 36
+  read_counts:
+    name: NGS_read_count_table.csv
+    approx_bytes: 126170849
+    n_rows: 1843875
+    n_columns: 30
+    # ANALYSIS ONLY. Never a model input -- see forbidden_read_count_columns.
+    forbidden_as_features: true
+
+# logical name -> REAL CSV header. The only mapping code may use.
+columns:
+  id: "#ONU ID"
+  sequence: "sequence"
+  total_reads: "total"
+  label: "label"
+  binary_label: "binary_label"
+  cluster: "Cluster"
+  cluster_number: "#Cluster"
+  cluster_size: "Cluster_size"
+  background_ie: "background_IE_score"
+  target_ie: "target_IE_score"
+
+# logical name -> the DATASET CARD's display name for the same column.
+# Documentation only: these strings do not appear in the files. Kept so that
+# a reader comparing this repo against the card can line the two up, and so
+# G1 can report the discrepancy explicitly instead of a reader guessing.
+card_aliases:
+  id: "#ONU ID"
+  sequence: "Sequence"
+  total_reads: "Total"
+  label: "Label"
+  binary_label: "Binary Label"
+  cluster: "Cluster"
+  cluster_number: "#Cluster"
+  cluster_size: "Cluster size"
+  background_ie: "Background IE-score"
+  target_ie: "Target IE-score"
+
+# Columns that must exist for the pipeline to run at all. A missing one is a
+# hard G1 FAIL, not a warning. Real header spellings.
+required_columns:
+  - "#ONU ID"
+  - "sequence"
+  - "label"
+  - "background_IE_score"
+  - "target_IE_score"
+
+# Sublibrary columns are not enumerable from the card (it describes a naming
+# scheme, not a list). They are detected by prefix and ALL of them are
+# forbidden as features. `Marin` is the alpaca's name; the suffix encodes the
+# mother library (B or C), the experiment phase (1st/2nd) and the temperature
+# (4 or 37 degrees C). The real files carry 26 of them in the main table and
+# 29 in the read-count table.
+sublibrary_column_prefix: "Marin"
+
+# Control and target library group names from the card's "Target and control
+# information" table, plus two found only in the real headers. Any column whose
+# name contains one of these is also treated as a sublibrary column (belt and
+# braces, in case a future release drops the Marin prefix).
+#
+# `Mother` and `Companion` are NOT in the card: they appear only in
+# NGS_read_count_table.csv (read 2026-12-09). `Companion` occupies the same C3
+# slot that the main table calls `RabMAb`, so the two files appear to name the
+# same competitor library differently; both spellings are listed rather than
+# assuming they are the same thing.
+library_group_names:
+  - NC1
+  - NC2
+  - NC3
+  - Comparator
+  - Her2
+  - Her2_Trastuzumab
+  - Her2_Pertuzumab
+  - Her2_RabMAb
+  - Her2_Companion
+  - Mother
+
+labels:
+  binder: "Yes"
+  non_binder: "Not"
+  noise: "noise"
+  non_significant: "non-sig."
+
+# Thresholds for re-deriving `label` from the two aggregated IE-score columns.
+# Transcribed from the dataset card's label table; the rules are applied in the
+# card's own order, which IS the precedence order (see labels.py and SPEC.md
+# section 3). G2 re-derives the label with these and reports the agreement rate
+# -- measured at 100.0000% on the real corpus (2026-12-09), which confirms the
+# transcription and confirms the leakage hypothesis below.
+label_rules:
+  # Rule 1: Target IE >= 1.3 -> Not
+  not_target_ie_min: 1.3
+  # Rule 2: Background IE <= -3 -> noise
+  noise_background_ie_max: -3.0
+  # Rule 3: Background IE negative and (Background - Target) > 2 -> Yes
+  yes_background_target_delta_min: 2.0
+  # Rule 5: Background IE positive and Target IE <= -1.3 -> Yes
+  yes_target_ie_max: -1.3
+  # The card says "negative"/"positive" without stating which side 0.0 falls
+  # on. Treating 0.0 as non-negative (so it takes the rule-5 branch) is a
+  # choice, not a sourced fact; G2's agreement rate is what tests it. At
+  # 100% agreement on the real corpus this choice is confirmed correct.
+  zero_background_is_positive: true
+
+# Labels used for supervised training. The card states binary_label is only
+# assigned for Yes/Not; noise and non-sig. are "treated as pending". Training
+# on Yes/Not only is therefore the honest default, not a convenience.
+# Measured on the real corpus: 7,316 Yes + 12,051 Not = 19,367 labelled rows.
+training_labels: ["Yes", "Not"]
+
+# ---------------------------------------------------------------------------
+# FORBIDDEN AS MODEL FEATURES.
+#
+# This is the most important block in the file. The dataset card's own label
+# rules make `label` a DETERMINISTIC FUNCTION of `background_IE_score` and
+# `target_IE_score` -- measured at 100.0000% agreement on the real corpus, so
+# this is no longer a hypothesis. Those two columns are assay readouts that
+# cannot exist for a held-out sequence, so feeding them to a model is pure
+# target leakage: it would produce a near-perfect CV score and a worthless
+# predictor.
+#
+# `total` and the sublibrary read counts are enrichment signal from the same
+# panning experiment and are forbidden for the same reason. `#ONU ID` is
+# ordered by descending read count, so the ID itself encodes `total` -- it is
+# forbidden too, and this is easy to miss.
+#
+# Cluster columns are forbidden by default because they are the CV grouping
+# variable; using them as a feature lets the model memorise group identity.
+# `Cluster_size` is additionally a corpus-level statistic unavailable at
+# inference time for a novel sequence.
+#
+# Enforcement lives in features/matrix.py::build_feature_matrix, which every
+# model must go through. See tests/test_forbidden_features.py.
+# ---------------------------------------------------------------------------
+forbidden_features:
+  - "#ONU ID"
+  - "total"
+  - "label"
+  - "binary_label"
+  - "background_IE_score"
+  - "target_IE_score"
+  - "Cluster"
+  - "#Cluster"
+  - "Cluster_size"
+
+# Every column of NGS_read_count_table.csv, enumerated from the real header on
+# 2026-12-09. That file is per-library NGS read counts: the rawest form of the
+# same panning signal the IE-scores are computed from. It may be used for
+# ANALYSIS (e.g. describing the assay, auditing the IE-score aggregation) and
+# must NEVER reach a model. All 29 count columns are already caught by the
+# `Marin` prefix rule; they are listed in full anyway so that the prohibition
+# does not depend on a pattern match, and so a renamed future column cannot
+# quietly become loadable.
+forbidden_read_count_columns:
+  - "#ONU ID"
+  - "Marin-Comparator_C1_37C-2nd-B"
+  - "Marin-Comparator_C1_37C-2nd-C"
+  - "Marin-Comparator_C2_37C-2nd-B"
+  - "Marin-Comparator_C2_37C-2nd-C"
+  - "Marin-Her2_37C-1st-B"
+  - "Marin-Her2_C1_37C-2nd-B"
+  - "Marin-Her2_C1_37C-2nd-C"
+  - "Marin-Her2_C2_37C-2nd-B"
+  - "Marin-Her2_C2_37C-2nd-C"
+  - "Marin-Her2_Companion_C3_37C-1st-B"
+  - "Marin-Her2_Companion_C3_4C-1st-B"
+  - "Marin-Her2_Pertuzumab_C3_37C-1st-B"
+  - "Marin-Her2_Pertuzumab_C3_4C-1st-B"
+  - "Marin-Her2_Trastuzumab_C1_37C-1st-B"
+  - "Marin-Her2_Trastuzumab_C1_4C-1st-B"
+  - "Marin-Her2_Trastuzumab_C2_37C-1st-B"
+  - "Marin-Her2_Trastuzumab_C2_4C-1st-B"
+  - "Marin-Her2_Trastuzumab_C3_37C-1st-B"
+  - "Marin-Her2_Trastuzumab_C3_4C-1st-B"
+  - "Marin-Mother-1st-B"
+  - "Marin-Mother-2nd-B"
+  - "Marin-Mother-2nd-C"
+  - "Marin-NC1_37C-1st-B"
+  - "Marin-NC2_37C-1st-B"
+  - "Marin-NC2_4C-1st-B"
+  - "Marin-NC3_C1_37C-2nd-B"
+  - "Marin-NC3_C1_37C-2nd-C"
+  - "Marin-NC3_C2_37C-2nd-B"
+  - "Marin-NC3_C2_37C-2nd-C"
+
+# Columns that are permitted as model inputs. Deliberately a one-item list:
+# features must be derived from the sequence alone (plus, if the spec ever
+# allows it, antigen-side information, which is not a column of this table).
+allowed_feature_source_columns:
+  - "sequence"
+
+# Rows whose cluster columns are null. Measured: 104 rows in the real corpus
+# have null `Cluster`, `#Cluster` and `Cluster_size` together. They are NEVER
+# dropped silently; each is given its own singleton group id so that a grouped
+# split treats it as its own cluster (the conservative reading: an unclustered
+# sequence has no known 93%-identity neighbours, so it can safely be alone).
+# See src/sepiq_b/splits.py::assign_group_ids.
+missing_cluster:
+  singleton_group_prefix: "singleton_"
+  expected_n_rows: 104
+
+sequence:
+  alphabet: "ACDEFGHIKLMNPQRSTVWY"
+  # VHH domains are ~110-135 aa. These bounds flag outliers for quarantine and
+  # reporting; they do not silently drop rows. Measured on the real corpus:
+  # min 100, median 129, max 199.
+  min_length: 90
+  max_length: 160

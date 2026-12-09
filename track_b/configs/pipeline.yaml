@@ -1,0 +1,203 @@
+# Every threshold, seed and model hyper-parameter for the Track B pipeline.
+# Nothing in src/ hard-codes a number that belongs here; gates read their own
+# thresholds from this file so a threshold change needs no code change.
+
+seed: 20261129
+# Extra seeds for the G6 rank-stability check (must include `seed`).
+seeds: [20261129, 7, 1337]
+
+cv:
+  # StratifiedGroupKFold. Non-negotiable: the corpus is highly redundant, so a
+  # random split puts near-identical sequences on both sides and inflates every
+  # metric.
+  #
+  # `grouping` chooses WHAT the groups are, and it is the most consequential
+  # setting in this file:
+  #
+  #   released_cluster -- the corpus's own `Cluster` column (greedy centroid
+  #     clustering at 93%). Insufficient, and measurably so: greedy centroid
+  #     assignment is not transitive, so two sequences in different clusters
+  #     can still be >=93% identical. Measured 2026-12-09 on the 19,367
+  #     labelled rows: 46.2% of validation rows had a training neighbour at
+  #     >=93% true identity. Every metric computed on that split is a mix of
+  #     generalisation and recall.
+  #
+  #   linkage -- single-linkage connected components at
+  #     `linkage_identity_threshold` (sepiq_b/linkage.py). A transitive
+  #     closure, so the near-duplicate rate is zero by construction rather
+  #     than by measurement. Its failure mode is chaining into one giant
+  #     component; measured on this corpus it does not occur (8,468
+  #     components, largest 922 rows = 4.8%, which fits inside a 1/5 fold).
+  #     `make_grouped_folds` refuses the split if that ever stops being true.
+  #
+  # Default is `linkage`, changed from `released_cluster` on 2026-12-09. The
+  # released grouping remains selectable so the two can be compared, which is
+  # how the 46.2% was measured and how reports/cv_metrics.md shows both.
+  grouping: linkage
+  linkage_identity_threshold: 0.93
+  n_splits: 5
+  shuffle: true
+  # One fold is additionally reserved as a frozen hold-out, mirroring Track A's
+  # splits.parquet convention (src/splitting.py).
+  holdout_fold: 0
+
+mock:
+  # Mock-mode corpus size. Small enough that `make mock` finishes inside the
+  # G4 five-minute budget on a laptop CPU (generation itself is ~2 s), large
+  # enough that grouped CV has multiple clusters per fold per class. At 2500
+  # clusters the corpus is ~5.4k clones with ~190 binders, so each of 5 folds
+  # sees ~38 positives -- thin, but enough for AUPRC to be meaningful. 900
+  # clusters gave only 68 positives, which made fold variance dominate.
+  n_clusters: 2500
+  mean_cluster_size: 2.2
+  # Fraction of clones that end up in each label class. Deliberately
+  # imbalanced to match the real corpus's shape (binders are rare).
+  #
+  # THE QUOTES ARE LOAD-BEARING. YAML 1.1 resolves a bare `Yes`, `No`, `On`
+  # and `Off` to a boolean, so an unquoted `Yes:` key arrives in Python as
+  # `True` and silently stops matching the label string. This dataset's
+  # positive class is literally named "Yes", so quote it everywhere it
+  # appears as a key or a value, here and in schema.yaml.
+  label_target_fractions:
+    "Yes": 0.035
+    "Not": 0.40
+    "noise": 0.10
+    "non-sig.": 0.465
+  # Strength of the planted sequence signal. 0 would make the task impossible
+  # and G5 would correctly fail; 1.0 would make it trivial. 0.45 leaves a task
+  # a real model beats a composition baseline on, but not by a landslide.
+  signal_strength: 0.45
+
+features:
+  aa_composition: true
+  dipeptide: true
+  physicochemical: true
+  kmer:
+    enabled: true
+    k: [3]
+    # Hashing avoids a dense 8,000-column 3-mer matrix on 1.8M rows (~58 GB
+    # dense). Width 8192 for 20^3 = 8,000 distinct 3-mers is a load factor of
+    # ~0.98, measured at 62% of k-mers sharing a bucket. 4096 was tried first
+    # and measured 85% colliding with max occupancy 9, which throws away more
+    # motif resolution than it needs to: the matrix is sparse, so the extra
+    # width costs almost nothing in memory (nnz per row is unchanged).
+    # Raise this if k=4 is ever added -- 160,000 4-mers would be badly
+    # over-loaded at this width.
+    n_hash_features: 8192
+  cdr:
+    enabled: true
+    # Try abnumber/ANARCI first (Track A already depends on ANARCI); fall back
+    # to the documented anchor heuristic when unavailable.
+    prefer_anarci: true
+  plm:
+    # OFF by default. Stage 2 only, and only after the cost/gain report the
+    # modelling plan requires. No model is downloaded without telling the user
+    # its size first.
+    enabled: false
+    checkpoint: "facebook/esm2_t12_35M_UR50D"
+    approx_download_mb: 140
+    batch_size: 32
+    # Embed cluster representatives + a stratified sample before scaling up.
+    representatives_only: true
+
+models:
+  logistic_aac:
+    C: 1.0
+    max_iter: 2000
+    class_weight: balanced
+  lightgbm:
+    objective: binary
+    n_estimators: 400
+    learning_rate: 0.05
+    num_leaves: 63
+    min_child_samples: 30
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.6
+    reg_lambda: 1.0
+    class_weight: balanced
+    n_jobs: -1
+    verbose: -1
+  cnn:
+    # Stage 2, off by default.
+    enabled: false
+    channels: 64
+    kernel_size: 7
+    epochs: 8
+    lr: 0.001
+    batch_size: 256
+
+gates:
+  g0_spec:
+    # Fields that must be resolved (sourced OR manually filled) for G0 to pass.
+    required_spec_fields: ["task_definition", "evaluation_metric", "submission_format"]
+  g1_schema:
+    max_non_canonical_sequence_fraction: 0.01
+    max_length_outlier_fraction: 0.02
+    # The card says sequences are unique. A duplicate is a schema surprise
+    # worth a WARN, not a crash.
+    warn_on_duplicate_sequences: true
+  g2_labels:
+    label_agreement_warn_below: 0.999
+    label_agreement_fail_below: 0.99
+    # Informational leakage probe: a read-count-only model scoring above this
+    # confirms `Total` correlates with the label and must stay forbidden.
+    total_only_auroc_warn_above: 0.60
+    leakage_probe_max_rows: 200000
+  g3_splits:
+    max_shared_clusters: 0
+    max_shared_sequences: 0
+    # Per-fold positive rate must stay within this absolute tolerance of the
+    # global positive rate.
+    class_ratio_tolerance: 0.02
+    # Max-identity proxy (k-mer Jaccard via MinHash) between a validation
+    # sequence and the training set. The corpus is clustered at 93%, so a
+    # cross-fold pair should sit *below* that; allow headroom for the proxy's
+    # imprecision and treat a breach as a WARN with the distribution reported.
+    identity_proxy_warn_above: 0.93
+    identity_proxy_sample_size: 2000
+    # Fraction of validation rows allowed to have a TRAINING neighbour at or
+    # above `identity_proxy_warn_above` TRUE identity (exact, not the MinHash
+    # proxy). Measured at 46.2% on the real corpus, i.e. nine times this
+    # bound: cluster grouping does not isolate near-duplicates, because
+    # USEARCH assigns greedily to centroids. Kept at 0.05 deliberately -- the
+    # threshold states what a clean split would look like, and the WARN is
+    # the pipeline telling the truth about the one it has.
+    max_fraction_near_identical_neighbours: 0.05
+  g4_sanity:
+    shuffled_label_auroc_center: 0.5
+    shuffled_label_auroc_tolerance: 0.02
+    shuffled_label_repeats: 5
+    mock_runtime_budget_seconds: 300
+  g5_performance:
+    # The best model must beat the strongest G4 baseline by this margin on the
+    # primary metric. Set from first principles, not tuned to a result.
+    min_margin_over_baseline: 0.02
+    max_fold_std: 0.08
+    bootstrap_resamples: 1000
+    # Used when SPEC.md's metric is UNKNOWN. Track A's published metric is
+    # PR-AUC, which is also the right default for a rare-positive task.
+    default_primary_metric: "auprc"
+  g6_calibration:
+    max_ece_after_calibration: 0.10
+    # Calibration must not make ECE worse than the uncalibrated model.
+    require_ece_improvement: true
+    min_rank_spearman_across_seeds: 0.90
+    # Stratified-subgroup performance drop that triggers a WARN.
+    max_subgroup_auprc_drop: 0.15
+  g7_submission:
+    # No guessing: if SPEC.md's submission_format is UNKNOWN this gate FAILS
+    # rather than emitting a file in an invented format.
+    allow_guessed_format: false
+  g9_reproducibility:
+    # Bit-for-bit on CPU; 1e-6 tolerance is allowed for GPU paths.
+    oof_max_abs_difference: 0.0
+    gpu_oof_max_abs_difference: 1.0e-6
+
+training:
+  # The card says noise/non-sig. rows get no Binary Label. Default: exclude
+  # them. The soft-negative experiment exists but is OFF.
+  include_non_sig_as_soft_negatives: false
+  soft_negative_weight: 0.3
+  # Chunk size for streaming the real 499 MB CSV into Parquet.
+  csv_chunk_rows: 200000

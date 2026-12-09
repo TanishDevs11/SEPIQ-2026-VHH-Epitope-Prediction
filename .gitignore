@@ -24,3 +24,17 @@ models/checkpoints/
 # data/reference/ artifacts are regenerable from committed inputs, so the
 # global *.parquet ignore above is intentional; splits.parquet will be
 # tracked via DVC later, not git.
+
+# ---------------------------------------------------------------------------
+# Track B (track_b/): gated SEPIQ dataset. Licence forbids redistribution, so
+# raw data, derived row-level artifacts, embeddings of real sequences, and any
+# model output containing sequences must never be committed. See
+# track_b/CLAUDE.md and the G8 repo-hygiene gate.
+# ---------------------------------------------------------------------------
+track_b/data/
+track_b/artifacts/
+track_b/cache/
+track_b/**/__pycache__/
+track_b/.pytest_cache/
+# Aggregate-only gate reports ARE tracked on purpose (reviewability); the G8
+# gate scans them for sequence-bearing content instead of ignoring them.
