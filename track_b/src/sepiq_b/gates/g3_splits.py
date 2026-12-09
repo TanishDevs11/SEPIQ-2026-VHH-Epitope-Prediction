@@ -26,6 +26,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..splits import (
+    assign_group_ids,
     check_split_integrity,
     estimate_max_identity_proxy,
     find_organizer_split,
@@ -94,6 +95,16 @@ class G3SplitGate(Gate):
 
         report = check_split_integrity(subset, y, assignment, schema=schema)
         result.details["split_integrity"] = report.as_dict()
+        result.details["grouping"] = assign_group_ids(subset, schema=schema).as_dict()
+        if report.n_singleton_groups:
+            result.messages.append(
+                f"{report.n_singleton_groups:,} labelled row(s) have no cluster id "
+                "and were each given their own singleton group "
+                f"({schema.singleton_group_prefix}<row index>). They are NOT dropped and NOT "
+                "pooled: pooling them would both force them into one fold and "
+                "assert they are 93%-identical to each other, which nothing in "
+                "the data says."
+            )
 
         # -- exact ----------------------------------------------------------
         result.measurements.append(
@@ -125,6 +136,16 @@ class G3SplitGate(Gate):
         # -- distributional --------------------------------------------------
         result.measurements.append(self.measure_info("n_splits", report.n_splits))
         result.measurements.append(self.measure_info("n_clusters", report.n_groups))
+        # Rows that arrived with no cluster each became their own group rather
+        # than being dropped or pooled into one NaN "cluster". Reported so the
+        # substitution is visible in the gate record, not just in the code.
+        result.measurements.append(
+            self.measure_info(
+                "n_singleton_groups",
+                report.n_singleton_groups,
+                "unclustered rows given their own group id; never dropped",
+            )
+        )
         result.measurements.append(self.measure_info("n_rows", report.n_rows))
         result.measurements.append(
             self.measure_info("global_positive_rate", report.global_positive_rate)

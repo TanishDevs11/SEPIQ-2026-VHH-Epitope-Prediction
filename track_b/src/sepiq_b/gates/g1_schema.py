@@ -90,6 +90,31 @@ class G1SchemaGate(Gate):
                 )
             )
 
+        # -- card vs. file naming ------------------------------------------
+        # The dataset card documents display names the files do not use
+        # (`Sequence` vs `sequence`, `Cluster size` vs `Cluster_size`, ...).
+        # Reported rather than left implicit, so that a reader comparing this
+        # repo against the card is told about the re-spelling instead of
+        # discovering it when a column lookup returns nothing.
+        renamed = schema.renamed_columns()
+        result.details["card_name_to_real_header"] = renamed
+        result.measurements.append(
+            self.measure_info(
+                "n_columns_renamed_from_card",
+                len(renamed),
+                "card display name differs from the real CSV header",
+            )
+        )
+        if renamed:
+            result.messages.append(
+                f"{len(renamed)} column(s) are spelled differently in the files "
+                "than on the dataset card: "
+                + ", ".join(f"{card!r} -> {real!r}" for card, real in sorted(renamed.items()))
+                + ". The real header wins; the card's spelling is kept in "
+                "configs/schema.yaml:card_aliases for the documentation trail. "
+                "Code reaches columns only through schema.column(<logical name>)."
+            )
+
         # -- schema provenance ---------------------------------------------
         if not schema.verified_against_real_data and context.dataset.source == "hf":
             result.messages.append(

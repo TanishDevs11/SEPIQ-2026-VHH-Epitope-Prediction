@@ -13,11 +13,33 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from sepiq_b import load_schema
+
 from sepiq_b.gates.base import GateContext, GateStatus
 from sepiq_b.gates.g2_labels import G2LabelLeakageGate
 from sepiq_b.gates.g3_splits import G3SplitGate
 from sepiq_b.gates.g4_sanity import G4SanityGate
 from sepiq_b.io import Dataset, frame_hash
+
+# Physical column names, resolved from configs/schema.yaml at import time.
+#
+# Tests must not hard-code a CSV header. The dataset card and the shipped
+# files disagree about spelling (`Sequence` vs `sequence`, `Cluster size` vs
+# `Cluster_size`, ...), so a hard-coded literal silently asserts the wrong
+# thing as soon as the other spelling appears -- which is what happened when
+# the real headers were read on 2026-12-09. Resolved at module scope rather
+# than via a fixture so that `@pytest.mark.parametrize` can use them too.
+_COLUMN = load_schema().column
+ID = _COLUMN("id")
+SEQ = _COLUMN("sequence")
+TOTAL = _COLUMN("total_reads")
+LABEL = _COLUMN("label")
+BINARY_LABEL = _COLUMN("binary_label")
+CLUSTER = _COLUMN("cluster")
+CLUSTER_NUMBER = _COLUMN("cluster_number")
+CLUSTER_SIZE = _COLUMN("cluster_size")
+BACKGROUND_IE = _COLUMN("background_ie")
+TARGET_IE = _COLUMN("target_ie")
 
 
 def _context(frame, schema, config):
@@ -94,9 +116,9 @@ def test_g2_fails_on_badly_inconsistent_labels(mock_frame, schema, config):
     """Corrupt a quarter of the labels: agreement must fall below the fail
     threshold and the message must point at the config, not the data."""
     corrupted = mock_frame.copy()
-    corrupted["Label"] = corrupted["Label"].astype(object)
+    corrupted[LABEL] = corrupted[LABEL].astype(object)
     n_bad = int(0.25 * len(corrupted))
-    corrupted.loc[corrupted.index[:n_bad], "Label"] = "noise"
+    corrupted.loc[corrupted.index[:n_bad], LABEL] = "noise"
     result = G2LabelLeakageGate().run(_context(corrupted, schema, config))
     assert result.status is GateStatus.FAIL
     assert _measurement(result, "label_agreement_rate").value < 0.99
@@ -105,8 +127,8 @@ def test_g2_fails_on_badly_inconsistent_labels(mock_frame, schema, config):
 
 def test_g2_fails_on_a_broken_binary_label(mock_frame, schema, config):
     corrupted = mock_frame.copy()
-    corrupted["Binary Label"] = corrupted["Binary Label"].astype("object")
-    corrupted.loc[corrupted.index[:40], "Binary Label"] = None
+    corrupted[BINARY_LABEL] = corrupted[BINARY_LABEL].astype("object")
+    corrupted.loc[corrupted.index[:40], BINARY_LABEL] = None
     result = G2LabelLeakageGate().run(_context(corrupted, schema, config))
     assert result.status is GateStatus.FAIL
     assert _measurement(result, "n_binary_label_violations").value > 0
@@ -115,14 +137,14 @@ def test_g2_fails_on_a_broken_binary_label(mock_frame, schema, config):
 def test_g2_skips_the_probe_without_a_read_count_column(mock_frame, schema, config):
     """A missing optional column must degrade gracefully, not crash the gate."""
     result = G2LabelLeakageGate().run(
-        _context(mock_frame.drop(columns=["Total"]), schema, config)
+        _context(mock_frame.drop(columns=[TOTAL]), schema, config)
     )
     assert _measurement(result, "total_only_auroc").status is GateStatus.SKIPPED
 
 
 def test_g2_details_contain_no_sequences(pipeline_run, mock_frame):
     blob = str(pipeline_run["g2"].as_dict())
-    for sequence in mock_frame["Sequence"].head(10):
+    for sequence in mock_frame[SEQ].head(10):
         assert sequence not in blob
 
 
@@ -182,13 +204,13 @@ def test_g3_fails_when_a_grouped_split_is_impossible(mock_frame, schema, config)
     """One cluster cannot be split into five folds; the gate must say so
     rather than producing degenerate folds."""
     single_cluster = mock_frame.copy()
-    single_cluster["Cluster"] = "Cluster_000000"
+    single_cluster[CLUSTER] = "Cluster_000000"
     result = G3SplitGate().run(_context(single_cluster, schema, config))
     assert result.status is GateStatus.FAIL
 
 
 def test_g3_fails_with_only_one_class(mock_frame, schema, config):
-    one_class = mock_frame[mock_frame["Label"] != "Yes"].copy()
+    one_class = mock_frame[mock_frame[LABEL] != "Yes"].copy()
     result = G3SplitGate().run(_context(one_class, schema, config))
     assert result.status is GateStatus.FAIL
     assert any("only one class" in m for m in result.messages)

@@ -40,6 +40,19 @@ def config():
 
 
 @pytest.fixture(scope="session")
+def col(schema):
+    """Logical column name -> the real CSV header.
+
+    Tests index DataFrames through this rather than hard-coding a header. The
+    dataset card and the shipped files disagree about spelling (`Sequence` vs
+    `sequence`, `Cluster size` vs `Cluster_size`, ...), and a test that
+    hard-codes either one asserts the wrong thing the moment the other
+    appears -- which is exactly what happened when the real headers arrived.
+    """
+    return schema.column
+
+
+@pytest.fixture(scope="session")
 def mock_frame(config):
     """A small synthetic corpus with the real schema and real label logic."""
     from make_mock_data import generate_corpus

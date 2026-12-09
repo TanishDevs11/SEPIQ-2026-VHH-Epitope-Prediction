@@ -46,6 +46,92 @@ PROXY_K = 5
 
 
 @dataclass
+class GroupAssignment:
+    """Group ids for every row, and how many had to be invented.
+
+    ``n_singletons`` is the count of rows that arrived with no cluster and were
+    given one of their own. It is carried here rather than recomputed so that
+    G3 reports the real number instead of a reader having to trust that the
+    substitution happened.
+    """
+
+    group_of_row: np.ndarray
+    n_rows: int
+    n_singletons: int
+    n_groups: int
+    singleton_prefix: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "n_rows": self.n_rows,
+            "n_singleton_groups": self.n_singletons,
+            "n_groups": self.n_groups,
+            "singleton_prefix": self.singleton_prefix,
+        }
+
+
+def assign_group_ids(
+    frame: pd.DataFrame, schema: SchemaConfig | None = None
+) -> GroupAssignment:
+    """Cluster id per row, with a singleton group for every unclustered row.
+
+    104 rows of the real corpus have null ``Cluster``, ``#Cluster`` and
+    ``Cluster_size`` together. Three things could be done with them and only
+    one is defensible:
+
+    * **Drop them.** Silent data loss, and the licence-bound corpus is the only
+      one we get. Refused: ``CLAUDE.md`` forbids dropping rows quietly, and
+      104 unexplained rows is exactly the kind of fact that should survive to
+      a report.
+    * **Pool them into one group.** This is the trap. A single ``NaN`` group
+      makes all 104 one "cluster", which (a) forces them all into the same
+      fold and (b) asserts they are 93%-identical to each other, which nothing
+      in the data says.
+    * **One singleton group each.** An unclustered sequence has no *known*
+      93%-identity neighbours, so the conservative reading is that it is its
+      own cluster. It can then land in any fold without carrying a relative
+      across the train/validation line.
+
+    The third is what this does. Ids are ``singleton_<positional row index>``,
+    unique within ``frame`` by construction, and deterministic for a given
+    frame (positional, so it does not depend on a pandas index being preserved
+    through an earlier filter).
+    """
+    schema = schema or load_schema()
+    cluster_column = schema.column("cluster")
+    prefix = schema.singleton_group_prefix
+
+    if cluster_column not in frame.columns:
+        raise KeyError(
+            f"frame has no {cluster_column!r} column; a grouped split needs the "
+            "cluster id. Features come from the sequence alone, but the SPLIT "
+            "cannot be built without the grouping variable."
+        )
+
+    raw = frame[cluster_column]
+    # astype(object) first: a categorical column refuses an unseen fill value,
+    # and `Cluster` is dictionary-encoded in the Parquet cache.
+    groups = raw.astype(object)
+    missing = raw.isna().to_numpy()
+    if missing.any():
+        positions = np.flatnonzero(missing)
+        replacements = [f"{prefix}{int(pos)}" for pos in positions]
+        groups = groups.to_numpy(dtype=object).copy()
+        groups[positions] = replacements
+    else:
+        groups = groups.to_numpy(dtype=object)
+
+    group_of_row = np.asarray([str(g) for g in groups], dtype=object)
+    return GroupAssignment(
+        group_of_row=group_of_row,
+        n_rows=int(len(frame)),
+        n_singletons=int(missing.sum()),
+        n_groups=int(len(np.unique(group_of_row))),
+        singleton_prefix=prefix,
+    )
+
+
+@dataclass
 class FoldAssignment:
     """Which fold each row belongs to, plus everything needed to audit it."""
 
@@ -54,6 +140,11 @@ class FoldAssignment:
     group_column: str
     label_column: str
     holdout_fold: int
+    # The group ids actually used, including the invented singletons. Carried
+    # so that every later check groups by exactly what the splitter grouped
+    # by -- re-reading the cluster column would silently use NaN groups again.
+    group_of_row: np.ndarray | None = None
+    n_singleton_groups: int = 0
 
     @property
     def n_rows(self) -> int:
@@ -102,7 +193,8 @@ def make_grouped_folds(
     seed = int(config["seed"] if seed is None else seed)
 
     group_column = schema.column("cluster")
-    groups = frame[group_column].to_numpy()
+    grouping = assign_group_ids(frame, schema=schema)
+    groups = grouping.group_of_row
     y = np.asarray(labels).astype(int)
 
     if len(groups) != len(y):
@@ -133,6 +225,8 @@ def make_grouped_folds(
         group_column=group_column,
         label_column=schema.column("binary_label"),
         holdout_fold=int(cv_config["holdout_fold"]),
+        group_of_row=groups,
+        n_singleton_groups=grouping.n_singletons,
     )
 
 
@@ -146,6 +240,7 @@ class SplitIntegrityReport:
     n_rows: int
     n_splits: int
     n_groups: int
+    n_singleton_groups: int
     shared_clusters: int
     shared_sequences: int
     global_positive_rate: float
@@ -160,6 +255,7 @@ class SplitIntegrityReport:
             "n_rows": self.n_rows,
             "n_splits": self.n_splits,
             "n_groups": self.n_groups,
+            "n_singleton_groups": self.n_singleton_groups,
             "shared_clusters": self.shared_clusters,
             "shared_sequences": self.shared_sequences,
             "global_positive_rate": self.global_positive_rate,
@@ -185,7 +281,15 @@ def check_split_integrity(
     """
     schema = schema or load_schema()
     sequence_column = schema.column("sequence")
-    groups = frame[assignment.group_column].to_numpy()
+    # Group by what the splitter grouped by, singletons included. Re-reading
+    # the cluster column here would reintroduce the NaN group the splitter was
+    # built to avoid, and the overlap count would then be measured against a
+    # grouping nothing was split on.
+    groups = (
+        assignment.group_of_row
+        if assignment.group_of_row is not None
+        else assign_group_ids(frame, schema=schema).group_of_row
+    )
     sequences = frame[sequence_column].to_numpy()
     y = np.asarray(labels).astype(int)
     folds = assignment.fold_of_row
@@ -218,6 +322,7 @@ def check_split_integrity(
         n_rows=int(len(frame)),
         n_splits=assignment.n_splits,
         n_groups=int(len(np.unique(groups))),
+        n_singleton_groups=int(assignment.n_singleton_groups),
         shared_clusters=shared_clusters,
         shared_sequences=shared_sequences,
         global_positive_rate=global_rate,

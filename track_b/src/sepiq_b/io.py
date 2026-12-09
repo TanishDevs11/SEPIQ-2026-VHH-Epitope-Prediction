@@ -32,7 +32,14 @@ from typing import Any, Iterator
 import numpy as np
 import pandas as pd
 
-from . import DATA_DIR, RAW_DIR, SchemaConfig, load_pipeline_config, load_schema
+from . import (
+    DATA_DIR,
+    PROCESSED_DIR,
+    RAW_DIR,
+    SchemaConfig,
+    load_pipeline_config,
+    load_schema,
+)
 
 HF_DATASET_ID = "sepiq-2026/SEPIQ-2026-training-data-Track-B"
 
@@ -41,7 +48,18 @@ MOCK_TABLE = MOCK_DIR / "mock_corpus.parquet"
 MOCK_METADATA = MOCK_DIR / "mock_metadata.json"
 
 INTERIM_DIR = DATA_DIR / "interim"
-REAL_PARQUET = INTERIM_DIR / "avida_hher2.parquet"
+
+# The one-time conversion of the real corpus. Both files are gitignored with
+# the rest of track_b/data/, which is load-bearing (CLAUDE.md rule 1).
+#
+# Two Parquet files rather than one, because the two access patterns are
+# genuinely different: the full table is 1.84M rows and is read for schema,
+# label and leakage checks, while every model only ever sees the 19,367 rows
+# with a binary label. Writing the small one once means the modelling path
+# never pays for loading the other 99% (~1.8M rows) just to filter them out.
+REAL_PARQUET = PROCESSED_DIR / "avida_hher2.parquet"
+LABELED_PARQUET = PROCESSED_DIR / "labeled.parquet"
+PROCESSED_METADATA = PROCESSED_DIR / "processed_metadata.json"
 
 VALID_SOURCES = ("mock", "hf")
 
@@ -315,6 +333,78 @@ def csv_to_parquet(
     return parquet_path
 
 
+def write_labeled_parquet(
+    frame: pd.DataFrame,
+    schema: SchemaConfig | None = None,
+    path: Path | None = None,
+) -> tuple[Path, int]:
+    """Write the supervised subset -- rows with ``binary_label`` in {0, 1}.
+
+    The card assigns ``binary_label`` to ``Yes``/``Not`` only and calls the
+    rest "pending", so this subset *is* the supervised corpus; everything a
+    model trains on comes from here. Selecting on ``binary_label`` rather than
+    on ``label`` is deliberate: it is the column whose own definition draws the
+    line, so the file cannot drift from the card's definition of "labelled".
+
+    Returns ``(path, n_rows)``.
+    """
+    schema = schema or load_schema()
+    path = path or LABELED_PARQUET
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    binary_column = schema.column("binary_label")
+    values = pd.to_numeric(frame[binary_column], errors="coerce")
+    mask = values.isin([0, 1])
+    subset = frame.loc[mask].copy()
+    subset[binary_column] = values.loc[mask].astype("int8")
+    subset.to_parquet(path, index=False, compression="zstd")
+    return path, int(len(subset))
+
+
+def write_processed_metadata(
+    raw_csv: Path,
+    raw_sha256: str,
+    n_rows: int,
+    n_labeled_rows: int,
+    columns: list[str],
+    schema: SchemaConfig | None = None,
+    path: Path | None = None,
+) -> Path:
+    """Record what the Parquet files were built from.
+
+    The raw CSV's SHA-256 goes in here so that a later run can tell whether
+    the Parquet cache still corresponds to the file the organisers published,
+    rather than trusting a filename and a modification time. G9's
+    reproducibility check reads it.
+    """
+    schema = schema or load_schema()
+    path = path or PROCESSED_METADATA
+    path.parent.mkdir(parents=True, exist_ok=True)
+    import datetime as _dt
+
+    payload = {
+        "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+        "source": "hf",
+        "dataset_id": HF_DATASET_ID,
+        "raw_file": raw_csv.name,
+        "raw_sha256": raw_sha256,
+        "n_rows": int(n_rows),
+        "n_labeled_rows": int(n_labeled_rows),
+        "n_columns": len(columns),
+        "columns": list(columns),
+        "full_parquet": REAL_PARQUET.name,
+        "labeled_parquet": LABELED_PARQUET.name,
+        "categorical_columns": _categorical_columns(schema),
+        "schema_headers_read_date": schema.headers_read_date,
+        "note": (
+            "Derived from the gated SEPIQ Track B dataset. Row-level data: "
+            "never commit, never redistribute (CLAUDE.md rule 1)."
+        ),
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
 def load_hf(
     schema: SchemaConfig | None = None,
     rebuild_parquet: bool = False,
@@ -334,7 +424,8 @@ def load_hf(
         if not raw_csv.exists():
             raise DataSourceError(ACCESS_MESSAGE)
 
-    if rebuild_parquet or not REAL_PARQUET.exists():
+    built_now = rebuild_parquet or not REAL_PARQUET.exists()
+    if built_now:
         csv_to_parquet(raw_csv, REAL_PARQUET, schema=schema)
 
     if nrows is not None:
@@ -349,6 +440,24 @@ def load_hf(
     # Hash the raw CSV, not the Parquet: the CSV is the organisers' artifact
     # and its digest is what G9 records for reproducibility.
     raw_digest = sha256_file(raw_csv)
+
+    # Derive the supervised subset and the metadata whenever the full Parquet
+    # was just built, or whenever either is missing -- so a cache from before
+    # these two existed is completed rather than silently skipped.
+    if built_now or not LABELED_PARQUET.exists() or not PROCESSED_METADATA.exists():
+        if nrows is not None:
+            full = pd.read_parquet(REAL_PARQUET)
+        else:
+            full = frame
+        _, n_labeled = write_labeled_parquet(full, schema=schema)
+        write_processed_metadata(
+            raw_csv=raw_csv,
+            raw_sha256=raw_digest,
+            n_rows=len(full),
+            n_labeled_rows=n_labeled,
+            columns=list(full.columns),
+            schema=schema,
+        )
 
     return Dataset(
         frame=frame,
