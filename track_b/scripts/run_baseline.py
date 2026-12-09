@@ -56,7 +56,8 @@ from sepiq_b.io import DataSourceError, load_dataset  # noqa: E402
 from sepiq_b.models.baselines import build_model, matrix_for_model  # noqa: E402
 from sepiq_b.eval.metrics import compute_metrics  # noqa: E402
 from sepiq_b.splits import (  # noqa: E402
-    assign_group_ids,
+    GROUPING_LINKAGE,
+    GROUPING_RELEASED,
     label_to_binary,
     make_grouped_folds,
     near_duplicate_audit,
@@ -83,6 +84,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=int,
         default=None,
         help="bootstrap resamples (default: gates.g5_performance.bootstrap_resamples)",
+    )
+    parser.add_argument(
+        "--grouping",
+        choices=(GROUPING_RELEASED, GROUPING_LINKAGE),
+        default=None,
+        help=(
+            "what the CV groups are (default: cv.grouping in pipeline.yaml). "
+            f"{GROUPING_RELEASED!r} is the corpus's own Cluster column and "
+            f"leaks near-duplicates across folds; {GROUPING_LINKAGE!r} is the "
+            "single-linkage closure at >=93%% identity and does not. Pass it "
+            "explicitly only to reproduce the comparison between the two."
+        ),
     )
     parser.add_argument("--md-out", type=Path, default=None)
     parser.add_argument("--json-out", type=Path, default=None)
@@ -117,20 +130,30 @@ def main(argv: list[str] | None = None) -> int:
     subset, y, weights = label_to_binary(
         dataset.frame, schema=schema, include_non_sig=include_soft
     )
-    grouping = assign_group_ids(subset, schema=schema)
-    assignment = make_grouped_folds(subset, y, schema=schema, config=config)
+    # One grouping, computed once and used for the folds AND for the cluster
+    # bootstrap below. Deriving the bootstrap's groups from a second call would
+    # let the two drift apart, which silently widens or narrows every CI.
+    assignment = make_grouped_folds(
+        subset, y, schema=schema, config=config, grouping=args.grouping
+    )
     prevalence = float(y.mean())
+    n_groups = int(len(np.unique(assignment.group_of_row)))
 
     print(
         f"  labelled rows: {len(subset):,}  positives: {int(y.sum()):,} "
         f"({prevalence:.4f} prevalence)"
     )
     print(
-        f"  clusters: {grouping.n_groups:,} "
-        f"({grouping.n_singletons:,} singleton groups from unclustered rows)"
+        f"  grouping: {assignment.grouping} ({assignment.group_column}) - "
+        f"{n_groups:,} groups, {assignment.n_singleton_groups:,} holding one row"
     )
+    if assignment.grouping == GROUPING_RELEASED:
+        print(
+            "  WARNING: the released Cluster column leaks near-duplicates "
+            "across folds (measured 46.2%). Numbers below are inflated."
+        )
     print(
-        f"  folds: {assignment.n_splits} grouped by cluster, "
+        f"  folds: {assignment.n_splits} grouped by {assignment.grouping}, "
         f"hold-out fold {assignment.holdout_fold} excluded from CV"
     )
 
@@ -166,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # -- the models ---------------------------------------------------------
     results: dict[str, Any] = {}
-    groups = grouping.group_of_row
+    groups = assignment.group_of_row
     for name in MODELS:
         model = build_model(name, seed=seed, config=config)
         model_matrix = matrix_for_model(
@@ -226,8 +249,11 @@ def main(argv: list[str] | None = None) -> int:
         "n_rows_labelled": int(len(subset)),
         "n_positive": int(y.sum()),
         "prevalence": prevalence,
-        "n_clusters": grouping.n_groups,
-        "n_singleton_groups": grouping.n_singletons,
+        "grouping": assignment.grouping,
+        "group_column": assignment.group_column,
+        "grouping_identity_threshold": assignment.identity_threshold,
+        "n_clusters": n_groups,
+        "n_singleton_groups": assignment.n_singleton_groups,
         "n_splits": assignment.n_splits,
         "holdout_fold": assignment.holdout_fold,
         "n_features": int(matrix.shape[1]),
@@ -326,50 +352,79 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "split — it would mean information is reaching the model through the "
         "plumbing, and the metrics below would be void.",
         "",
-        "## The caveat that governs every number below",
+        "## How the split was built, and what it is worth",
         "",
     ]
     audit = payload.get("near_duplicate_audit", {})
     nn = payload.get("nearest_neighbour_reference", {})
+    grouping = payload.get("grouping", "unknown")
+    lines += [
+        f"Groups: **`{grouping}`** (`{payload.get('group_column')}`) — "
+        f"{payload.get('n_clusters', 0):,} groups over "
+        f"{payload.get('n_rows_labelled', 0):,} labelled rows, "
+        f"{payload.get('n_singleton_groups', 0):,} of them holding a single row.",
+        "",
+    ]
     if audit.get("computed"):
         fraction = audit["fraction_with_near_identical_training_neighbour"]
         lines += [
-            f"**{fraction:.1%} of validation rows have a *training* neighbour at "
+            f"**{fraction:.2%} of validation rows have a *training* neighbour at "
             f"≥{audit['identity_threshold']:.0%} true sequence identity** "
             f"({audit['n_with_near_identical_training_neighbour']:,} of "
             f"{audit['n_validation_rows_scored']:,}). Median nearest-neighbour "
-            f"identity is {audit['identity_median']:.3f}; the maximum is "
+            f"identity {audit['identity_median']:.3f}, maximum "
             f"{audit['identity_max']:.3f}.",
             "",
-            "The folds are genuinely clean in the sense G3 asserts: zero "
-            "clusters and zero sequences span folds. That is not enough. "
-            "USEARCH assigns sequences greedily to centroids, so two sequences "
-            "can each sit below 93% identity to *their own* centroid while "
-            "being well above 93% identical to *each other* — landing in "
-            "different clusters, and therefore in different folds.",
-            "",
         ]
-        if nn:
+        if fraction <= 0.0 and grouping == "linkage":
             lines += [
-                f"What that is worth: a **1-nearest-neighbour lookup** — no "
-                f"fitting, just \"copy the most similar training sequence's "
-                f"label\" — scores **AUPRC {nn['auprc']:.4f} / AUROC "
-                f"{nn['auroc']:.4f} / MCC {nn['mcc']:.4f}**. Read every model "
-                "below against that, not against the prevalence floor. A model "
-                "is only demonstrating learned sequence determinants to the "
-                "extent it beats the lookup.",
+                "That zero is structural, not lucky. The groups are the "
+                "connected components of the ≥" 
+                f"{audit['identity_threshold']:.0%} identity relation, so a "
+                "validation row with a training neighbour above the threshold "
+                "cannot exist — the two would be in the same component and "
+                "therefore the same fold. G3 FAILS if this number is ever "
+                "non-zero under this grouping, because that would mean the "
+                "splitter and the audit disagree about identity.",
+                "",
+                "The released `Cluster` column does **not** have this property. "
+                "It comes from greedy centroid assignment, which is not "
+                "transitive: two sequences can each sit below 93% identity to "
+                "*their own* centroid while being well above 93% identical to "
+                "*each other*, landing in different clusters and so in "
+                "different folds. Under that grouping the same measurement "
+                "read 46.2%.",
                 "",
             ]
-        lines += [
-            f"Method: {audit['method']}",
-            "",
-            "**The fix is not to relax this measurement.** It is to re-cluster "
-            "for the split — single-linkage at ≥93%, or a lower identity "
-            "threshold — so that near-duplicates share a fold. Until then "
-            "these numbers are an upper bound on generalisation to novel "
-            "VHH families, not an estimate of it.",
-            "",
-        ]
+        else:
+            lines += [
+                "The folds are clean in the sense G3 asserts — zero groups "
+                "and zero sequences span folds — and that is **not enough** "
+                "here. Greedy centroid clustering is not transitive, so two "
+                "sequences can each sit below 93% identity to *their own* "
+                "centroid while being well above 93% identical to *each "
+                "other*, landing in different clusters and therefore in "
+                "different folds.",
+                "",
+                "**The fix is not to relax this measurement.** It is "
+                "`cv.grouping: linkage` — single-linkage components at "
+                "≥93% identity — which makes this number zero by "
+                "construction. Until then these numbers are an upper bound on "
+                "generalisation to novel VHH families, not an estimate of it.",
+                "",
+            ]
+        if nn:
+            lines += [
+                f"The memorisation reference: a **1-nearest-neighbour lookup** "
+                f"— no fitting, just \"copy the most similar training "
+                f"sequence's label\" — scores **AUPRC {nn['auprc']:.4f} / "
+                f"AUROC {nn['auroc']:.4f} / MCC {nn['mcc']:.4f}** on this same "
+                "split. Read every model below against that as well as against "
+                "the prevalence floor: the margin over the lookup is the part "
+                "that is learned rather than recalled.",
+                "",
+            ]
+        lines += [f"Method: {audit['method']}", ""]
     lines += [
         "## Pooled out-of-fold metrics",
         "",

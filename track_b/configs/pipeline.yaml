@@ -7,9 +7,34 @@ seed: 20261129
 seeds: [20261129, 7, 1337]
 
 cv:
-  # StratifiedGroupKFold with groups = 93%-identity cluster id. Non-negotiable:
-  # the corpus is 93%-clustered, so a random split puts near-identical
-  # sequences on both sides and inflates every metric.
+  # StratifiedGroupKFold. Non-negotiable: the corpus is highly redundant, so a
+  # random split puts near-identical sequences on both sides and inflates every
+  # metric.
+  #
+  # `grouping` chooses WHAT the groups are, and it is the most consequential
+  # setting in this file:
+  #
+  #   released_cluster -- the corpus's own `Cluster` column (greedy centroid
+  #     clustering at 93%). Insufficient, and measurably so: greedy centroid
+  #     assignment is not transitive, so two sequences in different clusters
+  #     can still be >=93% identical. Measured 2026-12-09 on the 19,367
+  #     labelled rows: 46.2% of validation rows had a training neighbour at
+  #     >=93% true identity. Every metric computed on that split is a mix of
+  #     generalisation and recall.
+  #
+  #   linkage -- single-linkage connected components at
+  #     `linkage_identity_threshold` (sepiq_b/linkage.py). A transitive
+  #     closure, so the near-duplicate rate is zero by construction rather
+  #     than by measurement. Its failure mode is chaining into one giant
+  #     component; measured on this corpus it does not occur (8,468
+  #     components, largest 922 rows = 4.8%, which fits inside a 1/5 fold).
+  #     `make_grouped_folds` refuses the split if that ever stops being true.
+  #
+  # Default is `linkage`, changed from `released_cluster` on 2026-12-09. The
+  # released grouping remains selectable so the two can be compared, which is
+  # how the 46.2% was measured and how reports/cv_metrics.md shows both.
+  grouping: linkage
+  linkage_identity_threshold: 0.93
   n_splits: 5
   shuffle: true
   # One fold is additionally reserved as a frozen hold-out, mirroring Track A's

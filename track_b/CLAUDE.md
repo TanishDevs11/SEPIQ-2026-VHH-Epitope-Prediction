@@ -94,13 +94,38 @@ from `Sequence` alone, and every model gets its matrix through
 `features/matrix.py::build_feature_matrix`, which asserts the forbidden set is
 absent. Do not add a second path into a model.
 
-## 8. Splits are grouped by cluster, always
+## 8. Splits are grouped, and the released cluster column is not enough
 
-The corpus is clustered at 93% identity. A random split puts near-identical
-sequences on both sides and inflates every metric. Use
-`splits.py::make_grouped_folds` (StratifiedGroupKFold, groups = cluster id).
-The G3 gate asserts zero shared clusters and zero shared sequences across
-folds.
+A random split puts near-identical sequences on both sides and inflates every
+metric. Always split with `splits.py::make_grouped_folds`
+(StratifiedGroupKFold). The G3 gate asserts zero shared groups and zero shared
+sequences across folds.
+
+**Which groups, though, is the load-bearing question.** The corpus ships a
+`Cluster` column from greedy centroid clustering at 93% identity. Grouping by
+it is *not* sufficient, and that was measured, not guessed: greedy centroid
+assignment is not transitive, so two sequences can each sit below 93% identity
+to their own centroid while being well above 93% identical to each other,
+which puts near-duplicates in different clusters and therefore different
+folds. On 2026-12-09, 46.3% of validation rows had a training neighbour at
+>=93% true identity under that grouping, and a no-fitting 1-nearest-neighbour
+lookup scored AUPRC 0.9204 against LightGBM's 0.9661.
+
+So the default is `cv.grouping: linkage` — single-linkage connected components
+at >=93% identity (`sepiq_b/linkage.py`), which is the transitive closure of
+the relation and therefore makes the near-duplicate rate **zero by
+construction**. Under it the same lookup scores 0.5107 and LightGBM 0.8000.
+`reports/split_comparison.md` holds the full side-by-side.
+
+Two rules follow:
+
+- Do not report a metric computed under `released_cluster` grouping without
+  saying so. G3 WARNs on it and `run_baseline.py` prints a warning.
+- `true_identity` is the **symmetrised** SequenceMatcher ratio. Do not
+  "simplify" it back to a single call: `ratio(a, b) != ratio(b, a)` for 70% of
+  this corpus's unequal-length pairs, which is enough to break the linkage
+  guarantee. `tests/test_linkage.py` checks this, and checks the whole
+  grouping against brute force.
 
 ## 9. Memory discipline on the real data
 

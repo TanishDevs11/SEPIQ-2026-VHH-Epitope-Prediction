@@ -10,6 +10,8 @@ data proves nothing.
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import pytest
 
@@ -205,7 +207,12 @@ def test_g3_fails_when_a_grouped_split_is_impossible(mock_frame, schema, config)
     rather than producing degenerate folds."""
     single_cluster = mock_frame.copy()
     single_cluster[CLUSTER] = "Cluster_000000"
-    result = G3SplitGate().run(_context(single_cluster, schema, config))
+    # Pinned to the released grouping: the condition under test is "the
+    # cluster column offers one group". Linkage grouping derives groups from
+    # the sequences, so it would not be degenerate here.
+    released = copy.deepcopy(config)
+    released["cv"]["grouping"] = "released_cluster"
+    result = G3SplitGate().run(_context(single_cluster, schema, released))
     assert result.status is GateStatus.FAIL
 
 

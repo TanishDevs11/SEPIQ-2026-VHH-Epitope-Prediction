@@ -7,9 +7,25 @@ neighbour rather than generalising, and every metric comes out inflated. On
 this corpus the effect is large, because cluster members are generated (and in
 reality selected) as close variants of one founder.
 
-So: groups are always the cluster id, and the splitter is
-``StratifiedGroupKFold`` -- grouped so a cluster never straddles the line,
-stratified so a rare positive class (~3.5%) does not vanish from a fold.
+So: groups are never the raw row, and the splitter is ``StratifiedGroupKFold``
+-- grouped so related sequences never straddle the line, stratified so the
+minority class does not vanish from a fold.
+
+**Two groupings exist, and the choice matters more than anything else here.**
+
+``released_cluster`` uses the corpus's own ``Cluster`` column. It is what the
+dataset ships and it is *not sufficient*: that column comes from greedy
+centroid clustering, which is not transitive, so two sequences in different
+clusters can still be more than 93% identical to each other. Measured on the
+labelled corpus on 2026-12-09: 46.2% of validation rows had a training
+neighbour at >=93% true identity under this grouping.
+
+``linkage`` uses single-linkage connected components at >=93% identity
+(:mod:`sepiq_b.linkage`). Being a transitive closure, it makes the
+near-duplicate rate zero *by construction* rather than by measurement. The
+risk it carries is chaining into one giant component; on this corpus that does
+not happen -- 8,468 components, the largest holding 922 rows (4.8%), which fits
+inside a 1/5 fold. ``configs/pipeline.yaml: cv.grouping`` selects it.
 
 This mirrors Track A's own decision (``../src/splitting.py``), which measured a
 5x reduction in cross-partition near-duplicate leakage from clustered vs.
@@ -44,6 +60,11 @@ from . import SchemaConfig, load_pipeline_config, load_schema
 # sequences share almost none.
 PROXY_K = 5
 
+# The two groupings `assign_group_ids` understands. See the module docstring.
+GROUPING_RELEASED = "released_cluster"
+GROUPING_LINKAGE = "linkage"
+GROUPINGS = (GROUPING_RELEASED, GROUPING_LINKAGE)
+
 
 @dataclass
 class GroupAssignment:
@@ -60,18 +81,27 @@ class GroupAssignment:
     n_singletons: int
     n_groups: int
     singleton_prefix: str
+    grouping: str = GROUPING_RELEASED
+    identity_threshold: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "n_rows": self.n_rows,
             "n_singleton_groups": self.n_singletons,
             "n_groups": self.n_groups,
             "singleton_prefix": self.singleton_prefix,
+            "grouping": self.grouping,
         }
+        if self.identity_threshold is not None:
+            payload["identity_threshold"] = self.identity_threshold
+        return payload
 
 
 def assign_group_ids(
-    frame: pd.DataFrame, schema: SchemaConfig | None = None
+    frame: pd.DataFrame,
+    schema: SchemaConfig | None = None,
+    grouping: str = GROUPING_RELEASED,
+    identity_threshold: float = 0.93,
 ) -> GroupAssignment:
     """Cluster id per row, with a singleton group for every unclustered row.
 
@@ -96,8 +126,22 @@ def assign_group_ids(
     unique within ``frame`` by construction, and deterministic for a given
     frame (positional, so it does not depend on a pandas index being preserved
     through an earlier filter).
+
+    With ``grouping="linkage"`` the released cluster column is not consulted at
+    all. Groups are single-linkage connected components at
+    ``identity_threshold`` over the sequence column, which removes the need for
+    a singleton substitution: an unclustered row is simply a component of one,
+    and ``n_singletons`` then counts components of size one rather than rows
+    with missing cluster metadata. The distinction is recorded in
+    ``grouping`` so a report cannot confuse the two.
     """
     schema = schema or load_schema()
+    if grouping not in GROUPINGS:
+        raise ValueError(f"grouping must be one of {GROUPINGS}, got {grouping!r}")
+
+    if grouping == GROUPING_LINKAGE:
+        return _linkage_group_ids(frame, schema, identity_threshold)
+
     cluster_column = schema.column("cluster")
     prefix = schema.singleton_group_prefix
 
@@ -128,7 +172,94 @@ def assign_group_ids(
         n_singletons=int(missing.sum()),
         n_groups=int(len(np.unique(group_of_row))),
         singleton_prefix=prefix,
+        grouping=GROUPING_RELEASED,
     )
+
+
+# Single-linkage components are ~40 s on 19k sequences, and several gates plus
+# the baseline all want the same answer within one run. Cached on disk under the
+# gitignored processed directory, keyed by the content of the sequence column so
+# a different corpus can never collide with a stored result.
+_LINKAGE_MEMO: dict[tuple[str, float], np.ndarray] = {}
+
+# Folded into the cache key. Bump it whenever `true_identity` changes meaning,
+# or a stored grouping computed under the old definition will be reused in
+# silence -- which is how a split stops matching the audit that validates it.
+# v2: `true_identity` symmetrised (max over both argument orders).
+_IDENTITY_DEFINITION_VERSION = "v2"
+
+
+def _sequence_digest(sequences: np.ndarray) -> str:
+    digest = hashlib.sha256()
+    digest.update(_IDENTITY_DEFINITION_VERSION.encode("ascii"))
+    for text in sequences:
+        digest.update(str(text).encode("ascii", "replace"))
+        digest.update(b"\n")
+    return digest.hexdigest()[:16]
+
+
+def _linkage_group_ids(
+    frame: pd.DataFrame, schema: SchemaConfig, identity_threshold: float
+) -> GroupAssignment:
+    """Groups = single-linkage components at ``identity_threshold``.
+
+    Deliberately keyed and cached on the sequence content rather than on a row
+    count or a file path: a cached grouping applied to the wrong rows would be
+    a silent leak, which is the exact failure this grouping exists to prevent.
+    """
+    from .linkage import single_linkage_components
+
+    sequence_column = schema.column("sequence")
+    if sequence_column not in frame.columns:
+        raise KeyError(
+            f"frame has no {sequence_column!r} column; linkage grouping is "
+            "computed from the sequences themselves."
+        )
+    sequences = frame[sequence_column].astype(str).to_numpy()
+    key = (_sequence_digest(sequences), float(identity_threshold))
+
+    labels = _LINKAGE_MEMO.get(key)
+    if labels is None:
+        cache_path = _linkage_cache_path(key)
+        if cache_path is not None and cache_path.exists():
+            cached = pd.read_parquet(cache_path)
+            labels = cached["linkage_group"].to_numpy()
+            if len(labels) != len(sequences):  # pragma: no cover - defensive
+                labels = None
+        if labels is None:
+            labels = single_linkage_components(
+                sequences, threshold=identity_threshold
+            ).labels
+            if cache_path is not None:
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                pd.DataFrame({"linkage_group": labels}).to_parquet(
+                    cache_path, index=False
+                )
+        _LINKAGE_MEMO[key] = labels
+
+    group_of_row = np.asarray(
+        [f"link{int(round(identity_threshold * 100))}_{int(v)}" for v in labels],
+        dtype=object,
+    )
+    sizes = np.bincount(np.asarray(labels, dtype=np.int64))
+    return GroupAssignment(
+        group_of_row=group_of_row,
+        n_rows=int(len(frame)),
+        n_singletons=int((sizes == 1).sum()),
+        n_groups=int(len(sizes)),
+        singleton_prefix=f"link{int(round(identity_threshold * 100))}_",
+        grouping=GROUPING_LINKAGE,
+        identity_threshold=float(identity_threshold),
+    )
+
+
+def _linkage_cache_path(key: tuple[str, float]):
+    try:
+        from . import PROCESSED_DIR
+    except ImportError:  # pragma: no cover - defensive
+        return None
+    digest, threshold = key
+    return PROCESSED_DIR / f"linkage_{int(round(threshold * 100))}_{digest}.parquet"
 
 
 @dataclass
@@ -145,6 +276,11 @@ class FoldAssignment:
     # by -- re-reading the cluster column would silently use NaN groups again.
     group_of_row: np.ndarray | None = None
     n_singleton_groups: int = 0
+    # Which grouping produced ``group_of_row``: "released_cluster" or
+    # "linkage". Carried into every report, because two runs with the same
+    # seed and different groupings are not comparable and must not look it.
+    grouping: str = GROUPING_RELEASED
+    identity_threshold: float | None = None
 
     @property
     def n_rows(self) -> int:
@@ -179,22 +315,38 @@ def make_grouped_folds(
     config: dict[str, Any] | None = None,
     n_splits: int | None = None,
     seed: int | None = None,
+    grouping: str | None = None,
 ) -> FoldAssignment:
-    """Assign every row a fold, grouped by cluster and stratified by label.
+    """Assign every row a fold, grouped by sequence relatedness and stratified
+    by label.
 
     ``labels`` must be the binary target (1 binder / 0 non-binder) for the rows
     of ``frame``. Rows are not reordered; the returned array is positional and
     aligned to ``frame``.
+
+    ``grouping`` defaults to ``cv.grouping`` in ``configs/pipeline.yaml``. See
+    the module docstring for why the released cluster column is not enough.
     """
     schema = schema or load_schema()
     config = config or load_pipeline_config()
     cv_config = config["cv"]
     n_splits = n_splits or int(cv_config["n_splits"])
     seed = int(config["seed"] if seed is None else seed)
+    grouping = grouping or str(cv_config.get("grouping", GROUPING_RELEASED))
+    identity_threshold = float(cv_config.get("linkage_identity_threshold", 0.93))
 
-    group_column = schema.column("cluster")
-    grouping = assign_group_ids(frame, schema=schema)
-    groups = grouping.group_of_row
+    assignment = assign_group_ids(
+        frame,
+        schema=schema,
+        grouping=grouping,
+        identity_threshold=identity_threshold,
+    )
+    groups = assignment.group_of_row
+    group_column = (
+        schema.column("cluster")
+        if grouping == GROUPING_RELEASED
+        else f"linkage_component@{identity_threshold:.2f}"
+    )
     y = np.asarray(labels).astype(int)
 
     if len(groups) != len(y):
@@ -203,8 +355,22 @@ def make_grouped_folds(
     n_groups = len(np.unique(groups))
     if n_groups < n_splits:
         raise ValueError(
-            f"only {n_groups} cluster(s) for {n_splits} folds; a grouped split "
+            f"only {n_groups} group(s) for {n_splits} folds; a grouped split "
             "is impossible. Reduce cv.n_splits or widen the data."
+        )
+
+    # A group larger than 1/n_splits of the data cannot fit inside a fold, so
+    # the split silently stops being balanced. Single linkage can produce one by
+    # chaining, which is the known failure mode of this grouping -- refuse
+    # rather than return a split whose folds are the wrong size.
+    largest = int(pd.Series(groups).value_counts().iloc[0])
+    if largest > len(groups) / n_splits:
+        raise ValueError(
+            f"the largest group holds {largest} of {len(groups)} rows "
+            f"({largest / len(groups):.1%}), more than the "
+            f"{1 / n_splits:.1%} a single fold of {n_splits} can hold. "
+            f"Grouping {grouping!r} has chained too far; raise "
+            "cv.linkage_identity_threshold or cap group size."
         )
 
     splitter = StratifiedGroupKFold(
@@ -226,7 +392,9 @@ def make_grouped_folds(
         label_column=schema.column("binary_label"),
         holdout_fold=int(cv_config["holdout_fold"]),
         group_of_row=groups,
-        n_singleton_groups=grouping.n_singletons,
+        n_singleton_groups=assignment.n_singletons,
+        grouping=assignment.grouping,
+        identity_threshold=assignment.identity_threshold,
     )
 
 
@@ -561,12 +729,34 @@ def true_identity(a: str, b: str) -> float:
     comparison *is* the identity; for unequal lengths ``SequenceMatcher``'s
     ratio is a close, cheap stand-in. Both are exact computations on the
     strings, unlike the MinHash proxy, which is why this function exists.
+
+    **Symmetrised deliberately.** ``difflib.SequenceMatcher.ratio`` is *not*
+    symmetric: it indexes the second argument and decomposes greedily, so
+    ``ratio(a, b) != ratio(b, a)`` for 70.3% of this corpus's unequal-length
+    pairs, with gaps up to 0.167 (measured 2026-12-09 over 20,000 sampled
+    pairs). An asymmetric identity is not an identity: it made the
+    near-duplicate rate depend on which sequence happened to be in the
+    validation fold, and it let 5 pairs sit above 0.93 in one direction and
+    below it in the other -- enough to break a single-linkage split that is
+    supposed to be leak-free by construction.
+
+    The maximum of the two orders is taken, rather than the minimum or the
+    mean, for two reasons. It is symmetric, and it is the tighter lower bound
+    on the true optimal correspondence: ``SequenceMatcher``'s greedy block
+    decomposition can only *under*-report the matchable characters, so the
+    larger of two under-estimates is the better estimate. For leakage work that
+    direction is also the safe one -- it links more pairs, never fewer.
     """
-    if len(a) == len(b) and a:
+    if len(a) == len(b):
+        if not a:
+            return 1.0
         return sum(x == y for x, y in zip(a, b)) / len(a)
     import difflib
 
-    return difflib.SequenceMatcher(None, a, b).ratio()
+    return max(
+        difflib.SequenceMatcher(None, a, b).ratio(),
+        difflib.SequenceMatcher(None, b, a).ratio(),
+    )
 
 
 def near_duplicate_audit(

@@ -14,6 +14,8 @@ import numpy as np
 import pytest
 
 from sepiq_b.splits import (
+    GROUPING_LINKAGE,
+    GROUPING_RELEASED,
     FoldAssignment,
     check_split_integrity,
     estimate_max_identity_proxy,
@@ -110,8 +112,13 @@ def test_splitter_refuses_fewer_clusters_than_folds(supervised, schema, config):
     cluster_column = schema.column("cluster")
     tiny = frame.copy()
     tiny[cluster_column] = "Cluster_000000"  # one group
+    # Pinned to the released grouping: the thing under test is what happens
+    # when the *cluster column* offers too few groups. Linkage grouping would
+    # ignore that column and derive groups from the sequences instead.
     with pytest.raises(ValueError, match="grouped split is impossible"):
-        make_grouped_folds(tiny, y, schema=schema, config=config)
+        make_grouped_folds(
+            tiny, y, schema=schema, config=config, grouping=GROUPING_RELEASED
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -234,7 +241,13 @@ def test_grouped_folds_use_the_singleton_ids(mock_frame, schema, config):
     frame[cluster] = frame[cluster].astype(object)
     frame.loc[frame.index[:5], cluster] = None
 
-    assignment = make_grouped_folds(frame, y, schema=schema, config=config)
+    # The singleton substitution is a property of the released grouping only:
+    # under linkage grouping a row with no cluster id needs no substitution,
+    # because its group comes from its sequence.
+    assignment = make_grouped_folds(
+        frame, y, schema=schema, config=config, grouping=GROUPING_RELEASED
+    )
+    assert assignment.grouping == GROUPING_RELEASED
     assert assignment.group_of_row is not None
     assert assignment.n_singleton_groups == 5
 
@@ -243,3 +256,85 @@ def test_grouped_folds_use_the_singleton_ids(mock_frame, schema, config):
     # The property grouping exists to guarantee still holds with singletons in.
     assert report.shared_clusters == 0
     assert report.shared_sequences == 0
+
+
+# ---------------------------------------------------------------------------
+# Linkage grouping -- the leak-free split
+# ---------------------------------------------------------------------------
+
+
+def test_default_grouping_comes_from_the_config(supervised, schema, config):
+    """The grouping is a configured decision, not a hard-coded one.
+
+    It matters that this is read from `cv.grouping` rather than defaulted in
+    code: the released-cluster grouping leaks and the linkage grouping does
+    not, so which one ran has to be visible in the config and in the report.
+    """
+    frame, y, _ = supervised
+    assignment = make_grouped_folds(frame, y, schema=schema, config=config)
+    assert assignment.grouping == config["cv"]["grouping"]
+
+
+def test_linkage_grouping_leaves_no_near_duplicate_across_folds(
+    supervised, schema, config
+):
+    """The defining property: under linkage grouping the near-duplicate rate is
+    zero, and zero by construction rather than by luck.
+
+    Single linkage is the transitive closure of the >=threshold relation, so
+    two sequences above the threshold are in the same component and therefore
+    the same fold. If this ever fails, the splitter and `true_identity`
+    disagree and the split's guarantee is void.
+    """
+    from sepiq_b.splits import near_duplicate_audit
+
+    frame, y, _ = supervised
+    assignment = make_grouped_folds(
+        frame, y, schema=schema, config=config, grouping=GROUPING_LINKAGE
+    )
+    assert assignment.grouping == GROUPING_LINKAGE
+    audit = near_duplicate_audit(frame, assignment, schema=schema, identity_threshold=0.93)
+    if audit.get("computed"):
+        assert audit["fraction_with_near_identical_training_neighbour"] == 0.0
+
+
+def test_splitter_refuses_a_group_bigger_than_one_fold(supervised, schema, config):
+    """A group holding more than 1/n_splits of the rows cannot fit in a fold.
+
+    Single linkage can produce one by chaining, which is its known failure
+    mode. The splitter must refuse rather than hand back folds of the wrong
+    size, because a caller has no way to notice the difference.
+    """
+    frame, y, _ = supervised
+    cluster_column = schema.column("cluster")
+    lopsided = frame.copy()
+    groups = np.array(
+        [f"Cluster_{i:06d}" for i in range(len(lopsided))], dtype=object
+    )
+    # Half of all rows in one group, with 5 folds: cannot be placed.
+    groups[: len(groups) // 2] = "Cluster_giant"
+    lopsided[cluster_column] = groups
+
+    with pytest.raises(ValueError, match="more than the"):
+        make_grouped_folds(
+            lopsided, y, schema=schema, config=config, grouping=GROUPING_RELEASED
+        )
+
+
+def test_linkage_group_ids_are_deterministic(supervised, schema):
+    """Same rows in, same group ids out -- including through the disk cache."""
+    from sepiq_b.splits import assign_group_ids
+
+    frame, _, _ = supervised
+    first = assign_group_ids(frame, schema=schema, grouping=GROUPING_LINKAGE)
+    second = assign_group_ids(frame, schema=schema, grouping=GROUPING_LINKAGE)
+    assert np.array_equal(first.group_of_row, second.group_of_row)
+    assert first.n_groups == second.n_groups
+
+
+def test_assign_group_ids_rejects_an_unknown_grouping(supervised, schema):
+    from sepiq_b.splits import assign_group_ids
+
+    frame, _, _ = supervised
+    with pytest.raises(ValueError, match="grouping must be one of"):
+        assign_group_ids(frame, schema=schema, grouping="random")

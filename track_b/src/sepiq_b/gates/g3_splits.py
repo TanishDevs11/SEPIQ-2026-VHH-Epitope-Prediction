@@ -26,7 +26,8 @@ from __future__ import annotations
 import numpy as np
 
 from ..splits import (
-    assign_group_ids,
+    GROUPING_LINKAGE,
+    GROUPING_RELEASED,
     check_split_integrity,
     estimate_max_identity_proxy,
     find_organizer_split,
@@ -96,16 +97,55 @@ class G3SplitGate(Gate):
 
         report = check_split_integrity(subset, y, assignment, schema=schema)
         result.details["split_integrity"] = report.as_dict()
-        result.details["grouping"] = assign_group_ids(subset, schema=schema).as_dict()
-        if report.n_singleton_groups:
-            result.messages.append(
-                f"{report.n_singleton_groups:,} labelled row(s) have no cluster id "
-                "and were each given their own singleton group "
-                f"({schema.singleton_group_prefix}<row index>). They are NOT dropped and NOT "
-                "pooled: pooling them would both force them into one fold and "
-                "assert they are 93%-identical to each other, which nothing in "
-                "the data says."
+
+        # Which grouping produced these folds. Reported as a first-class
+        # measurement because two runs with the same seed and different
+        # groupings produce incomparable metrics and must not look alike.
+        grouping = assignment.grouping
+        result.details["grouping"] = {
+            "grouping": grouping,
+            "group_column": assignment.group_column,
+            "identity_threshold": assignment.identity_threshold,
+            "n_groups": report.n_groups,
+            "n_single_row_groups": report.n_singleton_groups,
+        }
+        result.measurements.append(
+            Measurement(
+                "grouping",
+                grouping,
+                GROUPING_LINKAGE,
+                "==",
+                GateStatus.PASS if grouping == GROUPING_LINKAGE else GateStatus.WARN,
+                "linkage is leak-free by construction; released_cluster is not",
             )
+        )
+        if grouping == GROUPING_RELEASED:
+            result.messages.append(
+                "Grouping is the released `Cluster` column. That column comes "
+                "from greedy centroid clustering, which is not transitive, so "
+                "two sequences in different clusters can still be >=93% "
+                "identical and land in different folds. The near-duplicate "
+                "audit below measures how often that happens. "
+                "`cv.grouping: linkage` removes it by construction."
+            )
+        if report.n_singleton_groups:
+            if grouping == GROUPING_LINKAGE:
+                result.messages.append(
+                    f"{report.n_singleton_groups:,} of {report.n_groups:,} linkage "
+                    "groups hold a single row: that row has no neighbour at or "
+                    f"above {assignment.identity_threshold:.0%} identity anywhere in "
+                    "the labelled corpus. These are the rows a model must "
+                    "genuinely generalise to, not recall."
+                )
+            else:
+                result.messages.append(
+                    f"{report.n_singleton_groups:,} labelled row(s) have no cluster id "
+                    "and were each given their own singleton group "
+                    f"({schema.singleton_group_prefix}<row index>). They are NOT dropped and NOT "
+                    "pooled: pooling them would both force them into one fold and "
+                    "assert they are 93%-identical to each other, which nothing in "
+                    "the data says."
+                )
 
         # -- exact ----------------------------------------------------------
         result.measurements.append(
@@ -137,6 +177,20 @@ class G3SplitGate(Gate):
         # -- distributional --------------------------------------------------
         result.measurements.append(self.measure_info("n_splits", report.n_splits))
         result.measurements.append(self.measure_info("n_clusters", report.n_groups))
+        # A group bigger than 1/n_splits of the data cannot fit inside a fold.
+        # `make_grouped_folds` already refuses that, so this records how much
+        # headroom is left -- the number to watch if the threshold is lowered.
+        group_counts = np.unique(assignment.group_of_row, return_counts=True)[1]
+        result.measurements.append(
+            self.measure_max(
+                "largest_group_fraction_of_rows",
+                round(float(group_counts.max()) / float(report.n_rows), 6),
+                round(1.0 / report.n_splits, 6),
+                GateStatus.FAIL,
+                "a group larger than one fold cannot be placed; single linkage "
+                "chaining is how this breaks",
+            )
+        )
         # Rows that arrived with no cluster each became their own group rather
         # than being dropped or pooled into one NaN "cluster". Reported so the
         # substitution is visible in the gate record, not just in the code.
@@ -258,12 +312,26 @@ class G3SplitGate(Gate):
                 "relatedness -- compare the max against the median, not against 0."
             )
             if breached:
-                result.messages.append(
-                    f"The proxy exceeds the 93% clustering threshold "
-                    f"({proxy['max']:.3f}). Grouping guarantees no *cluster* "
-                    "spans folds, but two distinct clusters can still be similar; "
-                    "consider clustering at a lower identity for the split."
-                )
+                if grouping == GROUPING_LINKAGE:
+                    result.messages.append(
+                        f"The proxy exceeds the threshold ({proxy['max']:.3f}), "
+                        "but under linkage grouping that is a statement about "
+                        "the proxy, not about the split: k-mer Jaccard is "
+                        "inflated by the VHH framework every clone shares, and "
+                        "the single-linkage closure makes a true >=93% pair "
+                        "across folds impossible. Believe the exact audit "
+                        "below, which is the same relation the split was built "
+                        "from. If the exact audit is 0 and the proxy is high, "
+                        "the proxy is wrong."
+                    )
+                else:
+                    result.messages.append(
+                        f"The proxy exceeds the 93% clustering threshold "
+                        f"({proxy['max']:.3f}). Grouping guarantees no *cluster* "
+                        "spans folds, but two distinct clusters can still be "
+                        "similar; set `cv.grouping: linkage` so the groups are "
+                        "the transitive closure of the >=93% relation."
+                    )
 
         # -- exact near-duplicate audit --------------------------------------
         # The MinHash proxy above is coarse in BOTH directions: on the real
@@ -315,10 +383,29 @@ class G3SplitGate(Gate):
                     "Consequence: a large part of any score here is "
                     "nearest-neighbour recall, not learned sequence "
                     "determinants. Every metric downstream must be read with "
-                    "this caveat, and the fix is to re-cluster for the split "
-                    "(single-linkage at >=93%, or a lower identity threshold) "
-                    "rather than to relax this measurement."
+                    "this caveat. The fix is `cv.grouping: linkage` "
+                    "(single-linkage components at >=93%), which makes this "
+                    "number zero by construction -- not to relax this "
+                    "measurement."
                 )
+        if (
+            audit.get("computed")
+            and grouping == GROUPING_LINKAGE
+            and audit["fraction_with_near_identical_training_neighbour"] > 0.0
+        ):
+            # Single linkage is the transitive closure of the >=93% relation,
+            # so a validation row with a >=93% training neighbour is impossible.
+            # If one appears, the split and the audit disagree about identity
+            # and one of them is wrong -- which is a correctness bug, not a
+            # tolerance.
+            result.status = GateStatus.FAIL
+            result.messages.append(
+                "A validation row has a training neighbour at or above the "
+                "linkage threshold, which single-linkage grouping makes "
+                "impossible. The splitter and the audit are using different "
+                "identity definitions, or the group ids were computed on "
+                "different rows. Do not proceed."
+            )
 
         # Cache for G4-G6 so they reuse exactly the assignment validated here.
         context.cache["supervised_frame"] = subset
