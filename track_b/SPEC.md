@@ -120,8 +120,10 @@ phrasing is an inconsistency in the source, not a second metric (§7).
 
 Because the released corpus supports neither official metric, the internal
 primary metric is **AUPRC** (`gates.g5_performance.default_primary_metric`),
-chosen because positives are rare (~3.5% of labelled rows are `Yes`) and
-because it matches Track A's published choice. It is flagged in every report as
+chosen because positives are rare in the corpus as a whole (`Yes` is 0.4% of
+all 1,843,875 rows; it is 37.8% of the 19,367 *labelled* rows, which is the
+prevalence the models are scored against) and because it matches Track A's
+published choice. It is flagged in every report as
 an internal selection metric, not an official one.
 
 ---
