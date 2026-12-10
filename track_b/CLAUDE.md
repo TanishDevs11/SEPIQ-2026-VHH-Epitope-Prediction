@@ -172,5 +172,11 @@ Rules:
   cause is inside this repository, it is a `FAIL`.
 - Never loosen a threshold or a check to turn a `FAIL` into a `PASS`. A `WARN`
   or `BLOCKED` with an honest reason is a better outcome than a loosened gate.
-- `scripts/run_gates.py` exits 0 (all PASS/WARN), 1 (a FAIL), or 2 (something
-  BLOCKED, nothing failed). Exit 2 is the expected state while G7 is blocked.
+- Exit codes of `scripts/run_gates.py`: **0** = no FAIL and every BLOCKED gate
+  is in `ACKNOWLEDGED_BLOCKED` (in that script; today only `g7_submission`);
+  **1** = a FAIL; **2** = a BLOCKED gate that is *not* acknowledged (or any
+  BLOCKED under `--strict-blocked`); **3** = could not start. Acknowledging a
+  block changes only the exit code: the gate stays `BLOCKED` in every report
+  and never counts as a pass. Add a gate to that list only with a checkable
+  reason for a known, permanent block, never to get a clean exit code. A new
+  block (e.g. G0 when Hugging Face access is refused) must keep exiting 2.
