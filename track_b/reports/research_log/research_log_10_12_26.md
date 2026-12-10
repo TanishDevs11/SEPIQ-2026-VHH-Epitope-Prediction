@@ -1,4 +1,4 @@
-# Research log — 2026-12-10 — Track B: the last three gates, README honesty pass, and the ESM-2 pre-registration
+# Research log — 2026-12-10 — Track B: the last three gates, README honesty pass, and the ESM-2 pre-registration and result
 
 **Branches:** `track-b-gates-789`, `track-b-readme-fixes`, `track-b-esm2`
 (current). **Scope:** Track B only; the root `README.md` is the sole file
@@ -7,8 +7,9 @@ outside `track_b/` touched, which is the one allowance in CLAUDE.md rule 6.
 **One-line summary.** G7–G9 are implemented, so all ten gates now run on real
 data (4 PASS, 5 WARN, 1 BLOCKED, 0 FAIL); the README was corrected where it
 had drifted from the code; and the ESM-2 comparison was **pre-registered and
-committed before any model ran**. The experiment itself is **incomplete** —
-the embeddings exist, the variants had not finished when work stopped.
+committed before any model ran**, then run: **no variant met the registered
+criterion**, so ESM-2 is documented as tried-and-not-adopted and the
+handcrafted baseline stays the headline (§6).
 
 ---
 
@@ -192,18 +193,83 @@ download-acknowledgement prompt) but it should take the revision.
 
 ---
 
+## 6. ESM-2: the run, the memory problem, and the result
+
+**The first real run was killed.** Claude Code's low-memory guard stopped the
+background process while the variants were running (no output survived: stdout
+was block-buffered to a file). The guard was left on: disabling it would trade
+a stopped run for a machine driven into swap. Instead the memory was measured,
+then fixed.
+
+**Measured, per phase** (scratch profiler, peak process RSS):
+
+| | |
+|---|---|
+| real load of the full table | peak 1,980 MB; **~1.4 GB stayed resident all run** |
+| full table | 1,843,875 rows, 793 MB deep |
+| labelled subset | 19,367 rows, 35 MB |
+| handcrafted matrix | CSR **float32**, density 0.032, **43 MB** (dense float64 would be 1,340 MB) |
+| mock (2,363 rows) per variant | E1 260, E4 252, E2 437, E3 500 MB; controls 262 / 298 / 470 / 506 MB |
+| system | 16.9 GB, only ~3.7–4.4 GB free (other programs) |
+
+So the matrix was already sparse float32 and was not the problem; the
+**retained full table** was the waste.
+
+**Fixes** (none changes a number; the baseline reproduces bit-for-bit after
+each): release the table, *and* call `pyarrow.default_memory_pool()
+.release_unused()` — dropping the DataFrame alone does not return mimalloc's
+pages (measured 1,390 MB after `del`, 342 MB after release; this second part
+was found *after* the real run, so that run still carried ~1.05 GB it did not
+need, as the results page notes); `del` + `gc.collect()` per fold and per
+variant; variants one at a time, cheapest first (E1 → E4 → E2 → E3), each
+followed by its control; checkpoint every variant **and every control
+permutation** to `reports/esm2_partial.json` (aggregate only, fingerprinted,
+resumes after re-checking the baseline, never retries a failed control); a
+start-of-step headroom check (1.5 GB) and a watchdog (exit 4 below 500 MB
+free); and `--time-budget-min` (exit 5), because the run is ~35 min and a
+foreground command here is capped at 10. LightGBM `n_jobs`/`max_bin` were
+**not** capped: both change the fitted model. The split-out per-permutation
+control is asserted bit-identical to `cv.shuffled_label_control`.
+
+**The real run** completed in three foreground invocations (exit 5, 5, 0),
+peak RSS **2,273 MB** (E3 control); free system memory at every step start
+was at least 3,862 MB (the watchdog samples continuously and never fired).
+
+| Variant | AUPRC | Δ vs 0.8000 | 98.75% paired CI | folds up | control | verdict |
+|---|---|---|---|---|---|---|
+| E1 ESM-2 → logistic | 0.6574 | −0.1425 | [−0.2070, −0.0827] | 0/4 | 0.5004 | worse |
+| E2 ESM-2 → LightGBM | 0.6939 | −0.1061 | [−0.1702, −0.0569] | 0/4 | 0.4995 | worse |
+| E3 handcrafted ⊕ ESM-2 | 0.7973 | −0.0026 | [−0.0306, +0.0226] | 1/4 | 0.5005 | indistinguishable |
+| E4 rank avg (base, E1) | 0.7866 | −0.0133 | [−0.0537, +0.0236] | 0/4 | 0.4981 | indistinguishable |
+
+**The pre-registered criterion was not met.** ESM-2 alone is clearly worse
+than the handcrafted features (though well above the 0.5107 1-NN lookup and
+the 0.3777 floor, so it carries real signal); adding it to them, or averaging
+with it, buys nothing detectable. The handcrafted baseline stays the headline,
+G5 is untouched, `features.plm.enabled` stays `false` with the decision
+recorded in `plm.py`, `pipeline.yaml` and the root README. The
+pre-registration gained a dated, **execution-only** amendment (run order,
+checkpointing, memory release); no variant, metric or threshold changed. This
+agrees with Track A's Phase 6.
+
+Full page: `reports/esm2_results.md` (+ `.json`). Commits `991ddd4` (runner,
+fixes, tests) and `ab4be51` (result and decision).
+
+---
+
 ## State at stop
 
-- `main` is at `7c658b4`; branch `track-b-esm2` is at `b8d4e33` and pushed.
-- Working tree, uncommitted: `scripts/run_esm2_experiment.py` (new),
-  `configs/pipeline.yaml`, `src/sepiq_b/eval/metrics.py`,
-  `src/sepiq_b/features/plm.py`, `src/sepiq_b/models/baselines.py`.
-- `pytest -q`: **440 passed** (`../.venv/Scripts/python.exe -m pytest -q`).
-  Tests for the new embedding-cache and feature paths are **not written yet**.
-- Full-history safety scan over 182 commits: every check 0 — no data-shaped
-  file, no path under `data/`/`artifacts/`/`cache/`, nothing over 5 MB, no
-  token-shaped string, no sequence-shaped run in any version of `reports/`.
-- No PR opened for the ESM-2 branch.
+- Branch `track-b-esm2`: `991ddd4`, `ab4be51` and this log on top of
+  `1f7c40d`; PR to `main` follows.
+- `pytest -q`: **480 passed** (40 new: `test_plm.py`, `test_esm2_experiment.py`,
+  additions to `test_metrics.py`). Mock corpus regenerates cleanly (`make` is
+  not installed on this machine; the `mock` target's command was run directly).
+- Hygiene on the staged diff: nothing outside `track_b/` and `README.md`; no
+  data-shaped file, nothing over 5 MB, no token- or sequence-shaped string;
+  the longest list in `esm2_results.json` has 5 entries (no row-level vector);
+  pre-commit guard clean. Embeddings live only in `track_b/cache/plm/`.
+- Gates were **not** re-run (no variant won), so the README gate table is
+  unchanged.
 
 ---
 
