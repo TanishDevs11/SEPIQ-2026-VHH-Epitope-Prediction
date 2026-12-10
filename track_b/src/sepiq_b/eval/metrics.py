@@ -23,7 +23,7 @@ DataFrame, so no metric can accidentally see a forbidden column.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 from sklearn.metrics import (
@@ -388,6 +388,142 @@ def bootstrap_metric(
         n_resamples=len(samples),
         level=level,
     )
+
+
+@dataclass
+class PairedDelta:
+    """A paired bootstrap comparison of two score vectors on the same rows."""
+
+    metric: str
+    point_a: float
+    point_b: float
+    delta: float
+    low: float
+    high: float
+    n_resamples: int
+    level: float
+    excludes_zero: bool
+    fraction_delta_positive: float
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "metric": self.metric,
+            "point_a": self.point_a,
+            "point_b": self.point_b,
+            "delta": self.delta,
+            "ci_low": self.low,
+            "ci_high": self.high,
+            "level": self.level,
+            "n_resamples": self.n_resamples,
+            "excludes_zero": self.excludes_zero,
+            "fraction_delta_positive": self.fraction_delta_positive,
+        }
+
+
+def paired_bootstrap_delta(
+    y_true: Any,
+    score_a: Any,
+    score_b: Any,
+    metric: str = "auprc",
+    n_resamples: int = 1000,
+    level: float = 0.95,
+    seed: int = 0,
+    groups: Any = None,
+) -> PairedDelta:
+    """CI for ``metric(b) - metric(a)`` with BOTH scored on each resample.
+
+    Paired, not two independent intervals: the question "is b better than a"
+    is about the difference, and two models evaluated on the same rows have
+    highly correlated errors. Comparing two separate intervals for overlap
+    throws that correlation away and is far too conservative -- it can call a
+    real difference indistinguishable. Resampling once and scoring both
+    vectors on the same resampled rows is the correct procedure.
+
+    ``groups`` resamples whole groups (the cluster bootstrap), as
+    :func:`bootstrap_metric` does.
+    """
+    y_true, score_a = _as_arrays(y_true, score_a)
+    _, score_b = _as_arrays(y_true, score_b)
+    if len(score_b) != len(y_true):
+        raise ValueError("score_b has a different length from y_true")
+    rng = np.random.default_rng(seed)
+
+    def delta(indices: np.ndarray) -> float:
+        labels = y_true[indices]
+        if len(np.unique(labels)) < 2:
+            return float("nan")
+        return _single_metric(labels, score_b[indices], metric) - _single_metric(
+            labels, score_a[indices], metric
+        )
+
+    all_rows = np.arange(len(y_true))
+    point_a = _single_metric(y_true, score_a, metric)
+    point_b = _single_metric(y_true, score_b, metric)
+
+    rows_by_group: dict[Any, np.ndarray] = {}
+    if groups is not None:
+        groups = np.asarray(groups)
+        unique_groups = np.unique(groups)
+        rows_by_group = {g: np.flatnonzero(groups == g) for g in unique_groups}
+
+    samples: list[float] = []
+    for _ in range(n_resamples):
+        if groups is None:
+            indices = rng.integers(0, len(y_true), size=len(y_true))
+        else:
+            drawn = rng.choice(unique_groups, size=len(unique_groups), replace=True)
+            indices = np.concatenate([rows_by_group[g] for g in drawn])
+        value = delta(indices)
+        if np.isfinite(value):
+            samples.append(value)
+
+    if not samples:
+        return PairedDelta(
+            metric, point_a, point_b, point_b - point_a, float("nan"), float("nan"),
+            0, level, False, float("nan"),
+        )
+
+    alpha = (1.0 - level) / 2.0
+    low = float(np.quantile(samples, alpha))
+    high = float(np.quantile(samples, 1.0 - alpha))
+    return PairedDelta(
+        metric=metric,
+        point_a=float(point_a),
+        point_b=float(point_b),
+        delta=float(point_b - point_a),
+        low=low,
+        high=high,
+        n_resamples=len(samples),
+        level=level,
+        excludes_zero=bool(low > 0.0 or high < 0.0),
+        fraction_delta_positive=float(np.mean(np.array(samples) > 0.0)),
+    )
+
+
+def rank_average(scores: Sequence[Any], folds: Any = None) -> np.ndarray:
+    """Equal-weight mean of percentile ranks, computed within each fold.
+
+    Within fold, because two models' scores are only comparable among rows
+    predicted by the same pair of fitted models; ranking across folds would
+    mix four different fits' calibrations into one ordering.
+    """
+    from scipy.stats import rankdata
+
+    arrays = [np.asarray(s, dtype=float) for s in scores]
+    if not arrays:
+        raise ValueError("rank_average needs at least one score vector")
+    n = len(arrays[0])
+    if any(len(a) != n for a in arrays):
+        raise ValueError("score vectors have different lengths")
+    folds = np.zeros(n, dtype=int) if folds is None else np.asarray(folds)
+
+    out = np.zeros(n, dtype=float)
+    for fold in np.unique(folds):
+        mask = folds == fold
+        size = int(mask.sum())
+        ranked = [rankdata(a[mask]) / (size + 1.0) for a in arrays]
+        out[mask] = np.mean(ranked, axis=0)
+    return out
 
 
 def aggregate_folds(results: list[MetricResult]) -> dict[str, Any]:

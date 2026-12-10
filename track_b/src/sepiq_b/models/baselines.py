@@ -295,6 +295,33 @@ class LightGBMModel(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# ESM-2 variants (reports/esm2_preregistration.md)
+# ---------------------------------------------------------------------------
+
+
+class PLMLogisticModel(CompositionLogisticBaseline):
+    """Pre-registered variant E1: L2 logistic head on mean-pooled ESM-2.
+
+    Identical machinery to the composition baseline -- standardise, then L2
+    logistic with the same C, max_iter and class_weight -- pointed at the
+    ``plm`` block instead of ``aac``. Reusing the class rather than writing a
+    second one is deliberate: E1 must differ from the composition baseline in
+    its *features only*, so that a difference in score cannot be attributed to
+    a difference in the head.
+    """
+
+    name = "logistic_plm"
+    required_blocks = ("plm",)
+
+
+class PLMLightGBMModel(LightGBMModel):
+    """Pre-registered variant E2: the baseline's LightGBM on ESM-2 alone."""
+
+    name = "lightgbm_plm"
+    required_blocks = ("plm",)
+
+
+# ---------------------------------------------------------------------------
 # Construction
 # ---------------------------------------------------------------------------
 
@@ -317,8 +344,16 @@ def build_model(
         )
     if name == "lightgbm":
         return LightGBMModel(seed=seed, params=models_config.get("lightgbm", {}))
+    # The ESM-2 variants take the SAME hyperparameters as the models they are
+    # compared against (pre-registration section 3): no separate config key,
+    # so they cannot be tuned while the baseline is not.
+    if name == "logistic_plm":
+        return PLMLogisticModel(seed=seed, params=models_config.get("logistic_aac", {}))
+    if name == "lightgbm_plm":
+        return PLMLightGBMModel(seed=seed, params=models_config.get("lightgbm", {}))
     raise ValueError(
-        f"unknown model {name!r}; known: majority, length_only, logistic_aac, lightgbm"
+        f"unknown model {name!r}; known: majority, length_only, logistic_aac, "
+        "lightgbm, logistic_plm, lightgbm_plm"
     )
 
 
