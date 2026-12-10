@@ -1,25 +1,28 @@
 # Track B gate report
 
-**Generated:** 2026-12-09 10:13:10 UTC  
+**Generated:** 2026-12-10 08:48:18 UTC  
 **Data:** `REAL`
 
 ## Summary
 
 | Gate | Name | Status | Time |
 |---|---|---|---|
-| `g0_spec` | Spec & access | **WARN** | 1.15s |
-| `g1_schema` | Schema & integrity | **WARN** | 4.00s |
-| `g2_labels` | Label consistency & leakage | **WARN** | 3.74s |
-| `g3_splits` | Split integrity | **WARN** | 23.80s |
-| `g4_sanity` | Sanity & null models | **PASS** | 22.22s |
-| `g5_performance` | Performance | **PASS** | 48.82s |
-| `g6_calibration` | Calibration & robustness | **WARN** | 59.95s |
+| `g0_spec` | Spec & access | **WARN** | 1.29s |
+| `g1_schema` | Schema & integrity | **WARN** | 4.75s |
+| `g2_labels` | Label consistency & leakage | **WARN** | 4.44s |
+| `g3_splits` | Split integrity | **WARN** | 22.88s |
+| `g4_sanity` | Sanity & null models | **PASS** | 29.43s |
+| `g5_performance` | Performance | **PASS** | 50.31s |
+| `g6_calibration` | Calibration & robustness | **WARN** | 56.84s |
+| `g7_submission` | Submission format | **BLOCKED** | 0.01s |
+| `g8_hygiene` | Repo hygiene & licence | **PASS** | 2.36s |
+| `g9_reproducibility` | Reproducibility & provenance | **PASS** | 28.05s |
 
 ## `g0_spec` — Spec & access
 
 **Status:** WARN
 
-- **TASK MISMATCH.** SPEC.md records that the official Track B deliverable (atomic complex structures, CAPRI/DockQ) is NOT the task the released training corpus supports (sequence -> binder). This pipeline builds the latter as Tier-2 supervision. The G7 submission gate FAILS by construction so no file can claim otherwise. See SPEC.md section 1.
+- **TASK MISMATCH.** SPEC.md records that the official Track B deliverable (atomic complex structures, CAPRI/DockQ) is NOT the task the released training corpus supports (sequence -> binder). This pipeline builds the latter as Tier-2 supervision. The G7 submission gate is BLOCKED and submit/writer.py refuses to emit, so no file can claim otherwise. See SPEC.md section 1.
 - Track B's published submission window has CLOSED (CAPRI R66 human prediction end 2026-11-20 23:59). The organiser extension recorded in ../README.md is RESOLVED in SPEC.md section 6: it applied to Track A and was already baked into the 2026-10-31 date, so it opens no Track B window.
 - CAPRI registration is NOT CONFIRMED and CAPRI registration is closed. Recorded as-is, not assumed.
 
@@ -150,7 +153,7 @@
 | shuffled_label_mean_auroc — mean over 5 permutations; std 0.0061 | `0.4993` | `0.5 +/- 0.0200 0.5` | PASS |
 | shuffled_label_detection_limit — max(configured 0.02, 2 x SE 0.0055); leakage smaller than this is below the test's power here | `0.02` | `-` | PASS |
 | shuffled_label_per_repeat | `[0.5064248617973304, 0.4942595422401075, 0.5020818111509796, 0.49013544487531924, 0.5036068480773128]` | `-` | PASS |
-| g4_runtime_seconds — budget applies to MOCK only; real data is expected to be slower | `22.21` | `-` | PASS |
+| g4_runtime_seconds — budget applies to MOCK only; real data is expected to be slower | `29.43` | `-` | PASS |
 
 ## `g5_performance` — Performance
 
@@ -178,7 +181,7 @@
 | ci_clears_baseline — the bootstrap CI excludes the baseline score | `True` | `== True` | PASS |
 | per_fold_auprc | `[0.7537, 0.8391, 0.7858, 0.8217]` | `-` | PASS |
 | n_scored_rows | `15490` | `-` | PASS |
-| cv_seconds | `30.1` | `-` | PASS |
+| cv_seconds | `27.9` | `-` | PASS |
 
 ## `g6_calibration` — Calibration & robustness
 
@@ -202,4 +205,67 @@
 | min_rank_spearman_across_seeds — over seeds [20261129, 7, 1337]; pairwise minimum | `0.9566` | `>= 0.9` | PASS |
 | seed_auprc_values | `{20261129: 0.8, 7: 0.8027, 1337: 0.7991}` | `-` | PASS |
 | top1pct_overlap_across_seeds — fraction of the top 1% of clones shared between seeds -- the set a wet lab would actually pick | `0.8506` | `-` | PASS |
+
+## `g7_submission` — Submission format
+
+**Status:** BLOCKED
+
+- **BLOCKED, not failed.** G7 cannot pass for reasons outside this repository: the submission contract in SPEC.md section 10 has UNKNOWN fields: `filename_pattern`, `pdb.header_target_pattern`; and the official artifact is `atomic_complex_structure` (3D complex coordinates scored by DockQ) and this pipeline produces `per_sequence_probability`, so no file it makes can satisfy the contract even once the format is known. The writer refuses to emit, and later gates still run.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| allow_guessed_format — guessing a submission format is forbidden (CLAUDE.md rule 4) | `False` | `== False` | PASS |
+| spec.submission_format — SPEC.md section 9 | `FOUND_PARTIAL` | `-` | PASS |
+| contract.container — SPEC.md section 10 | `pdb` | `-` | PASS |
+| contract.unresolved_fields — UNKNOWN in SPEC.md section 10; filling one in needs a source, not a guess | `['filename_pattern', 'pdb.header_target_pattern']` | `== []` | BLOCKED |
+| contract.artifact — what the official deliverable is vs what this pipeline produces | `atomic_complex_structure` | `== per_sequence_probability` | BLOCKED |
+| writer_refuses_while_blocked — submit/writer.py must refuse to emit a Track B entry while G7 is blocked | `True` | `== True` | PASS |
+| files_in_submission_dir — while blocked, any file there could only have been produced by guessing | `0` | `== 0` | PASS |
+
+## `g8_hygiene` — Repo hygiene & licence
+
+**Status:** PASS
+
+- Track A check scope: `check_track_a_untouched` used to diff against `main`, which passes trivially now that track_b is merged. This gate compares against the recorded pre-Track-B baseline `6f5c149810c1` instead (`gates.g8_hygiene.track_a_baseline_sha`). It proves Track A is byte-identical to its state before Track B began; if Track A is ever changed on purpose, the baseline must be advanced deliberately.
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| tracked_files_scanned — 71 under track_b/ | `381` | `-` | PASS |
+| tracked_data_extension_files — track_b/ only | `0` | `== 0` | PASS |
+| tracked_files_over_5mb — track_b/ only | `0` | `== 0` | PASS |
+| token_shaped_strings — hf_, hf_oauth_, oauth- shapes; whole repo | `0` | `== 0` | PASS |
+| data_paths_ever_committed — all refs, names only | `0` | `== 0` | PASS |
+| gitignore_missing_entries — track_b/data|artifacts|cache | `0` | `== 0` | PASS |
+| gitignore_ineffective_or_bypassed — probe paths not ignored, or files force-added | `0` | `== 0` | PASS |
+| sequence_runs_in_reports — runs of >= 30 aa; no allowlist | `0` | `== 0` | PASS |
+| sequence_runs_outside_allowlist — allowlisted synthetic fixtures: 2 | `0` | `== 0` | PASS |
+| dataset_sequences_in_tracked_files — exact match of 2 run(s) against the real corpus | `0` | `== 0` | PASS |
+| readme_notice_problems — SEPIQ / COGNANO / not redistribute | `0` | `== 0` | PASS |
+| track_a_files_changed_since_baseline — vs 6f5c149810c1 (pre-Track-B) | `0` | `== 0` | PASS |
+| pre_commit_hook_installed — run `make hooks`; this gate re-runs the hook's rules regardless | `True` | `== True` | PASS |
+
+## `g9_reproducibility` — Reproducibility & provenance
+
+**Status:** PASS
+
+| Measurement | Value | Threshold | Status |
+|---|---|---|---|
+| seed — configs/pipeline.yaml | `20261129` | `-` | PASS |
+| seed_in_rank_stability_list — seeds: [20261129, 7, 1337] | `True` | `== True` | PASS |
+| global_rngs_seeded — by the runner before G0 | `{'python_random': True, 'numpy_global': True, 'torch': 'not in use'}` | `-` | PASS |
+| pythonhashseed — reported only; no code path depends on str hashing | `unset` | `-` | PASS |
+| lightgbm_deterministic_and_seeded — 4 fold fits, seed 20261129 | `True` | `== True` | PASS |
+| torch_in_use — torch: not in use | `False` | `-` | PASS |
+| environment_report — 9 packages; pins from requirements.txt | `environment.txt` | `-` | PASS |
+| pinned_version_mismatches — installed != requirements.txt pin | `[]` | `== []` | PASS |
+| raw_data_sha256 — AVIDa-hHER2.csv, hashed at load | `1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792` | `-` | PASS |
+| raw_sha256_matches.processed_metadata.raw_sha256 | `True` | `== True` | PASS |
+| raw_sha256_matches.data_check.json | `True` | `== True` | PASS |
+| raw_sha256_matches.CHECKSUMS.sha256 | `True` | `== True` | PASS |
+| oof_max_abs_difference — LightGBM on cpu, seed 20261129, 15490 scored rows, rerun 28.0s | `0` | `<= 0` | PASS |
+| rerun_auprc — first run 0.799975 | `0.8` | `-` | PASS |
+| licence.provenance_recorded — gated repo, commit, file sizes and SHA-256 in reports/data_check.json | `True` | `== True` | PASS |
+| licence.acknowledgement_present — SEPIQ/COGNANO acknowledgement and data-use notice in track_b/README.md | `True` | `== True` | PASS |
+| licence.evaluation_endpoints_in_code — static scan of track_b/src and scripts for held-out target URLs (heuristic) | `0` | `== 0` | PASS |
+| licence.non_allowlisted_hosts_in_code — allowed: huggingface.co | `0` | `== 0` | PASS |
 

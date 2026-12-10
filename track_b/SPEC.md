@@ -84,8 +84,12 @@ Track B entry:
   makes a HER2 binder: CDR usage, paratope physicochemistry, framework
   tolerance"), feeding a representation, not a submission.
 - Per `CLAUDE.md` rule 4, this is written down rather than silently
-  substituted. The G7 submission gate **FAILS by construction** here, so no
-  file can be emitted that claims to be a Track B submission.
+  substituted. The G7 submission gate is **BLOCKED** here and
+  `submit/writer.py` refuses to emit, so no file can claim to be a Track B
+  submission. **The official Track B artifact is 3D complex coordinates (PDB
+  models) scored by DockQ, so a sequence-level classifier cannot satisfy G7
+  even once the format is fully known** — G7 checks the contract's `artifact`
+  against what the pipeline produces (§10).
 
 ---
 
@@ -273,10 +277,13 @@ to score **both** chains (`../src/submission_format.py`).
 
 ### Consequence for this pipeline
 
-`submit/writer.py` is a **hard-failing stub**. G7's
-`allow_guessed_format: false` means it refuses to emit any file: the format
-above belongs to a different task (atomic PDB models), and the pipeline here
+`submit/writer.py` is a **hard-failing stub**: it raises with the reasons
+listed by `refusal_reasons()`, read from §9 and §10. The format above belongs
+to a different task (atomic PDB models scored by DockQ), and the pipeline here
 produces per-sequence probabilities. Emitting anything would be a guess.
+G7 (`gates/g7_submission.py`) validates against the §10 contract, never a
+hard-coded format: `BLOCKED` while a field is `UNKNOWN` or the artifact
+cannot be produced, `PASS`/`FAIL` from real checks once both are settled.
 
 ---
 
@@ -437,7 +444,40 @@ track_b_submission_limit: UNKNOWN   # no cap on the NUMBER of submissions on any
 track_b_published_deadline: UNKNOWN # SEPIQ never published one; only CAPRI R66's
                                     # own windows exist, and those are CLOSED
 # Set true because the released corpus's task (sequence -> binder) is not the
-# official Track B task (sequence -> atomic complex). This flag forces the G7
-# submission gate to FAIL, so no file can be emitted that claims otherwise.
+# official Track B task (sequence -> atomic complex). This flag keeps the G7
+# submission gate BLOCKED and the writer refusing, so no file can be emitted
+# that claims otherwise.
 task_mismatch: true
 ```
+
+---
+
+## 10. Machine-readable submission contract
+
+`submit/validator.py` and `gates/g7_submission.py` parse this block; nothing
+about the format is hard-coded anywhere else. Every value is sourced in §4 (or
+§1 for the targets) or is the literal `UNKNOWN`. **A field set to `UNKNOWN`
+keeps G7 `BLOCKED`.** When a value becomes known, fill it in here *with its
+source in §4*; G7 then validates real files against it with no code change.
+
+`artifact` names what the deliverable *is*. G7 compares it with what this
+pipeline produces (`per_sequence_probability`); while they differ, G7 stays
+`BLOCKED` even with every other field filled in.
+
+```yaml
+artifact: atomic_complex_structure  # §1: "predicted complex atomic structures"
+container: pdb                      # §4: "PDB format only"
+filename_pattern: UNKNOWN           # §4: no naming rule on any page read
+target_ids: ["381", "382", "383"]   # §1: CAPRI Round 66 targets
+pdb:
+  # §4 gives one example ("HEADER    CAPRI_02") but not the exact token for a
+  # Round 66 target; a regex with a named group `target` goes here once known.
+  header_target_pattern: UNKNOWN
+  min_models: 1                     # §4: "up to 100 models"
+  max_models: 100                   # §4: "no more than 100 models"
+  require_ter: true                 # §4: "chains end TER"
+```
+
+Validation also requires the set of targets across the produced files to
+equal `target_ids` exactly, with no target twice. That completeness rule is
+this pipeline's own policy, not a CAPRI rule.

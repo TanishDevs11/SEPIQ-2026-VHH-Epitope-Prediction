@@ -15,6 +15,10 @@ Results go to ``reports/gates.json`` (machine-readable, one entry per gate)
 and ``reports/gates.md`` (human summary with each measured value next to its
 threshold). Both are aggregate-only and safe to commit.
 
+Only FAIL halts. A BLOCKED gate (cannot pass for a reason outside this
+repository, e.g. G7 while SPEC.md's submission contract has UNKNOWN fields) is
+reported and the run continues, so G8 and G9 still produce their evidence.
+
 Exit codes: 0 all gates passed or warned; 1 a gate FAILED; 2 a gate was
 BLOCKED on spec or access and nothing failed; 3 the run could not start.
 """
@@ -38,6 +42,7 @@ from sepiq_b.gates import (  # noqa: E402
     write_gate_reports,
 )
 from sepiq_b.io import DataSourceError, load_dataset  # noqa: E402
+from sepiq_b.reproducibility import seed_everything  # noqa: E402
 
 STATUS_GLYPH = {
     GateStatus.PASS: "PASS",
@@ -98,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     schema = load_schema()
     config = load_pipeline_config()
     context = GateContext(source=args.data_source, schema=schema, config=config)
+    # Fix every global RNG before any gate runs; G9 reports what was seeded.
+    context.cache["seed_record"] = seed_everything(int(config.get("seed", 0)), config)
 
     notes: list[str] = []
     if args.only:

@@ -56,8 +56,11 @@ the literal value `UNKNOWN`. If something is `UNKNOWN`:
 
 - do the parts that do not depend on it;
 - make the dependent code a clearly marked, pluggable stub;
-- **fail loudly rather than guessing** — this is why the G7 submission gate
-  FAILS instead of emitting a file when the format is unknown.
+- **refuse loudly rather than guessing** — this is why the G7 submission gate
+  is `BLOCKED` and `submit/writer.py` raises instead of emitting a file while
+  any field of the `SPEC.md` §10 submission contract is `UNKNOWN`. Fill a
+  field in only with a source; G7 then validates against it with no code
+  change. Never set `allow_guessed_format: true` (G7 FAILs if you do).
 
 Never silently substitute a different task for the real one. In particular:
 the SEPIQ Track B deliverable is **atomic complex structures assessed by
@@ -79,7 +82,12 @@ Everything outside `track_b/` is Track A and is frozen. Read it for
 conventions; do not edit it. The only two exceptions, both additive, are the
 root `README.md` Track B pointer section and the `.gitignore` rules. The G8
 gate asserts this with
-`git diff --name-only main -- . ':!track_b' ':!README.md' ':!.gitignore'`.
+`git diff --name-only <baseline> -- . ':!track_b' ':!README.md' ':!.gitignore'`,
+where `<baseline>` is `gates.g8_hygiene.track_a_baseline_sha` in
+`configs/pipeline.yaml` — the last commit before Track B existed. Diffing
+against `main` instead would pass trivially now that Track B is merged. Do not
+advance the baseline to make G8 pass; it moves only if Track A is changed on
+purpose, by its owner.
 
 ## 7. Leakage is the main modelling risk
 
@@ -139,3 +147,30 @@ chunks thereafter.
 Gates before models. `pytest -q` and `make mock` must both pass before any
 step is called done. Commit after each step with a message that says what
 changed and why.
+
+## 11. Gate states: BLOCKED is not FAIL, and not PASS
+
+Four terminal states, and the difference between the last two is load-bearing:
+
+| State | Meaning | Counts as pass? | Halts the run? |
+|---|---|---|---|
+| `PASS` | every measurement within its threshold | yes | no |
+| `WARN` | ran, and found something worth knowing | yes | no |
+| `BLOCKED` | implemented and correct, but cannot pass for a reason **outside this repository** | **no** | **no** |
+| `FAIL` | a defect in data, code or repository | no | **yes** |
+
+`BLOCKED` is for a gate that has done its job and found that the world, not
+the code, stops it passing: an `UNKNOWN` in `SPEC.md`, gated access not yet
+approved, or a deliverable this pipeline cannot produce. G7 is the standing
+case. It must not halt the run, or G8 and G9 would quietly stop producing
+hygiene and reproducibility evidence. It must never be reported as a pass,
+and `require_fresh_gates()` rejects it like a FAIL.
+
+Rules:
+
+- Never downgrade a genuine defect to `BLOCKED` to keep the run going. If the
+  cause is inside this repository, it is a `FAIL`.
+- Never loosen a threshold or a check to turn a `FAIL` into a `PASS`. A `WARN`
+  or `BLOCKED` with an honest reason is a better outcome than a loosened gate.
+- `scripts/run_gates.py` exits 0 (all PASS/WARN), 1 (a FAIL), or 2 (something
+  BLOCKED, nothing failed). Exit 2 is the expected state while G7 is blocked.

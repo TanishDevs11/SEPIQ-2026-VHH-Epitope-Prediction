@@ -186,13 +186,35 @@ gates:
     # Stratified-subgroup performance drop that triggers a WARN.
     max_subgroup_auprc_drop: 0.15
   g7_submission:
-    # No guessing: if SPEC.md's submission_format is UNKNOWN this gate FAILS
-    # rather than emitting a file in an invented format.
+    # No guessing: while any field of SPEC.md's section-10 submission contract
+    # is UNKNOWN, G7 is BLOCKED and submit/writer.py refuses to emit a file.
+    # Setting this true is itself a G7 FAIL (CLAUDE.md rule 4).
     allow_guessed_format: false
+    # Where a produced submission would be written (gitignored). G7 validates
+    # every file here once the contract is fully resolved.
+    submission_dir: "artifacts/submission"
+  g8_hygiene:
+    # The last commit before Track B existed (parent of 2dd9e72, "Track B
+    # step 1"). Track A must be byte-identical to it. Diffing against `main`
+    # proves nothing once track_b is merged, so the baseline is recorded here.
+    # Advance it only deliberately, if Track A is legitimately changed later.
+    track_a_baseline_sha: "6f5c149810c1674d34d03498897d53c633338356"
+    # A missing pre-commit hook is normal in a fresh clone; report it as WARN
+    # rather than FAIL, because the gate itself re-runs every hook rule.
+    warn_if_hook_missing: true
   g9_reproducibility:
     # Bit-for-bit on CPU; 1e-6 tolerance is allowed for GPU paths.
     oof_max_abs_difference: 0.0
     gpu_oof_max_abs_difference: 1.0e-6
+    # Re-fit G5's LightGBM CV with the same seed and compare OOF vectors.
+    # ~30 s on the real corpus, ~1 s on mock. Turn off only for a quick run;
+    # the gate then WARNs that bit-for-bit reproduction was not verified.
+    rerun_oof: true
+    # Written on every G9 run; aggregate text only (no paths, no timestamps).
+    environment_report: "reports/environment.txt"
+    # Library versions are compared against these pins (the repo root's
+    # requirements.txt, which track_b/pyproject.toml defers to).
+    pinned_requirements: "../requirements.txt"
 
 training:
   # The card says noise/non-sig. rows get no Binary Label. Default: exclude

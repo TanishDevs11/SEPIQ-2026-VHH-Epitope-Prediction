@@ -41,7 +41,7 @@ Everything runs from this directory against the repository's shared `.venv`.
 cd track_b
 make hooks        # install the licence-protection pre-commit hook (do this first)
 make mock         # generate the synthetic MOCK corpus -- no real data needed
-make gates        # run G0-G9 in order on MOCK, halting at the first FAIL
+make gates        # run G0-G9 in order on MOCK; FAIL halts, BLOCKED does not
 make cv           # cluster-grouped cross-validation on MOCK
 make test         # pytest
 ```
@@ -59,8 +59,11 @@ Without `make`, every target is one command — see the `Makefile`, or:
 export HF_TOKEN=hf_...          # a READ token; never written to any file
 make data                        # or: python scripts/download_data.py
 python scripts/run_gates.py --data-source hf
-python scripts/train_cv.py --data-source hf
+python scripts/update_readme_gates.py     # refresh the root README gate table
 ```
+
+`scripts/train_cv.py` (the `make cv` target) is not written yet; G5 and G6
+run the cross-validation inside the gate sequence.
 
 The same commands work unchanged; the only expected edits are
 `configs/schema.yaml` fixes if the real headers differ from the public card
@@ -91,9 +94,23 @@ Each gate is a module in `src/sepiq_b/gates/`, has its thresholds in
 `configs/pipeline.yaml`, has a pytest, and writes a machine-readable entry to
 `reports/gates.json` plus a human row in `reports/gates.md`.
 `scripts/run_gates.py` runs them in order and **halts on the first FAIL**
-(`--continue-on-fail` is for diagnostics only). `train_cv.py` and `predict.py`
-refuse to run unless the gates they depend on have a fresh PASS recorded
-against the current data hash.
+(`--continue-on-fail` is for diagnostics only). `gates/base.py` provides
+`require_fresh_gates()` so a later stage can refuse to run without a fresh
+PASS recorded against the current data hash; the planned `train_cv.py` and
+`predict.py` that would call it do not exist yet.
+
+Gate states:
+
+| State | Meaning | Counts as pass? | Halts the run? |
+|---|---|---|---|
+| `PASS` | every measurement within its threshold | yes | no |
+| `WARN` | ran, and found something worth knowing | yes | no |
+| `BLOCKED` | implemented and correct, but cannot pass for a reason outside this repository (an `UNKNOWN` in `SPEC.md`, unapproved data access) | **no** | **no** |
+| `FAIL` | a defect | no | **yes** |
+
+`BLOCKED` exists so that G7, which cannot pass while the submission format
+is partly `UNKNOWN`, does not stop G8 and G9 producing their evidence. The
+runner exits 2 when something is blocked and nothing failed.
 
 | Gate | What it asserts |
 |---|---|
@@ -104,9 +121,9 @@ against the current data hash.
 | **G4** | Sanity & null models: majority, shuffled-label control, length-only and composition-only floors, feature determinism, runtime budget |
 | **G5** | Performance: cluster-grouped CV beats the strongest G4 baseline by a configured margin, with bounded fold variance |
 | **G6** | Calibration & robustness: OOF-only calibration, ECE before/after, subgroup stratification, cross-seed rank stability |
-| **G7** | Submission format: validates a produced file against `SPEC.md`; **FAILS rather than guessing** when the format is UNKNOWN |
-| **G8** | Repo hygiene & licence: no data/tokens/large files, required `.gitignore` entries, this notice present, Track A untouched |
-| **G9** | Reproducibility: fixed seeds, pinned versions, raw-data SHA-256, bit-identical OOF on rerun |
+| **G7** | Submission format: validates produced files against the contract in `SPEC.md` §10 (filename, record structure, model/row count, target-ID set, value types and ranges, no NaN/inf, no duplicates). **BLOCKED** while a contract field is `UNKNOWN`, and while the deliverable (3D complex coordinates, DockQ) is not what this per-sequence pipeline produces; `submit/writer.py` refuses to emit |
+| **G8** | Repo hygiene & licence: no tracked data-shaped/oversized files, no token shapes (`hf_`, `hf_oauth_`, `oauth-`), no data paths anywhere in git history, `.gitignore` entries present *and* effective, no sequence-shaped text in `reports/` (fixtures allowlisted), this notice present, Track A unchanged since the recorded pre-Track-B baseline |
+| **G9** | Reproducibility & provenance: seeds fixed (Python, NumPy, LightGBM, torch when used), versions in `reports/environment.txt` vs the root pins, raw-data SHA-256 vs every recorded digest, bit-identical OOF on a seeded rerun; licence sub-checks: download provenance recorded, acknowledgement present, no held-out-target URLs in code |
 
 Current status is in [`reports/gates.md`](reports/gates.md) after a run.
 
@@ -121,15 +138,18 @@ track_b/
   configs/   schema.yaml             columns, labels, FORBIDDEN features
              pipeline.yaml           seeds, CV, model params, gate thresholds
   src/sepiq_b/
-    io.py  schema.py  labels.py  splits.py  hygiene.py
+    io.py  schema.py  labels.py  splits.py  linkage.py  cv.py
+    hygiene.py  reproducibility.py
     features/   aa_composition.py kmer.py cdr.py plm.py matrix.py
-    models/     baselines.py cnn.py ensemble.py
+    models/     baselines.py
     eval/       metrics.py calibration.py
     gates/      g0_spec.py ... g9_reproducibility.py
-    submit/     writer.py validator.py
-  scripts/   make_mock_data.py download_data.py run_gates.py train_cv.py predict.py
+    submit/     validator.py (SPEC.md §10 contract)  writer.py (refuses)
+  scripts/   make_mock_data.py download_data.py run_gates.py run_baseline.py
+             build_linkage_groups.py compare_splits.py update_readme_gates.py
+             write_environment.py install_hooks.py pre_commit_guard.py
   tests/     one per gate + unit tests for features/labels/splits
-  reports/   gates.md cv_metrics.md figures/     (aggregate only, no sequences)
+  reports/   gates.md cv_metrics.md environment.txt figures/   (aggregate only, no sequences)
   data/ artifacts/ cache/                        (GITIGNORED -- real data lives here)
 ```
 

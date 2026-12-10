@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T10:13:10Z",
+  "generated_utc": "2026-12-10T08:48:18Z",
   "data_tag": "REAL",
   "context_note": "",
   "gates": [
@@ -98,14 +98,14 @@
         }
       ],
       "messages": [
-        "**TASK MISMATCH.** SPEC.md records that the official Track B deliverable (atomic complex structures, CAPRI/DockQ) is NOT the task the released training corpus supports (sequence -> binder). This pipeline builds the latter as Tier-2 supervision. The G7 submission gate FAILS by construction so no file can claim otherwise. See SPEC.md section 1.",
+        "**TASK MISMATCH.** SPEC.md records that the official Track B deliverable (atomic complex structures, CAPRI/DockQ) is NOT the task the released training corpus supports (sequence -> binder). This pipeline builds the latter as Tier-2 supervision. The G7 submission gate is BLOCKED and submit/writer.py refuses to emit, so no file can claim otherwise. See SPEC.md section 1.",
         "Track B's published submission window has CLOSED (CAPRI R66 human prediction end 2026-11-20 23:59). The organiser extension recorded in ../README.md is RESOLVED in SPEC.md section 6: it applied to Track A and was already baked into the 2026-10-31 date, so it opens no Track B window.",
         "CAPRI registration is NOT CONFIRMED and CAPRI registration is closed. Recorded as-is, not assumed."
       ],
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 1.151,
+      "duration_seconds": 1.294,
       "depends_on": [],
       "details": {
         "hf_access": {
@@ -357,7 +357,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 3.997,
+      "duration_seconds": 4.755,
       "depends_on": [
         "g0_spec"
       ],
@@ -489,7 +489,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 3.741,
+      "duration_seconds": 4.444,
       "depends_on": [
         "g1_schema"
       ],
@@ -756,7 +756,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 23.797,
+      "duration_seconds": 22.876,
       "depends_on": [
         "g2_labels"
       ],
@@ -1012,7 +1012,7 @@
         },
         {
           "name": "g4_runtime_seconds",
-          "value": 22.213322400000834,
+          "value": 29.427314299999125,
           "threshold": null,
           "comparison": "<=",
           "status": "PASS",
@@ -1025,7 +1025,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 22.216,
+      "duration_seconds": 29.43,
       "depends_on": [
         "g3_splits"
       ],
@@ -1325,7 +1325,7 @@
         },
         {
           "name": "cv_seconds",
-          "value": 30.1,
+          "value": 27.9,
           "threshold": null,
           "comparison": "",
           "status": "PASS",
@@ -1339,7 +1339,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 48.821,
+      "duration_seconds": 50.308,
       "depends_on": [
         "g4_sanity"
       ],
@@ -1349,7 +1349,7 @@
           "seed": 20261129,
           "n_scored": 15490,
           "n_folds": 4,
-          "seconds": 30.07,
+          "seconds": 27.85,
           "overall": {
             "n": 15490,
             "n_positive": 5851,
@@ -1496,10 +1496,10 @@
             ]
           },
           "fit_seconds_per_fold": [
-            6.91,
-            8.03,
-            7.3,
-            7.5
+            6.71,
+            7.32,
+            6.64,
+            6.91
           ],
           "n_features": 8651
         },
@@ -1620,7 +1620,7 @@
       "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
       "data_tag": "REAL",
       "data_source": "hf",
-      "duration_seconds": 59.952,
+      "duration_seconds": 56.842,
       "depends_on": [
         "g5_performance"
       ],
@@ -1964,6 +1964,422 @@
             "1337": 0.7991
           },
           "top_k": 154
+        }
+      }
+    },
+    {
+      "gate_id": "g7_submission",
+      "name": "Submission format",
+      "status": "BLOCKED",
+      "measurements": [
+        {
+          "name": "allow_guessed_format",
+          "value": false,
+          "threshold": false,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "guessing a submission format is forbidden (CLAUDE.md rule 4)"
+        },
+        {
+          "name": "spec.submission_format",
+          "value": "FOUND_PARTIAL",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "SPEC.md section 9"
+        },
+        {
+          "name": "contract.container",
+          "value": "pdb",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "SPEC.md section 10"
+        },
+        {
+          "name": "contract.unresolved_fields",
+          "value": [
+            "filename_pattern",
+            "pdb.header_target_pattern"
+          ],
+          "threshold": [],
+          "comparison": "==",
+          "status": "BLOCKED",
+          "note": "UNKNOWN in SPEC.md section 10; filling one in needs a source, not a guess"
+        },
+        {
+          "name": "contract.artifact",
+          "value": "atomic_complex_structure",
+          "threshold": "per_sequence_probability",
+          "comparison": "==",
+          "status": "BLOCKED",
+          "note": "what the official deliverable is vs what this pipeline produces"
+        },
+        {
+          "name": "writer_refuses_while_blocked",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "submit/writer.py must refuse to emit a Track B entry while G7 is blocked"
+        },
+        {
+          "name": "files_in_submission_dir",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "while blocked, any file there could only have been produced by guessing"
+        }
+      ],
+      "messages": [
+        "**BLOCKED, not failed.** G7 cannot pass for reasons outside this repository: the submission contract in SPEC.md section 10 has UNKNOWN fields: `filename_pattern`, `pdb.header_target_pattern`; and the official artifact is `atomic_complex_structure` (3D complex coordinates scored by DockQ) and this pipeline produces `per_sequence_probability`, so no file it makes can satisfy the contract even once the format is known. The writer refuses to emit, and later gates still run."
+      ],
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 0.006,
+      "depends_on": [
+        "g0_spec"
+      ],
+      "details": {}
+    },
+    {
+      "gate_id": "g8_hygiene",
+      "name": "Repo hygiene & licence",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "tracked_files_scanned",
+          "value": 381,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "71 under track_b/"
+        },
+        {
+          "name": "tracked_data_extension_files",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "track_b/ only"
+        },
+        {
+          "name": "tracked_files_over_5mb",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "track_b/ only"
+        },
+        {
+          "name": "token_shaped_strings",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "hf_, hf_oauth_, oauth- shapes; whole repo"
+        },
+        {
+          "name": "data_paths_ever_committed",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "all refs, names only"
+        },
+        {
+          "name": "gitignore_missing_entries",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "track_b/data|artifacts|cache"
+        },
+        {
+          "name": "gitignore_ineffective_or_bypassed",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "probe paths not ignored, or files force-added"
+        },
+        {
+          "name": "sequence_runs_in_reports",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "runs of >= 30 aa; no allowlist"
+        },
+        {
+          "name": "sequence_runs_outside_allowlist",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "allowlisted synthetic fixtures: 2"
+        },
+        {
+          "name": "dataset_sequences_in_tracked_files",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "exact match of 2 run(s) against the real corpus"
+        },
+        {
+          "name": "readme_notice_problems",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "SEPIQ / COGNANO / not redistribute"
+        },
+        {
+          "name": "track_a_files_changed_since_baseline",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "vs 6f5c149810c1 (pre-Track-B)"
+        },
+        {
+          "name": "pre_commit_hook_installed",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "run `make hooks`; this gate re-runs the hook's rules regardless"
+        }
+      ],
+      "messages": [
+        "Track A check scope: `check_track_a_untouched` used to diff against `main`, which passes trivially now that track_b is merged. This gate compares against the recorded pre-Track-B baseline `6f5c149810c1` instead (`gates.g8_hygiene.track_a_baseline_sha`). It proves Track A is byte-identical to its state before Track B began; if Track A is ever changed on purpose, the baseline must be advanced deliberately."
+      ],
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 2.361,
+      "depends_on": [],
+      "details": {
+        "sequence_allowlist": {
+          "track_b/scripts/make_mock_data.py": "synthetic mock-corpus framework consensus",
+          "track_b/tests/test_features.py": "synthetic feature-test fixtures"
+        },
+        "history_data_paths": [],
+        "track_b_root": "track_b"
+      }
+    },
+    {
+      "gate_id": "g9_reproducibility",
+      "name": "Reproducibility & provenance",
+      "status": "PASS",
+      "measurements": [
+        {
+          "name": "seed",
+          "value": 20261129,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "configs/pipeline.yaml"
+        },
+        {
+          "name": "seed_in_rank_stability_list",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "seeds: [20261129, 7, 1337]"
+        },
+        {
+          "name": "global_rngs_seeded",
+          "value": {
+            "python_random": true,
+            "numpy_global": true,
+            "torch": "not in use"
+          },
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "by the runner before G0"
+        },
+        {
+          "name": "pythonhashseed",
+          "value": "unset",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "reported only; no code path depends on str hashing"
+        },
+        {
+          "name": "lightgbm_deterministic_and_seeded",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "4 fold fits, seed 20261129"
+        },
+        {
+          "name": "torch_in_use",
+          "value": false,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "torch: not in use"
+        },
+        {
+          "name": "environment_report",
+          "value": "environment.txt",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "9 packages; pins from requirements.txt"
+        },
+        {
+          "name": "pinned_version_mismatches",
+          "value": [],
+          "threshold": [],
+          "comparison": "==",
+          "status": "PASS",
+          "note": "installed != requirements.txt pin"
+        },
+        {
+          "name": "raw_data_sha256",
+          "value": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "AVIDa-hHER2.csv, hashed at load"
+        },
+        {
+          "name": "raw_sha256_matches.processed_metadata.raw_sha256",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "raw_sha256_matches.data_check.json",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "raw_sha256_matches.CHECKSUMS.sha256",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": ""
+        },
+        {
+          "name": "oof_max_abs_difference",
+          "value": 0.0,
+          "threshold": 0.0,
+          "comparison": "<=",
+          "status": "PASS",
+          "note": "LightGBM on cpu, seed 20261129, 15490 scored rows, rerun 28.0s"
+        },
+        {
+          "name": "rerun_auprc",
+          "value": 0.7999751388803291,
+          "threshold": null,
+          "comparison": "",
+          "status": "PASS",
+          "note": "first run 0.799975"
+        },
+        {
+          "name": "licence.provenance_recorded",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "gated repo, commit, file sizes and SHA-256 in reports/data_check.json"
+        },
+        {
+          "name": "licence.acknowledgement_present",
+          "value": true,
+          "threshold": true,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "SEPIQ/COGNANO acknowledgement and data-use notice in track_b/README.md"
+        },
+        {
+          "name": "licence.evaluation_endpoints_in_code",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "static scan of track_b/src and scripts for held-out target URLs (heuristic)"
+        },
+        {
+          "name": "licence.non_allowlisted_hosts_in_code",
+          "value": 0,
+          "threshold": 0,
+          "comparison": "==",
+          "status": "PASS",
+          "note": "allowed: huggingface.co"
+        }
+      ],
+      "messages": [],
+      "data_hash": "1c1a2b90967b08485a51e9fc0818dd8a0e05337db6286818d1478fddb306f792",
+      "data_tag": "REAL",
+      "data_source": "hf",
+      "duration_seconds": 28.053,
+      "depends_on": [
+        "g5_performance"
+      ],
+      "details": {
+        "environment": {
+          "numpy": {
+            "installed": "2.4.6",
+            "pinned": "2.4.6",
+            "state": "match"
+          },
+          "pandas": {
+            "installed": "3.0.3",
+            "pinned": "3.0.3",
+            "state": "match"
+          },
+          "scipy": {
+            "installed": "1.18.0",
+            "pinned": "1.18.0",
+            "state": "match"
+          },
+          "scikit-learn": {
+            "installed": "1.9.0",
+            "pinned": "1.9.0",
+            "state": "match"
+          },
+          "lightgbm": {
+            "installed": "4.7.0",
+            "pinned": "4.7.0",
+            "state": "match"
+          },
+          "pyarrow": {
+            "installed": "25.0.0",
+            "pinned": "25.0.0",
+            "state": "match"
+          },
+          "PyYAML": {
+            "installed": "6.0.3",
+            "pinned": "6.0.3",
+            "state": "match"
+          },
+          "huggingface_hub": {
+            "installed": "1.27.0",
+            "pinned": "1.27.0",
+            "state": "match"
+          },
+          "torch": {
+            "installed": "2.11.0+cu128",
+            "pinned": "2.11.0+cu128",
+            "state": "match"
+          }
         }
       }
     }
