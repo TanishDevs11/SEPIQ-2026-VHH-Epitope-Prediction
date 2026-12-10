@@ -120,7 +120,9 @@ paths and keeps sequence-shaped text out of `track_b/reports/`.
 To obtain it: request access to
 [`sepiq-2026/SEPIQ-2026-training-data-Track-B`](https://huggingface.co/datasets/sepiq-2026/SEPIQ-2026-training-data-Track-B)
 (manual approval), authenticate with `hf auth login` — never pass a token on a
-command line — then `cd track_b && make data`.
+command line — then `cd track_b && make data`. In CI only, supply the token as
+a secret `HF_TOKEN` environment variable instead; an `export`ed token lands in
+shell history (and in PowerShell's `ConsoleHost_history.txt` on Windows).
 
 > **Data-use notice.** Use the dataset only for SEPIQ Challenge participation
 > and related approved non-commercial research; do not redistribute, rehost,
