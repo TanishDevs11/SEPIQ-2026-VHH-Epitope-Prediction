@@ -135,5 +135,28 @@ including every one that loses.
 
 ## Amendments (post-hoc)
 
-None yet. Any variant or analysis added after results are seen goes here,
-dated, with the reason, and is reported separately from E1–E4.
+No variant, metric, threshold or hyperparameter was added or changed. Any
+that is goes here, dated, with the reason, and is reported separately from
+E1–E4.
+
+**2026-12-10, execution only.** The changes below were made before any
+variant result existed; this note was written after the run finished.
+The first real run was stopped by the host's low-memory guard before any
+variant finished. The script was then changed in ways that alter *when* and
+*with how much memory* numbers are computed, not *which* numbers:
+
+- the variants run one at a time in the order E1 → E4 → E2 → E3 (cheapest
+  first), each followed immediately by its own control, instead of all four
+  variants then all four controls;
+- each finished variant and each control permutation is checkpointed
+  (aggregate numbers only), and a stopped run resumes after re-checking the
+  baseline bit-for-bit; a recorded failed control is never re-run;
+- each control permutation is computed by a function that reproduces
+  `cv.shuffled_label_control` exactly (same permutation seeds, same CV call;
+  `tests/test_esm2_experiment.py` asserts bit-identical AUROCs);
+- the full 1.84M-row table and pyarrow's memory pool are released before any
+  model runs, and models are freed between folds.
+
+On the mock corpus every variant and control number was identical before and
+after these changes, and identical across a run split into three resumed
+invocations.

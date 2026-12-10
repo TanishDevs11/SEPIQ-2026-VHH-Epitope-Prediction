@@ -228,11 +228,15 @@ appears and is a pipeline smoke test, never evidence about the task.
   leakage enforcement, leak-free split, all ten gates G0–G9 on real data
   (G7 `BLOCKED` by design, see above), first honest baseline, and
   bit-for-bit reproduction of its out-of-fold predictions (G9).
-- **Not run:** ESM-2 embeddings. `facebook/esm2_t12_35M_UR50D`, ~140 MB,
-  roughly 3–6 min on GPU for 19,367 sequences. The config block exists
-  (`features.plm`) and is off by default so nothing downloads unannounced.
-  Phase 6 found no consistent ESM-2 win over handcrafted features on Track A,
-  so the prior is modest.
+- **Tried, not adopted:** ESM-2 embeddings (`facebook/esm2_t12_35M_UR50D`,
+  136 MB, pinned revision), in a comparison pre-registered before any model
+  ran (`track_b/reports/esm2_preregistration.md`). None of the four variants
+  met the registered criterion: ESM-2 alone is *worse* than the handcrafted
+  baseline (AUPRC 0.657 / 0.694 vs 0.800), and adding it to the handcrafted
+  features or rank-averaging is *indistinguishable* from the baseline
+  (Δ −0.003 and −0.013, paired 98.75% intervals spanning 0). All controls at
+  chance. `features.plm` stays off; full table in
+  `track_b/reports/esm2_results.md`. Consistent with Track A's Phase 6.
 - **Not attempted:** true Track B — 3D complex structure prediction. It is not
   trainable from the released table, and the submission window is closed.
 
