@@ -7,8 +7,8 @@
 the rows the dataset card gives a `binary_label` to. That is *not* the SEPIQ
 Track B deliverable, which is atomic complex structures assessed by CAPRI
 (`SPEC.md` section 1). It is Tier-2 supervision, and `SPEC.md` says so; the
-G7 submission gate FAILS by construction so nothing here can be mistaken for
-a submission.
+G7 submission gate is BLOCKED and the submission writer refuses to emit, so
+nothing here can be mistaken for a submission.
 
 Four models, chosen so that each one answers a question the next one cannot:
 

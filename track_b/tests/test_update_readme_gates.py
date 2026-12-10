@@ -60,12 +60,25 @@ def test_count_logic(tmp_path):
     rows, counts = urg.build_rows(data, IMPLEMENTED)
     assert counts == urg.Counts(
         planned=10, implemented=7, completed=6, passed=3, warned=3,
-        failed=1, not_run=0, remaining=3,
+        blocked=0, failed=1, not_run=0, remaining=3,
     )
     states = {r.label: r.state for r in rows}
     assert states["G3"] == urg.FAILED
     assert states["G0"] == states["G2"] == urg.COMPLETED
     assert [lbl for lbl, s in states.items() if s == urg.REMAINING] == ["G7", "G8", "G9"]
+
+
+def test_blocked_is_its_own_state_not_completed_not_failed(tmp_path):
+    statuses = dict(STATUSES, g7_submission="BLOCKED", g8_hygiene="PASS", g9_reproducibility="WARN")
+    implemented = IMPLEMENTED + ["g7_submission", "g8_hygiene", "g9_reproducibility"]
+    data = urg.load_gates_json(_write_json(tmp_path / "g.json", statuses))
+    rows, counts = urg.build_rows(data, implemented)
+    assert counts.blocked == 1 and counts.remaining == 0 and counts.implemented == 10
+    assert counts.completed == 8 and counts.failed == 1
+    assert next(r for r in rows if r.label == "G7").state == urg.BLOCKED
+    block = urg.render_block(data, rows, counts)
+    assert "1 BLOCKED" in block and "Blocked" in block
+    assert "█" * 8 + "▒" + "░" in block
 
 
 def test_implemented_but_missing_from_run_is_not_completed(tmp_path):

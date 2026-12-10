@@ -99,9 +99,17 @@ Three things keep that honest rather than aspirational:
 
 1. `SPEC.md` §1 states the official task first and this folder's task second,
    with the gap spelled out.
-2. **The G7 submission gate FAILS by construction.** There is no code path that
-   emits a file claiming to be a Track B submission, so the substitution cannot
-   happen by accident later.
+2. **The G7 submission gate is BLOCKED, and the writer refuses.**
+   `submit/writer.py` raises rather than emit a file claiming to be a Track B
+   submission, so the substitution cannot happen by accident later. G7 reads
+   the submission contract in `SPEC.md` §10 and is `BLOCKED` (not `FAIL`:
+   nothing is broken, the gate cannot pass for a reason outside this
+   repository) while any contract field is `UNKNOWN`. **Even with every field
+   filled in it stays `BLOCKED`:** the official Track B artifact is 3D complex
+   coordinates (PDB models) scored by DockQ, and a sequence-level classifier
+   produces per-sequence probabilities, which no format can turn into
+   coordinates. Only a pipeline that actually predicts complex structures
+   could ever reach PASS.
 3. G0 raises TASK MISMATCH on every single run, which is why you are reading
    this.
 

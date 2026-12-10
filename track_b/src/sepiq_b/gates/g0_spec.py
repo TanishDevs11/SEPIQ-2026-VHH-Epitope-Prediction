@@ -155,8 +155,8 @@ class G0SpecGate(Gate):
                 "deliverable (atomic complex structures, CAPRI/DockQ) is NOT the "
                 "task the released training corpus supports (sequence -> binder). "
                 "This pipeline builds the latter as Tier-2 supervision. The G7 "
-                "submission gate FAILS by construction so no file can claim "
-                "otherwise. See SPEC.md section 1."
+                "submission gate is BLOCKED and submit/writer.py refuses to emit, "
+                "so no file can claim otherwise. See SPEC.md section 1."
             )
 
         # -- deadlines ------------------------------------------------------

@@ -17,8 +17,13 @@ Every number comes from two sources, never typed by hand:
   in the registry is "Remaining", whatever any older README text says.
 
 The planned gate list (G0-G9) mirrors ``track_b/README.md`` and the gate keys
-in ``configs/pipeline.yaml``. Only the planned-but-unimplemented rows carry
-hand-written text, and that text explains why they are not done.
+in ``configs/pipeline.yaml``. A planned gate missing from the registry is shown
+as Remaining with its ``remaining_reason``; every other row's text is built
+from the measured values in gates.json.
+
+States: Completed (PASS or WARN), Blocked (implemented, correct, cannot pass
+for a reason outside the repository -- never a pass, never a halt), Failed,
+Remaining (not implemented), Not run (implemented, absent from the run).
 """
 
 from __future__ import annotations
@@ -39,11 +44,13 @@ START_MARKER = "<!-- TRACK_B_GATES_START -->"
 END_MARKER = "<!-- TRACK_B_GATES_END -->"
 
 COMPLETED = "✅ Completed"
+BLOCKED = "⛔ Blocked"
 FAILED = "❌ Failed"
 REMAINING = "⏳ Remaining"
 NOT_RUN = "⏳ Not run"
 
 BAR_FULL = "█"
+BAR_BLOCKED = "▒"
 BAR_EMPTY = "░"
 
 
@@ -66,33 +73,6 @@ class PlannedGate:
     remaining_reason: Callable[[dict[str, dict[str, Any]]], str] | None = None
 
 
-def _g7_reason(gates: dict[str, dict[str, Any]]) -> str:
-    g0 = _measurements(gates.get("g0_spec", {}))
-    fmt = g0.get("spec.submission_format", "UNKNOWN")
-    window = g0.get("spec.track_b_deadline", "UNKNOWN")
-    mismatch = g0.get("spec.task_mismatch")
-    parts = [f"blocked: submission format `{fmt}`"]
-    if mismatch:
-        parts.append("for a deliverable the released corpus cannot train (task mismatch)")
-    parts.append(f"and the Track B window is `{window}`; designed to FAIL rather than guess a format")
-    return " ".join(parts)
-
-
-def _g8_reason(_: dict[str, dict[str, Any]]) -> str:
-    return (
-        "not yet a gate module; its checks (no data/tokens/large files, `.gitignore` "
-        "rules, licence notice, Track A untouched) live in `sepiq_b/hygiene.py` and "
-        "already run in the pre-commit hook and `tests/test_hygiene.py`"
-    )
-
-
-def _g9_reason(_: dict[str, dict[str, Any]]) -> str:
-    return (
-        "not built yet: fixed seeds, pinned versions, raw-data SHA-256 and "
-        "bit-identical OOF on rerun (thresholds already in `configs/pipeline.yaml`)"
-    )
-
-
 PLANNED_GATES: tuple[PlannedGate, ...] = (
     PlannedGate("g0_spec", "G0", "Spec & access"),
     PlannedGate("g1_schema", "G1", "Schema & integrity"),
@@ -101,9 +81,9 @@ PLANNED_GATES: tuple[PlannedGate, ...] = (
     PlannedGate("g4_sanity", "G4", "Sanity & null models"),
     PlannedGate("g5_performance", "G5", "Performance"),
     PlannedGate("g6_calibration", "G6", "Calibration & robustness"),
-    PlannedGate("g7_submission", "G7", "Submission format", _g7_reason),
-    PlannedGate("g8_hygiene", "G8", "Repo hygiene & licence", _g8_reason),
-    PlannedGate("g9_reproducibility", "G9", "Reproducibility", _g9_reason),
+    PlannedGate("g7_submission", "G7", "Submission format"),
+    PlannedGate("g8_hygiene", "G8", "Repo hygiene & licence"),
+    PlannedGate("g9_reproducibility", "G9", "Reproducibility & provenance"),
 )
 
 
@@ -119,7 +99,9 @@ def _measurements(gate: dict[str, Any]) -> dict[str, Any]:
 
 
 def _flagged(gate: dict[str, Any]) -> list[str]:
-    return [m["name"] for m in gate.get("measurements", []) if m.get("status") in ("WARN", "FAIL")]
+    return [
+        m["name"] for m in gate.get("measurements", []) if m.get("status") in ("WARN", "BLOCKED", "FAIL")
+    ]
 
 
 def _g0(m: dict[str, Any]) -> str:
@@ -176,6 +158,54 @@ def _g6(m: dict[str, Any]) -> str:
     )
 
 
+def _g7(m: dict[str, Any]) -> str:
+    unresolved = m["contract.unresolved_fields"]
+    artifact = m["contract.artifact"]
+    if "validation_failures" in m:
+        return f"{m['n_submission_files']} file(s) validated against SPEC.md §10; {m['validation_failures']} check(s) failed"
+    bits = []
+    if unresolved:
+        bits.append("SPEC.md §10 contract has `UNKNOWN` " + ", ".join(f"`{f}`" for f in unresolved))
+    if artifact != "per_sequence_probability":
+        bits.append(
+            f"deliverable is `{artifact}` (3D coordinates, DockQ) and this pipeline makes per-sequence "
+            "probabilities, so it stays blocked even once the format is known"
+        )
+    bits.append("writer refuses" if m["writer_refuses_while_blocked"] else "**writer would emit**")
+    return "; ".join(bits)
+
+
+def _g8(m: dict[str, Any]) -> str:
+    dataset = m["dataset_sequences_in_tracked_files"]
+    dataset_text = (
+        f"{dataset} exact dataset-sequence matches" if isinstance(dataset, int) else "dataset match not checked"
+    )
+    track_a = m["track_a_files_changed_since_baseline"]
+    return (
+        f"{m['tracked_files_scanned']} tracked files: {m['tracked_data_extension_files']} data files, "
+        f"{m['tracked_files_over_5mb']} over 5 MB, {m['token_shaped_strings']} token shapes; "
+        f"{m['data_paths_ever_committed']} data paths in history; `.gitignore` "
+        f"{'present and effective' if not (m['gitignore_missing_entries'] or m['gitignore_ineffective_or_bypassed']) else '**broken**'}; "
+        f"{m['sequence_runs_in_reports']} sequence runs in reports, {dataset_text}; "
+        f"Track A files changed since pre-Track-B baseline: {track_a}"
+    )
+
+
+def _g9(m: dict[str, Any]) -> str:
+    digests = [v for k, v in m.items() if k.startswith("raw_sha256_matches.")]
+    oof = m.get("oof_max_abs_difference")
+    oof_text = f"OOF rerun max abs diff {oof:g}" + (" (bit-for-bit)" if oof == 0 else "") if isinstance(oof, (int, float)) else "OOF rerun not verified"
+    if digests:
+        digest_text = f"raw SHA-256 matches {sum(d is True for d in digests)}/{len(digests)} records"
+    else:
+        digest_text = "raw digest " + ("matches its record" if m.get("raw_data_sha256_matches_record") is True else "not verified")
+    return (
+        f"{oof_text}; {digest_text}; {len(m['pinned_version_mismatches'])} version-pin mismatches; "
+        f"seed {m['seed']}, LightGBM deterministic; licence: provenance recorded, "
+        f"{m['licence.evaluation_endpoints_in_code']} held-out-target URLs in code"
+    )
+
+
 SUMMARISERS: dict[str, Callable[[dict[str, Any]], str]] = {
     "g0_spec": _g0,
     "g1_schema": _g1,
@@ -184,6 +214,9 @@ SUMMARISERS: dict[str, Callable[[dict[str, Any]], str]] = {
     "g4_sanity": _g4,
     "g5_performance": _g5,
     "g6_calibration": _g6,
+    "g7_submission": _g7,
+    "g8_hygiene": _g8,
+    "g9_reproducibility": _g9,
 }
 
 
@@ -196,7 +229,7 @@ def describe(gate: dict[str, Any]) -> str:
             text = ""
         if text:
             flagged = _flagged(gate)
-            if flagged and gate.get("status") in ("WARN", "FAIL"):
+            if flagged and gate.get("status") in ("WARN", "FAIL") and gate["gate_id"] != "g7_submission":
                 text += f" — flagged: {', '.join(f'`{f}`' for f in flagged)}"
             return text
     flagged = _flagged(gate)
@@ -224,6 +257,7 @@ class Counts:
     completed: int
     passed: int
     warned: int
+    blocked: int
     failed: int
     not_run: int
     remaining: int
@@ -251,7 +285,7 @@ def build_rows(data: dict[str, Any], implemented_ids: list[str]) -> tuple[list[R
         raise RefuseError(f"GATE_SEQUENCE has gates missing from PLANNED_GATES: {sorted(unknown)}")
 
     rows: list[Row] = []
-    passed = warned = failed = not_run = remaining = 0
+    passed = warned = blocked = failed = not_run = remaining = 0
     for plan in PLANNED_GATES:
         if plan.gate_id not in implemented:
             remaining += 1
@@ -270,10 +304,13 @@ def build_rows(data: dict[str, Any], implemented_ids: list[str]) -> tuple[list[R
         elif status == "WARN":
             warned += 1
             state = COMPLETED
+        elif status == "BLOCKED":
+            blocked += 1
+            state = BLOCKED
         elif status == "FAIL":
             failed += 1
             state = FAILED
-        else:  # BLOCKED / SKIPPED: ran but did not complete
+        else:  # SKIPPED: ran but did not complete
             not_run += 1
             state = NOT_RUN
         rows.append(Row(plan.label, gate.get("name", plan.name), state, status or "—", describe(gate)))
@@ -284,6 +321,7 @@ def build_rows(data: dict[str, Any], implemented_ids: list[str]) -> tuple[list[R
         completed=passed + warned,
         passed=passed,
         warned=warned,
+        blocked=blocked,
         failed=failed,
         not_run=not_run,
         remaining=remaining,
@@ -300,12 +338,19 @@ def render_block(data: dict[str, Any], rows: list[Row], counts: Counts) -> str:
     tag = data.get("data_tag", "?")
     summary = (
         f"**Gates: {counts.implemented} of {counts.planned} implemented · "
-        f"{counts.passed} PASS · {counts.warned} WARN · {counts.failed} FAIL · "
+        f"{counts.passed} PASS · {counts.warned} WARN · {counts.blocked} BLOCKED · {counts.failed} FAIL · "
         f"{counts.remaining} not implemented**"
     )
     if counts.not_run:
         summary += f" · {counts.not_run} implemented but not completed"
-    bar = BAR_FULL * counts.completed + BAR_EMPTY * (counts.planned - counts.completed)
+    bar = (
+        BAR_FULL * counts.completed
+        + BAR_BLOCKED * counts.blocked
+        + BAR_EMPTY * (counts.planned - counts.completed - counts.blocked)
+    )
+    bar_text = f"{counts.completed}/{counts.planned} completed"
+    if counts.blocked:
+        bar_text += f" · {counts.blocked} blocked"
 
     lines = [
         START_MARKER,
@@ -315,7 +360,7 @@ def render_block(data: dict[str, Any], rows: list[Row], counts: Counts) -> str:
         summary,
         f"(real-data run {run}, `data_tag: {tag}`)",
         "",
-        f"`{bar}` {counts.completed}/{counts.planned} completed",
+        f"`{bar}` {bar_text}",
         "",
         "| Gate | Name | State | Status | What it measured / why |",
         "|---|---|---|---|---|",
@@ -328,10 +373,13 @@ def render_block(data: dict[str, Any], rows: list[Row], counts: Counts) -> str:
     lines += [
         "",
         f"- **{COMPLETED}**: implemented and run on real data with status `PASS` or `WARN`.",
-        f"- **{FAILED}**: implemented, status `FAIL`.",
+        f"- **{BLOCKED}**: implemented and correct, but cannot pass for a reason outside this "
+        "repository (status `BLOCKED`). Never counted as a pass, and it does not halt later gates.",
+        f"- **{FAILED}**: implemented, status `FAIL`. A FAIL halts the gate run.",
         f"- **{REMAINING}**: not implemented as a gate yet; the last column says why.",
         "",
-        "A `WARN` means the gate ran and found something worth knowing, not that it failed.",
+        "A `WARN` means the gate ran and found something worth knowing, not that it failed. "
+        "A `BLOCKED` gate is not a failure either, but it is not a pass.",
         "",
         "How to refresh (from `track_b/`): `python scripts/run_gates.py --data-source hf`, "
         "then `python scripts/update_readme_gates.py`.",
@@ -397,7 +445,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(
         f"{'updated' if changed else 'unchanged'}: {counts.implemented}/{counts.planned} implemented, "
-        f"{counts.passed} PASS, {counts.warned} WARN, {counts.failed} FAIL, {counts.remaining} remaining"
+        f"{counts.passed} PASS, {counts.warned} WARN, {counts.blocked} BLOCKED, {counts.failed} FAIL, "
+        f"{counts.remaining} remaining"
     )
     return 0
 

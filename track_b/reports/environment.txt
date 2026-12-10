@@ -1,0 +1,15 @@
+# Track B environment (written by G9 / `make env`; no paths, no timestamps)
+python 3.14.2 (CPython)
+platform Windows 11 AMD64
+pins from requirements.txt (repo root)
+
+package            installed        pinned           state
+numpy              2.4.6            2.4.6            match
+pandas             3.0.3            3.0.3            match
+scipy              1.18.0           1.18.0           match
+scikit-learn       1.9.0            1.9.0            match
+lightgbm           4.7.0            4.7.0            match
+pyarrow            25.0.0           25.0.0           match
+PyYAML             6.0.3            6.0.3            match
+huggingface_hub    1.27.0           1.27.0           match
+torch              2.11.0+cu128     2.11.0+cu128     match
