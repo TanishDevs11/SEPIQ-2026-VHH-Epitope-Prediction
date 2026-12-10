@@ -92,8 +92,12 @@ features:
   plm:
     # OFF, by decision: the pre-registered comparison (reports/
     # esm2_results.md, 2026-12-10) found no variant that beats the handcrafted
-    # baseline. Do not turn this on without a new pre-registration. No model
-    # is downloaded without telling the user its size first.
+    # baseline. That was measured on FROZEN, MEAN-POOLED vectors from the
+    # smallest checkpoint; larger checkpoints, fine-tuning, per-residue or
+    # CDR-restricted pooling were not tested, so they are open questions and
+    # not refuted. Any of them is a new experiment: do not turn this on
+    # without a new pre-registration. No model is downloaded without telling
+    # the user its size first.
     enabled: false
     checkpoint: "facebook/esm2_t12_35M_UR50D"
     # Pinned commit on the Hub. An embedding is only reproducible if the
