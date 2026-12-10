@@ -28,19 +28,65 @@ def _stub(gate_id: str, status: GateStatus) -> type[Gate]:
     return _Stub
 
 
-def _run(monkeypatch, tmp_path, statuses):
-    sequence = tuple(_stub(f"g{i}", s) for i, s in enumerate(statuses))
+def _run(monkeypatch, tmp_path, statuses, ids=None, extra_args=()):
+    ids = ids or [f"g{i}" for i in range(len(statuses))]
+    sequence = tuple(_stub(gate_id, s) for gate_id, s in zip(ids, statuses))
     monkeypatch.setattr(run_gates, "GATE_SEQUENCE", sequence)
     out = tmp_path / "gates.json"
-    code = run_gates.main(["--json-out", str(out), "--md-out", str(tmp_path / "gates.md")])
+    code = run_gates.main(["--json-out", str(out), "--md-out", str(tmp_path / "gates.md"), *extra_args])
     ran = [g["gate_id"] for g in json.loads(out.read_text(encoding="utf-8"))["gates"]]
     return code, ran
+
+
+def _recorded(tmp_path):
+    payload = json.loads((tmp_path / "gates.json").read_text(encoding="utf-8"))
+    return {g["gate_id"]: g["status"] for g in payload["gates"]}
 
 
 def test_blocked_does_not_halt_later_gates(monkeypatch, tmp_path):
     code, ran = _run(monkeypatch, tmp_path, [GateStatus.PASS, GateStatus.BLOCKED, GateStatus.PASS, GateStatus.WARN])
     assert ran == ["g0", "g1", "g2", "g3"]
-    assert code == 2  # BLOCKED, nothing failed: reported, not a pass
+    assert code == 2  # an UNacknowledged block: a new block exits non-zero
+
+
+# -- exit-code policy: option (b) with an acknowledged list -----------------
+
+ACK = ["g0_spec", "g7_submission", "g8_hygiene"]
+
+
+def test_acknowledged_block_exits_zero_but_is_still_reported_blocked(monkeypatch, tmp_path):
+    assert "g7_submission" in run_gates.ACKNOWLEDGED_BLOCKED
+    code, ran = _run(monkeypatch, tmp_path, [GateStatus.PASS, GateStatus.BLOCKED, GateStatus.PASS], ids=ACK)
+    assert code == 0
+    assert ran == ACK
+    assert _recorded(tmp_path)["g7_submission"] == "BLOCKED"  # never rewritten as a pass
+
+
+def test_strict_blocked_restores_exit_2(monkeypatch, tmp_path):
+    code, _ = _run(
+        monkeypatch, tmp_path, [GateStatus.PASS, GateStatus.BLOCKED, GateStatus.PASS], ids=ACK,
+        extra_args=["--strict-blocked"],
+    )
+    assert code == 2
+
+
+def test_a_new_block_alongside_the_acknowledged_one_exits_2(monkeypatch, tmp_path):
+    """G0 blocked (e.g. HF access refused) must not hide behind G7's acknowledgement."""
+    code, _ = _run(monkeypatch, tmp_path, [GateStatus.BLOCKED, GateStatus.BLOCKED, GateStatus.PASS], ids=ACK)
+    assert code == 2
+
+
+def test_fail_beats_an_acknowledged_block(monkeypatch, tmp_path):
+    code, ran = _run(monkeypatch, tmp_path, [GateStatus.PASS, GateStatus.BLOCKED, GateStatus.FAIL], ids=ACK)
+    assert code == 1 and ran == ACK
+
+
+def test_every_acknowledged_block_has_a_reason_and_names_a_real_gate():
+    from sepiq_b.gates import GATES_BY_ID
+
+    for gate_id, reason in run_gates.ACKNOWLEDGED_BLOCKED.items():
+        assert gate_id in GATES_BY_ID
+        assert len(reason) > 40
 
 
 def test_fail_still_halts(monkeypatch, tmp_path):

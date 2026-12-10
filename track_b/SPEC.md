@@ -259,9 +259,10 @@ no renumbering work is implied for Track B.
 | Transport | "Models should be submitted via the web upload service." | CAPRI format |
 | Overwrite behaviour | "A new submission will automatically overwrite a previous one." | CAPRI format |
 | **File naming convention** | **`UNKNOWN`** — no naming rule on any page read; the only naming requirement found is the `HEADER` line | — |
+| **`HEADER` target token** | **`UNKNOWN`** — the format page gives one example (`HEADER    CAPRI_02`) but not how a Round 66 target (381–383) is written in it | — |
 | Routing caveat | "Track B submissions will therefore not be handled as standard SEPIQ/Hugging Face submissions unless otherwise agreed with the CAPRI team." | sepiq.uk/detail |
 | Detailed spec | SEPIQ defers it: "Please wait for a future announcement from CAPRI" | sepiq.uk/guideline |
-| Status | `FOUND_PARTIAL` — container and record structure found; file naming `UNKNOWN` | — |
+| Status | **`FOUND_PARTIAL`** — PDB container and record structure (`HEADER`, `MODEL`/`ENDMDL`, `TER`, `END`, ≤100 models) found; file naming and the `HEADER` target token `UNKNOWN`. These two unknowns are the `UNKNOWN` fields of the §10 contract | — |
 
 ### Track A — for contrast
 
@@ -429,7 +430,8 @@ organizers".
 ```yaml
 task_definition: FOUND              # atomic complex structures, CAPRI-assessed
 evaluation_metric: FOUND            # DockQ / CAPRI assessment
-submission_format: FOUND_PARTIAL    # PDB + HEADER + MODEL/ENDMDL; file naming UNKNOWN
+submission_format: FOUND_PARTIAL    # PDB + HEADER + MODEL/ENDMDL known; file naming
+                                    # and HEADER target token UNKNOWN (see section 10)
 submission_file_naming: UNKNOWN
 track_b_deadline: CLOSED            # human prediction end 2026-11-20 23:59
 track_a_deadline: CLOSED            # 2026-10-31

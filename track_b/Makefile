@@ -16,22 +16,23 @@ PY        := $(shell if [ -x "$(VENV_WIN)" ]; then echo "$(VENV_WIN)"; \
 
 SOURCE ?= mock
 
-.PHONY: help mock data gates baseline cv submit-check test hooks clean env
+.PHONY: help mock data gates baseline submit-check test hooks clean env
 
 help:
 	@echo "SEPIQ 2026 Track B targets (PY=$(PY))"
 	@echo ""
 	@echo "  make mock          generate the synthetic MOCK corpus (no real data)"
 	@echo "  make data          download the real gated dataset (needs HF_TOKEN + approval)"
-	@echo "  make gates         run gates G0-G9 in order, halt on first FAIL"
+	@echo "  make gates         run gates G0-G9 in order; FAIL halts, BLOCKED does not"
 	@echo "  make baseline      G4 baselines only (floor-to-beat)"
-	@echo "  make cv            cluster-grouped cross-validation + G5/G6"
 	@echo "  make submit-check   validate a produced submission against SPEC.md (G7)"
 	@echo "  make test          pytest"
 	@echo "  make hooks         install the licence-protection pre-commit hook"
 	@echo "  make env           write pinned library versions to reports/environment.txt"
 	@echo ""
-	@echo "  Override the data source on any modelling target: make cv SOURCE=hf"
+	@echo "  Override the data source: make gates SOURCE=hf"
+	@echo ""
+	@echo "  Not implemented (no target exists): train_cv.py, predict.py -- see README.md"
 
 mock:
 	$(PY) scripts/make_mock_data.py
@@ -45,11 +46,10 @@ gates:
 baseline:
 	$(PY) scripts/run_gates.py --data-source $(SOURCE) --only g1_schema g2_labels g3_splits g4_sanity
 
-cv:
-	$(PY) scripts/train_cv.py --data-source $(SOURCE)
-
+# sepiq_b is not pip-installed in the shared .venv, so `-m sepiq_b...` cannot
+# find it; put src/ on the path explicitly. Exit 2 = contract BLOCKED.
 submit-check:
-	$(PY) -m sepiq_b.submit.validator --check-spec
+	$(PY) -c "import sys; sys.path.insert(0, 'src'); from sepiq_b.submit.validator import main; raise SystemExit(main(['--check-spec']))"
 
 test:
 	$(PY) -m pytest tests -q

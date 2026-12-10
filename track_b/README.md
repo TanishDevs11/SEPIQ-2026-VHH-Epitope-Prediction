@@ -42,7 +42,6 @@ cd track_b
 make hooks        # install the licence-protection pre-commit hook (do this first)
 make mock         # generate the synthetic MOCK corpus -- no real data needed
 make gates        # run G0-G9 in order on MOCK; FAIL halts, BLOCKED does not
-make cv           # cluster-grouped cross-validation on MOCK
 make test         # pytest
 ```
 
@@ -62,13 +61,13 @@ python scripts/run_gates.py --data-source hf
 python scripts/update_readme_gates.py     # refresh the root README gate table
 ```
 
-`scripts/train_cv.py` (the `make cv` target) is not written yet; G5 and G6
-run the cross-validation inside the gate sequence.
+Cross-validation runs inside the gate sequence (G5 and G6); there is no
+separate CV command yet (see [Planned, not implemented](#planned-not-implemented)).
 
-The same commands work unchanged; the only expected edits are
-`configs/schema.yaml` fixes if the real headers differ from the public card
-(G1 reports exactly which, and `verified_against_real_data` stays `false`
-until they match).
+The same commands work for MOCK and real data. The schema was checked
+against the real headers on 2026-12-09 (`configs/schema.yaml`:
+`verified_against_real_data: true`); if a future release renames a column,
+G1 reports exactly which.
 
 ---
 
@@ -80,7 +79,7 @@ until they match).
 | Schema, label rules, cluster structure | identical by construction | ground truth |
 | Sequence signal | **planted**, tunable via `mock.signal_strength` | unknown |
 | What a metric means | the pipeline wired up correctly | a real result |
-| Labelled in reports as | `MOCK` everywhere | unlabelled |
+| Labelled in reports as | `MOCK` everywhere | `REAL` |
 
 A `MOCK` number is a smoke test. It is never evidence about the real task, and
 every report writes the `MOCK` tag next to it so the two cannot be confused
@@ -96,8 +95,8 @@ Each gate is a module in `src/sepiq_b/gates/`, has its thresholds in
 `scripts/run_gates.py` runs them in order and **halts on the first FAIL**
 (`--continue-on-fail` is for diagnostics only). `gates/base.py` provides
 `require_fresh_gates()` so a later stage can refuse to run without a fresh
-PASS recorded against the current data hash; the planned `train_cv.py` and
-`predict.py` that would call it do not exist yet.
+PASS recorded against the current data hash; nothing calls it yet, because
+the stages that would are [not implemented](#planned-not-implemented).
 
 Gate states:
 
@@ -109,8 +108,25 @@ Gate states:
 | `FAIL` | a defect | no | **yes** |
 
 `BLOCKED` exists so that G7, which cannot pass while the submission format
-is partly `UNKNOWN`, does not stop G8 and G9 producing their evidence. The
-runner exits 2 when something is blocked and nothing failed.
+is partly `UNKNOWN`, does not stop G8 and G9 producing their evidence.
+
+**Exit codes of `scripts/run_gates.py` (and `make gates`):**
+
+| Code | Meaning |
+|---|---|
+| `0` | no `FAIL`, and every `BLOCKED` gate is on the **acknowledged** list |
+| `1` | a gate FAILED (the run halted there) |
+| `2` | a gate is `BLOCKED` and **not** acknowledged — a new block nobody has signed off, e.g. G0 when Hugging Face access is refused |
+| `3` | the run could not start |
+
+The acknowledged list is `ACKNOWLEDGED_BLOCKED` in `scripts/run_gates.py`.
+Each entry carries its reason; today it holds only `g7_submission`. An
+acknowledged block is still `BLOCKED` in `gates.json`, `gates.md`, the
+console summary and the README table, and still never counts as a pass. The
+exit code only stops a known, permanent block from turning every CI run red,
+while a new block still does. `--strict-blocked` makes any `BLOCKED` exit 2.
+Adding a gate to the list is a decision with a reason, not a way to get a
+clean exit code.
 
 | Gate | What it asserts |
 |---|---|
@@ -162,12 +178,32 @@ Summarised from [`CLAUDE.md`](CLAUDE.md), which is the authoritative copy:
 1. Never commit real data, derived row-level data, or sequence-bearing output.
 2. No hidden-label inference — do not probe or reconstruct the organisers'
    evaluation.
-3. The HF token is read only from `$HF_TOKEN`; never printed or written.
+3. The HF token is read only from `$HF_TOKEN` or the `hf auth login` cache;
+   never printed or written.
 4. Do not invent the spec. `UNKNOWN` in `SPEC.md` means a loud stub, not a
    guess.
 5. No fabricated results. MOCK numbers are labelled `MOCK`.
-6. Do not touch Track A. Only `track_b/`, the root README pointer, and
-   `.gitignore` may differ from `main`.
+6. Do not touch Track A. Only `track_b/`, the root README's Track B section
+   and `.gitignore` may differ from the recorded pre-Track-B baseline commit
+   (`gates.g8_hygiene.track_a_baseline_sha`); G8 checks it.
 7. The IE-scores, `Total`, the sublibrary counts and `#ONU ID` are **target
    leakage** and are forbidden as features.
-8. All splits are grouped by 93%-identity cluster.
+8. All splits are grouped by single-linkage components at >=93% identity
+   (`cv.grouping: linkage`), not by the released `Cluster` column, which
+   leaks near-duplicates across folds.
+
+---
+
+## Planned, not implemented
+
+None of these exists. They are listed so the gap is visible, and no `make`
+target or documented command points at them.
+`tests/test_documented_commands.py` fails if a documented command names a
+file that does not exist.
+
+| Planned | What it would do | Today |
+|---|---|---|
+| `scripts/train_cv.py` | standalone cluster-grouped CV run, writing `reports/cv_metrics.md` | G5/G6 run the CV inside `run_gates.py`; `run_baseline.py` writes `cv_metrics.md` |
+| `scripts/predict.py` | score new sequences, refusing to run without fresh gates (`require_fresh_gates()`) | no prediction entry point |
+| `src/sepiq_b/models/cnn.py` | Stage-2 sequence CNN | config block `models.cnn` exists, `enabled: false` |
+| `src/sepiq_b/models/ensemble.py` | Stage-2 ensemble | nothing |

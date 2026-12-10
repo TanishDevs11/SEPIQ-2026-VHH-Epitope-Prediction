@@ -19,8 +19,18 @@ Only FAIL halts. A BLOCKED gate (cannot pass for a reason outside this
 repository, e.g. G7 while SPEC.md's submission contract has UNKNOWN fields) is
 reported and the run continues, so G8 and G9 still produce their evidence.
 
-Exit codes: 0 all gates passed or warned; 1 a gate FAILED; 2 a gate was
-BLOCKED on spec or access and nothing failed; 3 the run could not start.
+Exit codes:
+  0  no FAIL, and every BLOCKED gate is in ACKNOWLEDGED_BLOCKED below
+  1  a gate FAILED (the run halted there)
+  2  a gate is BLOCKED and NOT acknowledged (a new block nobody has signed
+     off, e.g. G0 when Hugging Face access is refused), or any BLOCKED gate
+     under --strict-blocked
+  3  the run could not start
+
+An acknowledged block is still reported as BLOCKED everywhere -- gates.json,
+gates.md, this script's summary, the README table -- and never counts as a
+pass. The exit code exists so that a known, permanent block does not turn
+every CI run red (and so stop being read), while a new one still does.
 """
 
 from __future__ import annotations
@@ -43,6 +53,17 @@ from sepiq_b.gates import (  # noqa: E402
 )
 from sepiq_b.io import DataSourceError, load_dataset  # noqa: E402
 from sepiq_b.reproducibility import seed_everything  # noqa: E402
+
+# Gates whose BLOCKED status is known, permanent and signed off, each with the
+# reason. Listing a gate here changes only the exit code; it never makes the
+# gate pass. Add an entry only with a reason a reader can check, never to get
+# a clean exit code (CLAUDE.md rule 11).
+ACKNOWLEDGED_BLOCKED: dict[str, str] = {
+    "g7_submission": (
+        "the official deliverable is DockQ-scored 3D complex coordinates and this "
+        "pipeline produces per-sequence probabilities (SPEC.md sections 1 and 10)"
+    ),
+}
 
 STATUS_GLYPH = {
     GateStatus.PASS: "PASS",
@@ -74,6 +95,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--continue-on-fail",
         action="store_true",
         help="keep going after a FAIL (diagnostics only; the report says so)",
+    )
+    parser.add_argument(
+        "--strict-blocked",
+        action="store_true",
+        help="exit 2 on ANY blocked gate, acknowledged or not",
     )
     parser.add_argument(
         "--json-out", type=Path, default=None, help="override reports/gates.json"
@@ -150,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
 
     results: list[GateResult] = []
     exit_code = 0
+    blocked: list[str] = []
 
     for gate_class in selected:
         gate = gate_class()
@@ -186,8 +213,8 @@ def main(argv: list[str] | None = None) -> int:
                         + ", ".join(f"`{g}`" for g in remaining)
                     )
                 break
-        elif result.status is GateStatus.BLOCKED and exit_code == 0:
-            exit_code = 2
+        elif result.status is GateStatus.BLOCKED:
+            blocked.append(result.gate_id)
 
     print("-" * 72)
     json_path, md_path = write_gate_reports(
@@ -198,6 +225,19 @@ def main(argv: list[str] | None = None) -> int:
         counts[result.status.value] = counts.get(result.status.value, 0) + 1
     summary = "  ".join(f"{status}={count}" for status, count in sorted(counts.items()))
     print(f"  {summary}")
+    unacknowledged = [
+        g for g in blocked if args.strict_blocked or g not in ACKNOWLEDGED_BLOCKED
+    ]
+    for gate_id in blocked:
+        if gate_id in unacknowledged:
+            print(f"  BLOCKED, not acknowledged (exit 2): {gate_id}")
+        else:
+            print(
+                f"  BLOCKED, acknowledged (not a pass; exit unaffected): {gate_id} -- "
+                f"{ACKNOWLEDGED_BLOCKED[gate_id]}"
+            )
+    if exit_code == 0 and unacknowledged:
+        exit_code = 2
     print(f"  reports -> {json_path.name}, {md_path.name}  (in {json_path.parent})")
     return exit_code
 
