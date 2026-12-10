@@ -25,9 +25,10 @@ So the rules are enforced here, once:
 
 from __future__ import annotations
 
+import gc
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -123,11 +124,16 @@ def run_cross_validation(
     config: dict[str, Any] | None = None,
     sample_weight: np.ndarray | None = None,
     exclude_holdout: bool = True,
+    progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> CVResult:
     """Cluster-grouped cross-validation for one model.
 
     ``exclude_holdout=False`` is for the final hold-out evaluation only, and
     should be run once, at the end, deliberately.
+
+    ``progress``, if given, is called once per fold with a small aggregate
+    dict (fold, fold index, fold count, rows, fit seconds, fold AUPRC). It
+    only observes: nothing it returns is used.
     """
     started = time.perf_counter()
     y = np.asarray(y).astype(int)
@@ -137,19 +143,41 @@ def run_cross_validation(
     per_fold: list[MetricResult] = []
     fit_results: list[FitResult] = []
 
-    for _fold, train_idx, valid_idx in assignment.cv_folds(exclude_holdout=exclude_holdout):
+    folds = list(assignment.cv_folds(exclude_holdout=exclude_holdout))
+    for position, (fold, train_idx, valid_idx) in enumerate(folds):
         # Fresh model per fold: reusing one instance would carry state across
         # folds, which is a silent leak.
         model = build_model(model_name, seed=seed, config=config)
         weights = None if sample_weight is None else sample_weight[train_idx]
-        fit_results.append(
-            model.fit(slice_matrix(matrix, train_idx), y[train_idx], sample_weight=weights)
-        )
-        predictions = model.predict_proba(slice_matrix(matrix, valid_idx))
+        train = slice_matrix(matrix, train_idx)
+        fit_results.append(model.fit(train, y[train_idx], sample_weight=weights))
+        del train
+        valid = slice_matrix(matrix, valid_idx)
+        predictions = model.predict_proba(valid)
         oof[valid_idx] = predictions
+        # Release the fitted model (a LightGBM booster holds its binned
+        # training data and histogram pool) and the row slices before the
+        # next fold allocates its own; on the real corpus that is the
+        # difference between one fold's memory and several.
+        del model, valid
+        gc.collect()
 
+        fold_metrics = None
         if len(np.unique(y[valid_idx])) >= 2:
-            per_fold.append(compute_metrics(y[valid_idx], predictions))
+            fold_metrics = compute_metrics(y[valid_idx], predictions)
+            per_fold.append(fold_metrics)
+        if progress is not None:
+            progress(
+                {
+                    "fold": int(fold),
+                    "index": position + 1,
+                    "n_folds": len(folds),
+                    "n_train": int(len(train_idx)),
+                    "n_valid": int(len(valid_idx)),
+                    "fit_seconds": float(fit_results[-1].fit_seconds),
+                    "auprc": float(fold_metrics.auprc) if fold_metrics else float("nan"),
+                }
+            )
 
     scored_mask = ~np.isnan(oof)
     overall = compute_metrics(y[scored_mask], oof[scored_mask])
@@ -203,6 +231,7 @@ def shuffled_label_control(
     config: dict[str, Any] | None = None,
     model_name: str = "logistic_aac",
     blocks: list[str] | None = None,
+    progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Train on permuted labels; the result must be chance.
 
@@ -230,9 +259,16 @@ def shuffled_label_control(
             model_name=model_name,
             seed=seed,
             config=config,
+            progress=(
+                None
+                if progress is None
+                else lambda info, r=repeat: progress({**info, "repeat": r + 1, "repeats": repeats})
+            ),
         )
         if np.isfinite(result.overall.auroc):
             scores.append(result.overall.auroc)
+        del result
+        gc.collect()
 
     array = np.array(scores, dtype=float)
     return {

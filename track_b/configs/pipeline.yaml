@@ -90,12 +90,22 @@ features:
     # to the documented anchor heuristic when unavailable.
     prefer_anarci: true
   plm:
-    # OFF by default. Stage 2 only, and only after the cost/gain report the
-    # modelling plan requires. No model is downloaded without telling the user
-    # its size first.
+    # OFF, by decision: the pre-registered comparison (reports/
+    # esm2_results.md, 2026-12-10) found no variant that beats the handcrafted
+    # baseline. Do not turn this on without a new pre-registration. No model
+    # is downloaded without telling the user its size first.
     enabled: false
     checkpoint: "facebook/esm2_t12_35M_UR50D"
+    # Pinned commit on the Hub. An embedding is only reproducible if the
+    # weights are: "main" could move under us and nothing would say so.
+    # Recorded next to every cache file, the same discipline G9 applies to
+    # the raw data SHA-256.
+    revision: "6fbf070e65b0b7291e7bbcd451118c216cff79d8"
     approx_download_mb: 140
+    # Mean over residue tokens ONLY. Including BOS/EOS would mix two
+    # constant vectors into every row, diluting short sequences more than
+    # long ones -- i.e. smuggling a length feature into the embedding.
+    pooling: "residues"
     batch_size: 32
     # Embed cluster representatives + a stratified sample before scaling up.
     representatives_only: true

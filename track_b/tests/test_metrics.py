@@ -281,3 +281,85 @@ def test_get_rejects_an_unknown_metric():
     result = compute_metrics(np.array([0, 1]), np.array([0.2, 0.8]))
     with pytest.raises(KeyError, match="no metric"):
         result.get("accuracy_at_dawn")
+
+
+# ---------------------------------------------------------------------------
+# Paired bootstrap and rank average (ESM-2 pre-registration, sections 3 and 6)
+# ---------------------------------------------------------------------------
+
+
+def _paired_fixture(seed=0, n=600):
+    rng = np.random.default_rng(seed)
+    y = rng.integers(0, 2, size=n)
+    noise = rng.normal(size=n)
+    weak = y + 2.0 * noise
+    strong = y + 0.5 * noise
+    groups = np.arange(n) // 3
+    return y, weak, strong, groups
+
+
+def test_paired_delta_of_identical_scores_is_exactly_zero():
+    from sepiq_b.eval.metrics import paired_bootstrap_delta
+
+    y, weak, _, groups = _paired_fixture()
+    result = paired_bootstrap_delta(y, weak, weak, n_resamples=100, groups=groups)
+    assert result.delta == 0.0 and result.low == 0.0 and result.high == 0.0
+    assert result.excludes_zero is False
+
+
+def test_paired_delta_detects_a_clearly_better_model():
+    from sepiq_b.eval.metrics import paired_bootstrap_delta
+
+    y, weak, strong, groups = _paired_fixture()
+    result = paired_bootstrap_delta(
+        y, weak, strong, n_resamples=200, level=0.9875, seed=1, groups=groups
+    )
+    assert result.delta > 0 and result.low > 0
+    assert result.excludes_zero
+    assert result.fraction_delta_positive == 1.0
+    flipped = paired_bootstrap_delta(y, strong, weak, n_resamples=200, seed=1, groups=groups)
+    assert flipped.delta == pytest.approx(-result.delta)
+    assert flipped.high < 0
+
+
+def test_paired_delta_is_reproducible_and_level_widens_it():
+    from sepiq_b.eval.metrics import paired_bootstrap_delta
+
+    y, weak, strong, groups = _paired_fixture()
+    a = paired_bootstrap_delta(y, weak, strong, n_resamples=200, seed=3, groups=groups)
+    b = paired_bootstrap_delta(y, weak, strong, n_resamples=200, seed=3, groups=groups)
+    wide = paired_bootstrap_delta(
+        y, weak, strong, n_resamples=200, seed=3, groups=groups, level=0.9875
+    )
+    assert (a.low, a.high) == (b.low, b.high)
+    assert wide.low <= a.low and wide.high >= a.high
+
+
+def test_paired_delta_rejects_mismatched_lengths():
+    from sepiq_b.eval.metrics import paired_bootstrap_delta
+
+    y, weak, strong, _ = _paired_fixture()
+    with pytest.raises(ValueError):
+        paired_bootstrap_delta(y, weak, strong[:-1], n_resamples=10)
+
+
+def test_rank_average_is_within_fold_and_order_only():
+    from sepiq_b.eval.metrics import rank_average
+
+    a = np.array([0.1, 0.9, 0.5, 100.0, 200.0, 300.0])
+    b = np.array([1.0, 3.0, 2.0, -5.0, -4.0, -3.0])
+    folds = np.array([0, 0, 0, 1, 1, 1])
+    out = rank_average([a, b], folds=folds)
+    # Same ordering within each fold, so each fold's ranks are 1/4, 2/4, 3/4.
+    np.testing.assert_allclose(out, [0.25, 0.75, 0.5, 0.25, 0.5, 0.75])
+    # A monotone transform of one input changes nothing.
+    np.testing.assert_allclose(rank_average([np.exp(a / 100), b], folds=folds), out)
+
+
+def test_rank_average_rejects_bad_input():
+    from sepiq_b.eval.metrics import rank_average
+
+    with pytest.raises(ValueError):
+        rank_average([])
+    with pytest.raises(ValueError):
+        rank_average([np.zeros(3), np.zeros(4)])

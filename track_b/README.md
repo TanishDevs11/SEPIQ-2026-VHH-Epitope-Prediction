@@ -54,12 +54,23 @@ Without `make`, every target is one command — see the `Makefile`, or:
 
 ### When Hugging Face approves access
 
+Authenticate once with the Hugging Face CLI. It prompts for a **read** token
+and stores it in the local Hugging Face cache, where both `huggingface_hub`
+and this pipeline find it:
+
 ```bash
-export HF_TOKEN=hf_...          # a READ token; never written to any file
+hf auth login                    # recommended: interactive, nothing typed on a command line
 make data                        # or: python scripts/download_data.py
 python scripts/run_gates.py --data-source hf
 python scripts/update_readme_gates.py     # refresh the root README gate table
 ```
+
+**CI alternative only:** set `HF_TOKEN` as a secret environment variable in the
+CI system. Avoid `export HF_TOKEN=hf_...` in an interactive shell: an exported
+token lands in shell history (`~/.bash_history`, and on Windows PowerShell's
+`ConsoleHost_history.txt`). Both methods keep working; the pipeline checks
+`HF_TOKEN` first, then the `hf auth login` cache, and never prints, logs or
+writes the token.
 
 Cross-validation runs inside the gate sequence (G5 and G6); there is no
 separate CV command yet (see [Planned, not implemented](#planned-not-implemented)).
