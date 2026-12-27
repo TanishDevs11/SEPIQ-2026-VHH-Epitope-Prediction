@@ -1696,7 +1696,7 @@ Track B entry.
 ### Track B pipeline
 
 ```mermaid
-flowchart LR
+flowchart TD
     accTitle: Track B pipeline
     accDescr: The pipeline runs from gated data through all ten gates, and stops at a blocked submission step because it produces probabilities, not 3D structures.
     data["Gated data<br/>1,843,875 clones"] --> schema["Schema mapping<br/>19,367 labelled"]
