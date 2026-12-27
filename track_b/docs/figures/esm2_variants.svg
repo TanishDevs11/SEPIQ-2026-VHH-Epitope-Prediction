@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 372" width="860" height="372" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#747c85">
+<title id="t">No frozen ESM-2 variant beats the handcrafted baseline</title>
+<desc id="d">Paired 98.75% intervals span zero for E3 and E4; the others lie wholly below zero.</desc>
+<text x="20.0" y="24.0" font-size="16" font-weight="600" text-anchor="start">Change in AUPRC against the handcrafted baseline, paired 98.75% CI</text>
+<rect x="21" y="41" width="12" height="12" fill="#d95926"/>
+<text x="42.0" y="52.0" font-size="14" font-weight="400" text-anchor="start">interval excludes zero (worse)</text>
+<circle cx="287" cy="47" r="6" fill="none" stroke="#3987e5" stroke-width="3"/>
+<text x="302.0" y="52.0" font-size="14" font-weight="400" text-anchor="start">interval spans zero (indistinguishable)</text>
+<line x1="205.0" y1="92.0" x2="205.0" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<line x1="277.5" y1="92.0" x2="277.5" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<line x1="350.0" y1="92.0" x2="350.0" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<line x1="422.5" y1="92.0" x2="422.5" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<line x1="495.0" y1="92.0" x2="495.0" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<line x1="640.0" y1="92.0" x2="640.0" y2="300.0" stroke="#747c85" stroke-width="1" stroke-opacity="0.25"/>
+<text x="277.5" y="320.0" font-size="13" font-weight="400" text-anchor="middle">−0.20</text>
+<text x="422.5" y="320.0" font-size="13" font-weight="400" text-anchor="middle">−0.10</text>
+<text x="567.5" y="320.0" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<line x1="567.5" y1="92.0" x2="567.5" y2="304.0" stroke="#747c85" stroke-width="2.5"/>
+<text x="567.5" y="86.0" font-size="13" font-weight="600" text-anchor="middle">baseline</text>
+<line x1="615.4" y1="92.0" x2="615.4" y2="336.0" stroke="#747c85" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="615.4" y="354.0" font-size="13" font-weight="400" text-anchor="middle">registered minimum gain +0.033</text>
+<text x="20.0" y="126.0" font-size="14" font-weight="600" text-anchor="start">E1</text>
+<text x="48.0" y="126.0" font-size="14" font-weight="400" text-anchor="start">ESM-2 alone, logistic</text>
+<path d="M267.4 115.0v12M267.4 121.0H447.6M447.6 115.0v12" fill="none" stroke="#d95926" stroke-width="2"/>
+<rect x="354.8" y="115.0" width="12" height="12" fill="#d95926"/>
+<text x="850.0" y="126.0" font-size="13" font-weight="400" text-anchor="end">−0.1425  [−0.2070, −0.0827]</text>
+<text x="20.0" y="176.0" font-size="14" font-weight="600" text-anchor="start">E2</text>
+<text x="48.0" y="176.0" font-size="14" font-weight="400" text-anchor="start">ESM-2 alone, LightGBM</text>
+<path d="M320.7 165.0v12M320.7 171.0H485.0M485.0 165.0v12" fill="none" stroke="#d95926" stroke-width="2"/>
+<rect x="407.7" y="165.0" width="12" height="12" fill="#d95926"/>
+<text x="850.0" y="176.0" font-size="13" font-weight="400" text-anchor="end">−0.1061  [−0.1702, −0.0569]</text>
+<text x="20.0" y="226.0" font-size="14" font-weight="600" text-anchor="start">E3</text>
+<text x="48.0" y="226.0" font-size="14" font-weight="400" text-anchor="start">handcrafted + ESM-2</text>
+<path d="M523.2 215.0v12M523.2 221.0H600.3M600.3 215.0v12" fill="none" stroke="#3987e5" stroke-width="2"/>
+<circle cx="563.7" cy="221.0" r="6" fill="none" stroke="#3987e5" stroke-width="3"/>
+<text x="850.0" y="226.0" font-size="13" font-weight="400" text-anchor="end">−0.0026  [−0.0306, +0.0226]</text>
+<text x="20.0" y="276.0" font-size="14" font-weight="600" text-anchor="start">E4</text>
+<text x="48.0" y="276.0" font-size="14" font-weight="400" text-anchor="start">rank-average with E1</text>
+<path d="M489.6 265.0v12M489.6 271.0H601.8M601.8 265.0v12" fill="none" stroke="#3987e5" stroke-width="2"/>
+<circle cx="548.2" cy="271.0" r="6" fill="none" stroke="#3987e5" stroke-width="3"/>
+<text x="850.0" y="276.0" font-size="13" font-weight="400" text-anchor="end">−0.0133  [−0.0537, +0.0236]</text>
+</svg>

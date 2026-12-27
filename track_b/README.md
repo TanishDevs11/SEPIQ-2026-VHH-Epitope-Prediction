@@ -200,8 +200,10 @@ track_b/
   scripts/   make_mock_data.py download_data.py run_gates.py run_baseline.py
              build_linkage_groups.py compare_splits.py update_readme_gates.py
              write_environment.py install_hooks.py pre_commit_guard.py
+             make_figures.py         README figures, from committed reports
   tests/     one per gate + unit tests for features/labels/splits
   reports/   gates.md cv_metrics.md environment.txt figures/   (aggregate only, no sequences)
+  docs/figures/                                  generated SVGs, never hand-edited
   data/ artifacts/ cache/                        (GITIGNORED -- real data lives here)
 ```
 

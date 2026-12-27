@@ -1,0 +1,2 @@
+# Generated SVGs are compared byte-for-byte by tests/test_figures.py; keep LF on every platform.
+docs/figures/*.svg text eol=lf

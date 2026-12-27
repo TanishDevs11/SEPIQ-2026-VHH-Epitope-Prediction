@@ -7,7 +7,8 @@ name is real, so the docs cannot drift from the code without a test going red.
 
 Sources:
 
-* the root ``README.md`` Track B section (fenced blocks + inline commands),
+* the root ``README.md`` Track B, Data access and Quickstart sections (fenced
+  blocks + inline commands),
 * ``track_b/README.md`` (except its "Planned, not implemented" section, which
   names missing files on purpose and contains no runnable command),
 * ``track_b/CLAUDE.md``,
@@ -47,8 +48,8 @@ class Reference:
         return module.with_suffix(".py").is_file() or (module / "__init__.py").is_file()
 
 
-def _track_b_section(text: str) -> str:
-    start = text.index("## Track B")
+def _root_section(text: str, heading: str) -> str:
+    start = text.index(f"\n## {heading}\n") + 1
     end = text.index("\n## ", start + 1)
     return text[start:end]
 
@@ -96,9 +97,10 @@ def makefile_targets() -> set[str]:
 
 def documented_references() -> list[Reference]:
     refs: list[Reference] = []
-    root = _track_b_section((REPO_ROOT / "README.md").read_text(encoding="utf-8"))
-    for cmd in _commands_from_markdown(root):
-        refs += _references("README.md (Track B)", cmd)
+    root = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    for heading in ("Track B", "Data access", "Quickstart"):
+        for cmd in _commands_from_markdown(_root_section(root, heading)):
+            refs += _references(f"README.md ({heading})", cmd)
     readme = _without_planned((TRACK_B_ROOT / "README.md").read_text(encoding="utf-8"))
     for cmd in _commands_from_markdown(readme):
         refs += _references("track_b/README.md", cmd)
