@@ -156,6 +156,31 @@ Current status is in [`reports/gates.md`](reports/gates.md) after a run.
 
 ---
 
+## Models: what has been tried
+
+| Representation | Status | Evidence |
+|---|---|---|
+| 8,651 handcrafted sequence features (`aac`, `dpc`, `physchem`, hashed 3-mers, `cdr`) into LightGBM | **the headline model** — AUPRC 0.8000 on the linkage split | [`reports/cv_metrics.md`](reports/cv_metrics.md), G5 |
+| **Frozen, mean-pooled** `esm2_t12_35M_UR50D` embeddings (smallest checkpoint, last layer, 480 dims), as features for 4 pre-registered variants | **tried, not adopted** — no variant met the pre-registered criterion | [`reports/esm2_preregistration.md`](reports/esm2_preregistration.md) → [`reports/esm2_results.md`](reports/esm2_results.md) |
+
+The ESM-2 claim is deliberately narrow: **that representation** does not
+improve this classifier on this split (alone it is *worse*, AUPRC 0.657/0.694
+vs 0.800; concatenated or rank-averaged it is *indistinguishable*, Δ −0.003
+and −0.013 with paired 98.75% intervals spanning zero; all four
+shuffled-label controls at chance). **Not tested, so not claimed:** larger
+checkpoints, fine-tuning, per-residue or CDR-restricted pooling, and
+attention- or contact-derived features. The results page records an
+explicitly *untested* hypothesis for the mechanism — a VHH's near-constant
+framework dominates its length, so one mean over all residues dilutes the CDR
+variation that carries the signal — and states that the framework-to-CDR
+length ratio was **not measured**. Any of the untested alternatives would be a
+new experiment needing its own pre-registration, not a retry; none is planned.
+
+`features.plm.enabled` stays `false` in `configs/pipeline.yaml`, and
+`features/plm.py` records the decision at its definition.
+
+---
+
 ## Layout
 
 ```

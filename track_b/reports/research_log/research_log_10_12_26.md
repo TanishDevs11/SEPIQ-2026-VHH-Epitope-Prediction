@@ -1,15 +1,17 @@
-# Research log — 2026-12-10 — Track B: the last three gates, README honesty pass, and the ESM-2 pre-registration and result
+# Research log — 2026-12-10 — Track B: the last three gates, README honesty pass, the ESM-2 pre-registration and result, and the scoping pass
 
-**Branches:** `track-b-gates-789`, `track-b-readme-fixes`, `track-b-esm2`
-(current). **Scope:** Track B only; the root `README.md` is the sole file
+**Branches:** `track-b-gates-789`, `track-b-readme-fixes`, `track-b-esm2`,
+`track-b-esm2-scope` (current). **Scope:** Track B only; the root `README.md` is the sole file
 outside `track_b/` touched, which is the one allowance in CLAUDE.md rule 6.
 
 **One-line summary.** G7–G9 are implemented, so all ten gates now run on real
 data (4 PASS, 5 WARN, 1 BLOCKED, 0 FAIL); the README was corrected where it
 had drifted from the code; and the ESM-2 comparison was **pre-registered and
 committed before any model ran**, then run: **no variant met the registered
-criterion**, so ESM-2 is documented as tried-and-not-adopted and the
-handcrafted baseline stays the headline (§6).
+criterion**, so **frozen, mean-pooled** ESM-2 embeddings are documented as
+tried-and-not-adopted and the handcrafted baseline stays the headline (§6).
+A later documentation-only pass narrowed that claim to what was actually
+tested and recorded the suspected mechanism as an explicit hypothesis (§7).
 
 ---
 
@@ -242,10 +244,12 @@ was at least 3,862 MB (the watchdog samples continuously and never fired).
 | E3 handcrafted ⊕ ESM-2 | 0.7973 | −0.0026 | [−0.0306, +0.0226] | 1/4 | 0.5005 | indistinguishable |
 | E4 rank avg (base, E1) | 0.7866 | −0.0133 | [−0.0537, +0.0236] | 0/4 | 0.4981 | indistinguishable |
 
-**The pre-registered criterion was not met.** ESM-2 alone is clearly worse
-than the handcrafted features (though well above the 0.5107 1-NN lookup and
-the 0.3777 floor, so it carries real signal); adding it to them, or averaging
-with it, buys nothing detectable. The handcrafted baseline stays the headline,
+**The pre-registered criterion was not met.** The embeddings alone are
+clearly worse than the handcrafted features (though well above the 0.5107 1-NN
+lookup and the 0.3777 floor, so they carry real signal); concatenating them, or
+averaging with them, buys nothing detectable. Read at the width it was
+measured: *frozen, mean-pooled 35M* embeddings, last layer, as features — see
+§7 for the scoping and for what was not tested. The handcrafted baseline stays the headline,
 G5 is untouched, `features.plm.enabled` stays `false` with the decision
 recorded in `plm.py`, `pipeline.yaml` and the root README. The
 pre-registration gained a dated, **execution-only** amendment (run order,
@@ -255,21 +259,105 @@ agrees with Track A's Phase 6.
 Full page: `reports/esm2_results.md` (+ `.json`). Commits `991ddd4` (runner,
 fixes, tests) and `ab4be51` (result and decision).
 
+## 7. The scoping pass: saying only what was tested
+
+Documentation only, on `track-b-esm2-scope`. **No experiment was re-run and no
+recorded number changed** — the 45 table rows of `reports/esm2_results.md` and
+all of `esm2_results.json` are byte-identical before and after (diffed, not
+assumed). The results page is generated, so the wording lives in
+`scripts/run_esm2_experiment.py::render_markdown` and the page was
+re-rendered from the **existing** JSON.
+
+**What the claim now says.** "ESM-2 does not help" was too wide for the
+experiment that ran. Everywhere the result appears — the results page, the
+root README, `track_b/README.md`, `features/plm.py`, `pipeline.yaml` and §6
+above — it now reads: *frozen, mean-pooled embeddings from
+`facebook/esm2_t12_35M_UR50D` (the **smallest** ESM-2 checkpoint, last layer,
+480 dims), used as features for the four pre-registered variants, do not
+improve this classifier on this split.* The verdict is unchanged: tried, not
+adopted.
+
+**Stated as untested, therefore not claimed either way:** larger checkpoints
+(150M, 650M) and other protein LMs; fine-tuning or domain adaptation;
+per-residue or CDR-restricted pooling; attention- or contact-derived features;
+intermediate layers.
+
+**The mechanism, recorded as a hypothesis and labelled as one.** A VHH is
+mostly framework: the framework regions dominate the sequence length and are
+near-constant across clones in a single-library panning corpus, while the CDRs
+carry the variation that decides binding. One mean over all residue tokens
+therefore averages the informative positions into a much larger, nearly
+identical background. Two observations are *consistent* with that (which is
+weaker than support): the handcrafted features win while containing explicit
+CDR extraction and 8,192 hashed 3-mers, neither diluted that way; and E1/E2 at
+0.66–0.69 sit well above the 0.5107 lookup, so the embeddings carry signal but
+not in a form these heads can use.
+
+**The framework-to-CDR length ratio was NOT measured** — no committed report
+holds it and measuring it needs a pass over the sequences, which this pass did
+not do. The nearest committed figure is G3's, quoted rather than recomputed:
+median MinHash(5-mer) Jaccard 0.492 between validation and training rows while
+the exact ≥93%-identity near-duplicate rate is 0.0%, which `reports/gates.md`
+already attributes to "the shared VHH framework every clone has in common
+regardless of relatedness". That says the framework is large and shared; it
+does not establish the pooling mechanism.
+
+**On Phase 6, more carefully than before.** §6 called this result "consistent
+with" Track A's Phase 6; the pages now say it *points the same way without
+replicating it*, and say why. Phase 6 used the **150M** checkpoint with **CDR3
+mean-pool ⊕ whole-sequence mean-pool** (1,280 dims) on these same 19,367
+labelled rows, but under Track A's per-competitor framing and its own split
+(`reports/phase6/encoder_comparison.md`, `esm2_embedding_cache.md`): 3/9
+comparisons won, sign test p = 0.51. Worth recording because it means
+**CDR3-restricted pooling is not untouched territory** — a reason to expect
+modest returns from that route, not a reason to call it ruled out.
+
+**Why no re-run.** The memory diagnosis from §6 — the full 1.84M-row table
+resident for the whole run (~1.4 GB); `del` alone insufficient because
+pyarrow's pool retained the freed blocks (1,390 MB after `del` vs 342 MB after
+`release_unused()`); the feature matrix already sparse float32 at 43 MB and
+never the problem — was fixed *after* the measured run, so that run carried
+about 1.05 GB it did not need. **No reported number depends on it:** memory
+affects what fits, not what is computed, and the baseline reproduced
+bit-for-bit inside every invocation. So the run stands as recorded and was not
+repeated; the results page says so in its own words.
+
+**Next steps, with nothing promised.** Per-residue features, CDR3-restricted
+pooling or a fine-tuned head would each be a *different* experiment, needing
+its own pre-registration, and could not be reported against this page's
+decision rule. None is planned or scheduled.
+
+Also in this pass: `scripts/run_esm2_experiment.py --plan-only` is now listed
+among the root README's commands, and the `pytest -q` comment went 440 →
+**481**. Not 480: `tests/test_documented_commands.py` parametrises one case
+per documented command, so documenting that script *adds its own test* —
+checked with `--collect-only` rather than assumed
+(`test_documented_command_target_exists[README.md (Track B):script:scripts/run_esm2_experiment.py]`). The gates did **not** re-run,
+so the generated gate table and its summary line are byte-identical
+(SHA-256 of the block verified unchanged).
+
+---
+
 ---
 
 ## State at stop
 
-- Branch `track-b-esm2`: `991ddd4`, `ab4be51` and this log on top of
-  `1f7c40d`; PR to `main` follows.
-- `pytest -q`: **480 passed** (40 new: `test_plm.py`, `test_esm2_experiment.py`,
-  additions to `test_metrics.py`). Mock corpus regenerates cleanly (`make` is
+- `track-b-esm2` merged to `main` as PR #17 (merge commit `6994849`); branch
+  kept. `track-b-esm2-scope` carries the §7 documentation pass on top of it.
+- `pytest -q`: **481 passed** at the scope branch tip — 480 at the result pass
+  (40 new: `test_plm.py`, `test_esm2_experiment.py`, additions to
+  `test_metrics.py`), plus the one parametrised case that documenting
+  `scripts/run_esm2_experiment.py` in the README adds by itself (§7). Mock
+  corpus regenerates cleanly (`make` is
   not installed on this machine; the `mock` target's command was run directly).
 - Hygiene on the staged diff: nothing outside `track_b/` and `README.md`; no
   data-shaped file, nothing over 5 MB, no token- or sequence-shaped string;
   the longest list in `esm2_results.json` has 5 entries (no row-level vector);
   pre-commit guard clean. Embeddings live only in `track_b/cache/plm/`.
 - Gates were **not** re-run (no variant won), so the README gate table is
-  unchanged.
+  unchanged — in both the result pass and the scoping pass.
+- The scoping pass changed no number: `esm2_results.json` untouched and the
+  results tables byte-identical, verified by diff.
 
 ---
 

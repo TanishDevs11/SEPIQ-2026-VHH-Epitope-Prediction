@@ -1036,7 +1036,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
     base_folds = payload["baseline"]["per_fold_summary"]["auprc"]
 
     lines: list[str] = [
-        "# ESM-2 on the leak-free split: results",
+        f"# Frozen, mean-pooled `{emb['checkpoint'].split('/')[-1]}` embeddings "
+        "on the leak-free split: results",
         "",
         f"Finished {payload['finished_at']} from `{payload['data_source']}` "
         f"(**{tag}**), seed {payload['seed']}, in "
@@ -1056,6 +1057,28 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "[`esm2_preregistration.md`](esm2_preregistration.md), committed before "
         "any model ran. All four pre-registered variants are reported below, "
         "including the ones that lose.",
+        "",
+        "## What this page is, and is not, evidence about",
+        "",
+        "**Tested:** *frozen, mean-pooled* embeddings from "
+        f"`{emb['checkpoint']}` -- the **smallest** ESM-2 checkpoint "
+        f"({emb['dim']} dims) -- at a pinned revision, used as features for the "
+        "four pre-registered variants below, against the handcrafted LightGBM "
+        "baseline on one split. No weights were updated: every variant is a "
+        "head fitted on fixed vectors.",
+        "",
+        "**Not tested, and therefore not claimed either way:**",
+        "",
+        "- larger ESM-2 checkpoints (150M, 650M) or other protein language "
+        "models (ProtT5, AbLang, AntiBERTy);",
+        "- **fine-tuning** or any form of domain adaptation of the encoder;",
+        "- **per-residue** features, or pooling restricted to the CDRs, rather "
+        "than one mean over the whole sequence;",
+        "- attention- or contact-map-derived features;",
+        "- any pooling of an intermediate layer (only the last layer was used).",
+        "",
+        "So the finding below is about **this representation**, not about ESM-2 "
+        "as a model, and not about protein language models in general.",
         "",
         "## What was held fixed",
         "",
@@ -1189,8 +1212,21 @@ def render_markdown(payload: dict[str, Any]) -> str:
             "The handcrafted LightGBM baseline stays the headline result, and "
             "`features.plm.enabled` stays `false`. **This is the finding, not a "
             "failed run:** a negative result on a pre-registered comparison is "
-            "evidence, and it is consistent with Track A's Phase 6, which found "
-            "no consistent ESM-2 win on this corpus either.",
+            "evidence.",
+            "",
+            "Stated at the width it was measured: **frozen, mean-pooled "
+            f"`{emb['checkpoint'].split('/')[-1]}` embeddings do not improve this "
+            "classifier on this split.** Not \"ESM-2 does not help\", and not "
+            "\"protein language models do not help\" -- neither was tested.",
+            "",
+            "It points the same way as Track A's Phase 6, without being a "
+            "replication of it: Phase 6 used the larger **150M** checkpoint with "
+            "**CDR3 mean-pool concatenated with whole-sequence mean-pool** "
+            "(1,280 dims) on these same 19,367 labelled rows, but under Track A's "
+            "per-competitor framing and its own split, and found no consistent "
+            "win either (3/9 comparisons, sign test p = 0.51; "
+            "`../../reports/phase6/encoder_comparison.md`). Two different "
+            "representations, two different task framings, same direction.",
             "",
         ]
         for vid, entry in payload["variants"].items():
@@ -1199,7 +1235,65 @@ def render_markdown(payload: dict[str, Any]) -> str:
                 f"- **{vid}** ({entry['features']}): Δ {paired['delta']:+.4f}, "
                 f"{entry['verdict']['wording']}."
             )
-        lines.append("")
+        lines += [
+            "",
+            "### Why mean-pooling is a poor fit here (hypothesis, NOT measured)",
+            "",
+            "**This subsection is an untested explanation, not a finding.** "
+            "Nothing in this experiment tested it, and no number above depends "
+            "on it. It is recorded because it is the obvious next thing to "
+            "check, and because it predicts which follow-up would be worth "
+            "running.",
+            "",
+            "A VHH is mostly framework. The framework regions take up most of "
+            "the sequence length and are near-constant across clones in a "
+            "single-library panning corpus like this one, while the CDRs carry "
+            "the variation that decides whether a clone binds. One mean over "
+            "all residue tokens therefore averages the few informative "
+            "positions into a much larger, nearly identical background -- "
+            "diluting precisely the signal the task needs, and leaving rows "
+            "that differ mainly in their CDRs mapped to nearby vectors.",
+            "",
+            "Two things on this page are consistent with that reading, which is "
+            "weaker than evidence for it:",
+            "",
+            "- the handcrafted features win while containing explicit CDR "
+            "extraction and 8,192 hashed 3-mers, neither of which is averaged "
+            "across the whole sequence the way a single mean-pool is;",
+            f"- E1 and E2 land at {payload['variants']['E1']['overall']['auprc']:.2f}"
+            f"-{payload['variants']['E2']['overall']['auprc']:.2f} AUPRC, well "
+            f"above the {reg['one_nn_lookup_auprc']:.4f} 1-NN lookup and the "
+            f"{reg['prevalence_floor']:.4f} prevalence floor, so the embeddings "
+            "clearly carry real signal -- it is the *form* this pooling leaves "
+            "it in that the heads cannot exploit, not an absence of signal.",
+            "",
+            "**The framework-to-CDR length ratio was not measured.** It would "
+            "need a pass over the sequences that no committed report provides, "
+            "and this pass re-ran nothing, so no figure for it is quoted here. "
+            "The closest committed observation is G3's: across 2,000 sampled "
+            "validation sequences the median MinHash(5-mer) Jaccard against the "
+            "training fold is 0.492 while the exact >=93%-identity "
+            "near-duplicate rate is 0.0%, and `reports/gates.md` attributes "
+            "that floor to \"the shared VHH framework every clone has in common "
+            "regardless of relatedness\" -- i.e. unrelated clones already share "
+            "about half their 5-mers. That is about the framework being large "
+            "and shared; it does not establish the pooling mechanism above.",
+            "",
+            "### What would be a different experiment, not a retry",
+            "",
+            "Per-residue features, pooling restricted to CDR3, or a fine-tuned "
+            "head would each change the representation under test, so none is a "
+            "re-run of this comparison and none could be reported against this "
+            "page's decision rule; each needs its own pre-registration. Note "
+            "that CDR3-restricted pooling is not untouched territory: Phase 6 "
+            "tried CDR3 ⊕ whole-sequence pooling at 150M on these same rows "
+            "under a different framing and found no consistent win, which is a "
+            "reason to expect modest returns rather than a reason to skip it. "
+            "**Nothing here is planned, scheduled or promised** -- this "
+            "paragraph exists so that a future session knows what was and was "
+            "not ruled out.",
+            "",
+        ]
 
     mem = payload.get("memory", {})
     lines += [

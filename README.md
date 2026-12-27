@@ -216,7 +216,8 @@ python scripts/run_gates.py --data-source hf   # or --data-source mock
 python scripts/build_linkage_groups.py         # components + size distribution
 python scripts/run_baseline.py --data-source hf
 python scripts/compare_splits.py OLD.json NEW.json
-pytest -q                                      # 440 tests
+python scripts/run_esm2_experiment.py --plan-only   # embedding cost, no download
+pytest -q                                      # 481 tests
 ```
 
 Every number produced from the mock corpus is labelled `MOCK` wherever it
@@ -228,15 +229,28 @@ appears and is a pipeline smoke test, never evidence about the task.
   leakage enforcement, leak-free split, all ten gates G0–G9 on real data
   (G7 `BLOCKED` by design, see above), first honest baseline, and
   bit-for-bit reproduction of its out-of-fold predictions (G9).
-- **Tried, not adopted:** ESM-2 embeddings (`facebook/esm2_t12_35M_UR50D`,
-  136 MB, pinned revision), in a comparison pre-registered before any model
-  ran (`track_b/reports/esm2_preregistration.md`). None of the four variants
-  met the registered criterion: ESM-2 alone is *worse* than the handcrafted
-  baseline (AUPRC 0.657 / 0.694 vs 0.800), and adding it to the handcrafted
-  features or rank-averaging is *indistinguishable* from the baseline
-  (Δ −0.003 and −0.013, paired 98.75% intervals spanning 0). All controls at
-  chance. `features.plm` stays off; full table in
-  `track_b/reports/esm2_results.md`. Consistent with Track A's Phase 6.
+- **Tried, not adopted:** **frozen, mean-pooled** embeddings from
+  `facebook/esm2_t12_35M_UR50D` — the *smallest* ESM-2 checkpoint, 136 MB,
+  pinned revision — as features for four variants pre-registered before any
+  model ran (`track_b/reports/esm2_preregistration.md`). None met the
+  registered criterion: the embeddings alone are *worse* than the handcrafted
+  baseline (AUPRC 0.657 / 0.694 vs 0.800), and concatenating them with the
+  handcrafted features or rank-averaging is *indistinguishable* from it
+  (Δ −0.003 and −0.013, paired 98.75% intervals spanning 0). All four
+  shuffled-label controls at chance. `features.plm` stays off; full table and
+  the scoped claim in **`track_b/reports/esm2_results.md`**.
+
+  The claim is exactly that wide: *this representation* does not help on this
+  split. **Not tested:** larger checkpoints, fine-tuning, per-residue or
+  CDR-restricted pooling, and attention- or contact-derived features. A
+  recorded *hypothesis* (untested) for why mean-pooling fares badly here is
+  that a VHH's near-constant framework dominates the sequence length, so one
+  mean over all residues dilutes the CDR variation that decides binding; the
+  framework-to-CDR length ratio was **not measured**. Those alternatives would
+  each be a *different* experiment needing its own pre-registration, not a
+  retry — none is planned. This points the same way as Track A's Phase 6
+  without replicating it: Phase 6 used the 150M checkpoint with CDR3 ⊕
+  whole-sequence pooling on the same rows under a different framing.
 - **Not attempted:** true Track B — 3D complex structure prediction. It is not
   trainable from the released table, and the submission window is closed.
 

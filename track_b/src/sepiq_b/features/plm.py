@@ -4,10 +4,17 @@ Status in this project: **tried, pre-registered, not adopted** (2026-12-10).
 The comparison in ``reports/esm2_preregistration.md`` was run on the leak-free
 split (``reports/esm2_results.md``). No variant met the registered criterion
 (ΔAUPRC >= +0.033 with a 98.75% paired interval excluding zero, in all four
-folds, with a clean control): ESM-2 alone is worse than the handcrafted
-baseline (E1 0.657, E2 0.694 vs 0.800), and handcrafted + ESM-2 (E3, Δ -0.003)
-and the rank average (E4, Δ -0.013) are indistinguishable from it. So
-``features.plm.enabled`` stays false, as the registration said it would.
+folds, with a clean control): the embeddings alone are worse than the
+handcrafted baseline (E1 0.657, E2 0.694 vs 0.800), and handcrafted + ESM-2
+(E3, Δ -0.003) and the rank average (E4, Δ -0.013) are indistinguishable from
+it. So ``features.plm.enabled`` stays false, as the registration said it would.
+
+**What that result does and does not cover.** It was measured on *frozen,
+mean-pooled* vectors from ``esm2_t12_35M_UR50D``, the smallest checkpoint, last
+layer only. It is **not** evidence about larger checkpoints, fine-tuning,
+per-residue or CDR-restricted pooling, or attention-derived features -- none of
+those was tested. Turning this module on for one of them is a new experiment
+and needs its own pre-registration; it is not a retry of the one that ran.
 
 The reasons it was off beforehand, which the result bears out:
 
