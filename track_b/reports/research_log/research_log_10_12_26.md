@@ -344,8 +344,11 @@ so the generated gate table and its summary line are byte-identical
 
 - `track-b-esm2` merged to `main` as PR #17 (merge commit `6994849`); branch
   kept. `track-b-esm2-scope` carries the §7 documentation pass on top of it.
-- `pytest -q`: **480 passed** (40 new: `test_plm.py`, `test_esm2_experiment.py`,
-  additions to `test_metrics.py`). Mock corpus regenerates cleanly (`make` is
+- `pytest -q`: **481 passed** at the scope branch tip — 480 at the result pass
+  (40 new: `test_plm.py`, `test_esm2_experiment.py`, additions to
+  `test_metrics.py`), plus the one parametrised case that documenting
+  `scripts/run_esm2_experiment.py` in the README adds by itself (§7). Mock
+  corpus regenerates cleanly (`make` is
   not installed on this machine; the `mock` target's command was run directly).
 - Hygiene on the staged diff: nothing outside `track_b/` and `README.md`; no
   data-shaped file, nothing over 5 MB, no token- or sequence-shaped string;
